@@ -24,6 +24,15 @@ from kivy.tools.packaging.pyinstaller_hooks import (
 PROJECT_ROOT = Path(SPECPATH).parent
 UI_DIR = "word_games/ui"
 
+# A core module left to its default is imported to find its provider, and
+# importing the window module opens a window: on a build machine without a
+# display (the Linux CI runner) that fails, after falling back to the x11
+# provider instead of sdl2. Naming the window provider skips the import.
+# The clients use no media, camera or spell checking, so those are left out.
+KIVY_DEPENDENCIES = get_deps_minimal(
+    window="sdl2", video=None, audio=None, camera=None, spelling=None
+)
+
 
 class Client(NamedTuple):
     name: str
@@ -92,7 +101,7 @@ def build_client(client: Client) -> None:
         datas=collect_ui_files(client),
         hookspath=hookspath(),
         runtime_hooks=runtime_hooks(),
-        **get_deps_minimal(video=None, audio=None),
+        **KIVY_DEPENDENCIES,
     )
     executable = EXE(
         PYZ(analysis.pure),
