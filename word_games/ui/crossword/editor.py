@@ -43,6 +43,9 @@ from word_games.game.crossword_draft import (
     resize,
     set_clue,
     set_layout,
+    shuffle_codes,
+    toggle_starter,
+    uses_codes,
     uses_grid_numbering,
 )
 from word_games.game.model import GameType
@@ -74,6 +77,18 @@ class WordRow(BoxLayout):
     def on_number_entered(self, number: str) -> None: ...
 
 
+class LetterRow(BoxLayout):
+    """One letter of a codeword's key: its number and whether it is given."""
+
+    letter = StringProperty()
+    code = StringProperty()
+    given = BooleanProperty(defaultvalue=False)
+
+    __events__ = ("on_given_toggled",)
+
+    def on_given_toggled(self) -> None: ...
+
+
 class OverwritePrompt(ModalView):
     message = StringProperty()
 
@@ -97,10 +112,11 @@ class CrosswordEditor(BoxLayout):
     hint = StringProperty()
     assignment_title = StringProperty()
     has_words = BooleanProperty(defaultvalue=False)
+    uses_codes = BooleanProperty(defaultvalue=False)
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
-        self._listed: tuple[bool, tuple[WordKey, ...]] | None = None
+        self._listed: object = None
         self._rows: list[WordRow] = []
         self.bind(layout=self._apply_layout)
         self._apply_layout()
@@ -165,6 +181,15 @@ class CrosswordEditor(BoxLayout):
 
     def _apply_layout(self, *_args: object) -> None:
         self.draft = set_layout(self.draft, self.layout)
+        self.uses_codes = uses_codes(self.draft)
+
+    # Letter key (codeword)
+
+    def toggle_given(self, letter: str) -> None:
+        self._attempt(lambda: toggle_starter(self.draft, letter))
+
+    def shuffle(self) -> None:
+        self._attempt(lambda: shuffle_codes(self.draft))
 
     def toggle_select_mode(self) -> None:
         if self._stop_writing():
@@ -200,12 +225,15 @@ class CrosswordEditor(BoxLayout):
         """Rebuilds rows only when words come, go or change order, so a
         clue being typed keeps its cursor."""
         words = number_words(self.draft)
+        self.has_words = bool(words)
+        if uses_codes(self.draft):
+            self._list_letter_key(force=force)
+            return
         grouped = uses_grid_numbering(self.draft)
         listed = (grouped, tuple(item.word.key for item in words))
         if force or listed != self._listed:
             self._rows = self._rebuild_word_rows(words, grouped=grouped)
             self._listed = listed
-        self.has_words = bool(words)
         for row, item in zip(self._rows, words, strict=True):
             row.number = str(item.number)
             row.number_editable = not grouped
@@ -213,6 +241,26 @@ class CrosswordEditor(BoxLayout):
                 "" if grouped else DIRECTION_NAMES[item.word.direction]
             )
             row.answer = item.word.text
+
+    def _list_letter_key(self, *, force: bool) -> None:
+        """Letters in number order; rebuilt on any change of the key or of
+        the given letters, which is cheap as the rows hold no text input."""
+        key = sorted(self.draft.codes.items(), key=lambda pair: pair[1])
+        listed = (tuple(key), self.draft.starters)
+        if not force and listed == self._listed:
+            return
+        container = self.ids.words
+        container.clear_widgets()
+        self._rows = []
+        for letter, code in key:
+            row = LetterRow(
+                letter=letter,
+                code=str(code),
+                given=letter in self.draft.starters,
+            )
+            row.bind(on_given_toggled=lambda row: self.toggle_given(row.letter))
+            container.add_widget(row)
+        self._listed = listed
 
     def _rebuild_word_rows(
         self, words: tuple[DraftEntry, ...], *, grouped: bool

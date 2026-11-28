@@ -1,21 +1,31 @@
-"""Crossword: words placed horizontal or vertical on a grid, each with a clue.
+"""Crossword: words placed horizontal or vertical on a grid.
 
 The public content tells the student where each word goes and how long it
 is; the letters themselves are only in the sealed answer key.
+
+A freeform or blocked-grid crossword gives a clue for every word. A
+codeword gives none: each letter is shown as its number from the letter key
+(`codes`), and the starter letters are given away. The answer key still
+holds whole words, because a sealed single letter could be found in at most
+26 guesses.
 """
 
+import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from enum import StrEnum, auto
-from typing import Annotated, Final, Self
+from typing import Annotated, Any, Final, Self
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     JsonValue,
     NonNegativeInt,
     PositiveInt,
+    StringConstraints,
     model_validator,
 )
 
@@ -36,7 +46,26 @@ class Direction(StrEnum):
     horizontal = auto()
 
 
+def _is_nfc(value: Any):
+    return (
+        unicodedata.normalize("NFC", value) if isinstance(value, str) else value
+    )
+
+
+def _is_upper_letter(c: str) -> str:
+    if unicodedata.category(c) not in ("Lu", "Lo"):
+        msg = "must be an uppercase letter (or a caseless letter, e.g. CJK)"
+        raise ValueError(msg)
+    return c
+
+
 type Cell = tuple[int, int]
+type GridLetter = Annotated[
+    str,
+    BeforeValidator(_is_nfc),
+    StringConstraints(min_length=1, max_length=1),
+    AfterValidator(_is_upper_letter),
+]
 type GridSide = Annotated[int, Field(ge=MIN_GRID_SIDE, le=MAX_GRID_SIDE)]
 
 
@@ -44,6 +73,12 @@ class CrosswordLayout(StrEnum):
     freeform = auto()
     codeword = auto()
     blocked_grid = auto()
+
+
+def numbers_follow_grid(layout: CrosswordLayout) -> bool:
+    """Blocked grids and codewords are numbered like printed crosswords,
+    where an across and a down word starting in one cell share a number."""
+    return layout in {CrosswordLayout.blocked_grid, CrosswordLayout.codeword}
 
 
 def number_start_cells(starts: Iterable[Cell]) -> dict[Cell, int]:
@@ -62,7 +97,7 @@ def step(cell: Cell, direction: Direction, distance: int = 1) -> Cell:
 
 class CrosswordEntry(GameEntry):
     number: PositiveInt
-    clue: str = Field(min_length=1)
+    clue: str = ""
     answer: str = Field(min_length=2)
     row: NonNegativeInt
     column: NonNegativeInt
@@ -81,13 +116,13 @@ class Crossword(BaseModel):
     rows: GridSide = DEFAULT_GRID_SIDE
     columns: GridSide = DEFAULT_GRID_SIDE
     entries: list[CrosswordEntry] = Field(min_length=1)
+    codes: dict[GridLetter, PositiveInt] = Field(default_factory=dict)
+    starters: list[GridLetter] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _item_ids_and_numbers_are_unique(self) -> Self:
-        """A blocked grid is numbered like a printed crossword, where an
-        across and a down word starting in one cell share the number."""
         raise_if_duplicated_item_ids(entry.item_id for entry in self.entries)
-        shared = self.layout is CrosswordLayout.blocked_grid
+        shared = numbers_follow_grid(self.layout)
         numbers = Counter(
             (entry.number, entry.direction if shared else None)
             for entry in self.entries
@@ -101,7 +136,7 @@ class Crossword(BaseModel):
 
     @model_validator(mode="after")
     def _blocked_grid_is_numbered_in_reading_order(self) -> Self:
-        if self.layout is not CrosswordLayout.blocked_grid:
+        if not numbers_follow_grid(self.layout):
             return self
         numbers = number_start_cells(
             (entry.row, entry.column) for entry in self.entries
@@ -130,20 +165,58 @@ class Crossword(BaseModel):
                     raise ValueError(msg)
         return self
 
+    @model_validator(mode="after")
+    def _clues_match_layout(self) -> Self:
+        if self.layout is CrosswordLayout.codeword:
+            return self
+        for entry in self.entries:
+            if not entry.clue.strip():
+                msg = f"Word {entry.number} needs a clue."
+                raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _codes_match_letters(self) -> Self:
+        if self.layout is not CrosswordLayout.codeword:
+            if self.codes or self.starters:
+                msg = "Only a codeword has a letter key and given letters."
+                raise ValueError(msg)
+            return self
+        letters = {letter for entry in self.entries for letter in entry.answer}
+        if self.codes.keys() != letters:
+            msg = "The letter key must number every letter in the grid."
+            raise ValueError(msg)
+        if sorted(self.codes.values()) != list(range(1, len(letters) + 1)):
+            msg = f"The letter key must use the numbers 1 to {len(letters)}."
+            raise ValueError(msg)
+        if not self.starters or not set(self.starters) <= letters:
+            msg = "Give the student at least one letter from the grid."
+            raise ValueError(msg)
+        return self
+
     def split_answers(self) -> SplitContent:
-        public_entries: list[JsonValue] = [
-            {
-                **entry.model_dump(exclude={"answer"}),
-                "length": len(entry.answer),
+        public: dict[str, JsonValue] = {
+            "layout": self.layout.value,
+            "rows": self.rows,
+            "columns": self.columns,
+            "entries": [self._describe_publicly(e) for e in self.entries],
+        }
+        if self.layout is CrosswordLayout.codeword:
+            public["starters"] = {
+                str(self.codes[letter]): letter for letter in self.starters
             }
-            for entry in self.entries
-        ]
         return SplitContent(
-            public={
-                "layout": self.layout.value,
-                "rows": self.rows,
-                "columns": self.columns,
-                "entries": public_entries,
-            },
+            public=public,
             answer_key={entry.item_id: entry.answer for entry in self.entries},
         )
+
+    def _describe_publicly(self, entry: CrosswordEntry) -> JsonValue:
+        if self.layout is CrosswordLayout.codeword:
+            return {
+                **entry.model_dump(exclude={"answer", "clue", "number"}),
+                "codes": [self.codes[letter] for letter in entry.answer],
+            }
+        return {
+            **entry.model_dump(exclude={"answer"}),
+            "length": len(entry.answer),
+        }

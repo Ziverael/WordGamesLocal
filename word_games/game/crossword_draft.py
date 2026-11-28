@@ -9,12 +9,16 @@ its number and clue move to the word that replaces it.
 Every edit returns a new draft or raises `CrosswordEditError` with a
 message for the teacher; the draft passed in is never changed.
 
-Numbering depends on the layout. In a freeform or codeword crossword each
-word has its own number and the teacher can reorder them. A blocked grid is
-numbered like a printed crossword: start cells in reading order, and an
-across and a down word starting in the same cell share the number. Its
+Numbering depends on the layout. In a freeform crossword each word has its
+own number and the teacher can reorder them. Blocked grids and codewords
+are numbered like a printed crossword: start cells in reading order, and an
+across and a down word starting in the same cell share the number. Their
 empty cells are the black blocks, which printed grids usually keep
 symmetric under a half turn; that is only a warning, not a save rule.
+
+A codeword has no clues. Instead the draft keeps its letter key (see
+`word_games.game.codeword`) and the letters given to the student; both
+follow every edit, so a letter that leaves the grid leaves the key too.
 
 This module contains Lexical objects representing crosswords entries
 and logic for searching for answers, validation, cursor manipulation,
@@ -26,6 +30,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final, NamedTuple
 
 from word_games.error import CrosswordEditError
+from word_games.game.codeword import CodeKey, Letter, deal_codes, keep_codes
 from word_games.game.crossword import (
     DEFAULT_GRID_SIDE,
     MAX_GRID_SIDE,
@@ -36,6 +41,7 @@ from word_games.game.crossword import (
     CrosswordLayout,
     Direction,
     number_start_cells,
+    numbers_follow_grid,
     step,
 )
 
@@ -45,6 +51,7 @@ DIRECTIONS: Final[tuple[Direction, ...]] = (
     Direction.vertical,
 )
 MIN_WORD_LENGTH: Final = 2
+MAX_GIVEN_SHARE: Final = 0.3
 DIRECTION_NAMES: Final = {
     Direction.horizontal: "Across",
     Direction.vertical: "Down",
@@ -89,6 +96,8 @@ class CrosswordDraft:
     letters: Letters = field(default_factory=dict)
     order: tuple[WordKey, ...] = ()
     clues: Mapping[WordKey, str] = field(default_factory=dict)
+    codes: CodeKey = field(default_factory=dict)
+    starters: frozenset[Letter] = frozenset()
 
 
 def find_words(letters: Letters) -> tuple[Word, ...]:
@@ -116,7 +125,11 @@ def find_lone_letters(letters: Letters) -> frozenset[Cell]:
 
 
 def uses_grid_numbering(draft: CrosswordDraft) -> bool:
-    return draft.layout is CrosswordLayout.blocked_grid
+    return numbers_follow_grid(draft.layout)
+
+
+def uses_codes(draft: CrosswordDraft) -> bool:
+    return draft.layout is CrosswordLayout.codeword
 
 
 def number_words(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
@@ -268,7 +281,7 @@ def renumber(
     draft: CrosswordDraft, key: WordKey, number: int
 ) -> CrosswordDraft:
     if uses_grid_numbering(draft):
-        msg = "In a blocked grid the numbers follow the grid."
+        msg = "In this crossword the numbers follow the grid."
         raise CrosswordEditError(msg)
     if not 1 <= number <= len(draft.order):
         msg = f"Word numbers go from 1 to {len(draft.order)}."
@@ -285,7 +298,29 @@ def set_clue(draft: CrosswordDraft, key: WordKey, clue: str) -> CrosswordDraft:
 def set_layout(
     draft: CrosswordDraft, layout: CrosswordLayout
 ) -> CrosswordDraft:
-    return replace(draft, layout=layout)
+    return _refresh_letter_key(replace(draft, layout=layout))
+
+
+def toggle_starter(draft: CrosswordDraft, letter: Letter) -> CrosswordDraft:
+    if letter not in draft.codes:
+        msg = "That letter is not in the grid."
+        raise CrosswordEditError(msg)
+    return replace(draft, starters=draft.starters ^ {letter})
+
+
+def shuffle_codes(draft: CrosswordDraft) -> CrosswordDraft:
+    return replace(draft, codes=deal_codes(draft.codes))
+
+
+def _refresh_letter_key(draft: CrosswordDraft) -> CrosswordDraft:
+    if not uses_codes(draft):
+        return replace(draft, codes={}, starters=frozenset())
+    letters = set(draft.letters.values())
+    return replace(
+        draft,
+        codes=keep_codes(draft.codes, letters),
+        starters=draft.starters & letters,
+    )
 
 
 def resize(draft: CrosswordDraft, size: GridSize) -> CrosswordDraft:
@@ -332,12 +367,16 @@ def _replace_letters(draft: CrosswordDraft, letters: Letters) -> CrosswordDraft:
             inherited_clues[new.key] = _merge_clues(draft.clues, predecessors)
         else:
             newcomers.append(new.key)
-    return replace(
-        draft,
-        letters=letters,
-        order=tuple(successors[key] for key in draft.order if key in successors)
-        + tuple(newcomers),
-        clues=inherited_clues,
+    return _refresh_letter_key(
+        replace(
+            draft,
+            letters=letters,
+            order=tuple(
+                successors[key] for key in draft.order if key in successors
+            )
+            + tuple(newcomers),
+            clues=inherited_clues,
+        )
     )
 
 
@@ -348,13 +387,26 @@ def _merge_clues(clues: Mapping[WordKey, str], keys: Iterable[WordKey]) -> str:
 
 
 def collect_warnings(draft: CrosswordDraft) -> tuple[str, ...]:
-    """Things worth telling the teacher that do not stop a save."""
+    """Things worth telling the teacher that do not stop a save.
+
+    A codeword with `MAX_GIVEN_SHARE` or more of its letters given at the
+    start nearly solves itself.
+    """
+    warnings: list[str] = []
     if uses_grid_numbering(draft) and not _has_symmetric_blocks(draft):
-        return (
+        warnings.append(
             "The black blocks are not symmetric;"
-            " printed crosswords usually are.",
+            " printed crosswords usually are."
         )
-    return ()
+    if (
+        uses_codes(draft)
+        and (share := _compute_given_share(draft)) >= MAX_GIVEN_SHARE
+    ):
+        warnings.append(
+            f"{share:.0%} of the letters are given at the start,"
+            " which makes the codeword easy to solve."
+        )
+    return tuple(warnings)
 
 
 def _has_symmetric_blocks(draft: CrosswordDraft) -> bool:
@@ -367,12 +419,39 @@ def _has_symmetric_blocks(draft: CrosswordDraft) -> bool:
     )
 
 
+def _compute_given_share(draft: CrosswordDraft) -> float:
+    """Given letters among the distinct letters of the key, from 0 to 1.
+
+    Counted per letter, not per cell: giving T reveals every T at once.
+    """
+    if not draft.codes:
+        return 0.0
+    return len(draft.starters) / len(draft.codes)
+
+
 def build_crossword(draft: CrosswordDraft) -> Crossword:
     ensure_can_stop_writing(draft)
     numbered = number_words(draft)
     if not numbered:
         msg = "Write at least one word before saving."
         raise CrosswordEditError(msg)
+    if uses_codes(draft):
+        _raise_if_no_starters(draft)
+    else:
+        _raise_if_clues_missing(draft, numbered)
+    return Crossword(
+        layout=draft.layout,
+        rows=draft.size.rows,
+        columns=draft.size.columns,
+        entries=[_build_entry(item) for item in numbered],
+        codes=dict(draft.codes),
+        starters=sorted(draft.starters),
+    )
+
+
+def _raise_if_clues_missing(
+    draft: CrosswordDraft, numbered: Iterable[DraftEntry]
+) -> None:
     if missing := [
         describe_entry(draft, item)
         for item in numbered
@@ -380,12 +459,15 @@ def build_crossword(draft: CrosswordDraft) -> Crossword:
     ]:
         msg = f"Add a clue for {', '.join(missing)}."
         raise CrosswordEditError(msg)
-    return Crossword(
-        layout=draft.layout,
-        rows=draft.size.rows,
-        columns=draft.size.columns,
-        entries=[_build_entry(item) for item in numbered],
-    )
+
+
+def _raise_if_no_starters(draft: CrosswordDraft) -> None:
+    if not draft.starters:
+        msg = (
+            "Give the student at least one letter:"
+            " mark it as given in the letter key."
+        )
+        raise CrosswordEditError(msg)
 
 
 def _build_entry(item: DraftEntry) -> CrosswordEntry:

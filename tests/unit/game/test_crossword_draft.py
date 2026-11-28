@@ -575,3 +575,165 @@ def test_warnings_point_out_asymmetric_blocks(
 
     # then
     assert warnings == expected
+
+
+@pytest.fixture
+def codeword(blocked_square) -> CrosswordDraft:
+    """CAT, WET, COW and TOT: letters A, C, E, O, T, W."""
+    return _draft.set_layout(blocked_square, CrosswordLayout.codeword)
+
+
+def test_codeword_key_numbers_every_letter_in_the_grid(codeword):
+    # when
+    key = codeword.codes
+
+    # then
+    assert (sorted(key), sorted(key.values())) == (
+        ["A", "C", "E", "O", "T", "W"],
+        [1, 2, 3, 4, 5, 6],
+    )
+
+
+def test_removed_letters_leave_the_key_and_the_given_letters(codeword):
+    # given
+    draft = _draft.toggle_starter(codeword, "W")
+    draft = _draft.toggle_starter(draft, "T")
+
+    # when
+    draft = _draft.delete_letters(draft, [(2, 0), (2, 1)])
+
+    # then
+    assert (
+        sorted(draft.codes),
+        sorted(draft.codes.values()),
+        draft.starters,
+    ) == (
+        ["A", "C", "O", "T"],
+        [1, 2, 3, 4],
+        {"T"},
+    )
+
+
+def test_a_letter_not_in_the_grid_cannot_be_given(codeword):
+    # when
+    with pytest.raises(CrosswordEditError) as error:
+        _draft.toggle_starter(codeword, "Z")
+
+    # then
+    assert error.match("not in the grid")
+
+
+def test_shuffling_keeps_the_given_letters(codeword):
+    # given
+    draft = _draft.toggle_starter(codeword, "T")
+
+    # when
+    shuffled = _draft.shuffle_codes(draft)
+
+    # then
+    assert (sorted(shuffled.codes.values()), shuffled.starters) == (
+        [1, 2, 3, 4, 5, 6],
+        {"T"},
+    )
+
+
+def test_codeword_needs_a_given_letter_but_no_clues(codeword):
+    # when
+    with pytest.raises(CrosswordEditError) as error:
+        _draft.build_crossword(codeword)
+
+    # then
+    assert error.match("at least one letter")
+
+
+def test_saved_codeword_carries_its_key_and_given_letters(codeword):
+    # given
+    draft = _draft.toggle_starter(codeword, "T")
+
+    # when
+    crossword = _draft.build_crossword(draft)
+
+    # then
+    assert (crossword.codes, crossword.starters) == (dict(draft.codes), ["T"])
+
+
+def test_leaving_codeword_drops_the_key(codeword):
+    # given
+    draft = _draft.toggle_starter(codeword, "T")
+
+    # when
+    freeform = _draft.set_layout(draft, CrosswordLayout.freeform)
+
+    # then
+    assert (freeform.codes, freeform.starters) == ({}, frozenset())
+
+
+@pytest.mark.parametrize(
+    ("draft_name", "starters", "expected"),
+    [
+        pytest.param("empty", [], 0.0, id="empty-grid"),
+        pytest.param("codeword", [], 0.0, id="nothing-given"),
+        pytest.param(
+            "codeword", ["T"], 1 / 6, id="repeated-letter-counts-once"
+        ),
+        pytest.param("codeword", ["T", "W"], 2 / 6, id="two-of-six"),
+        pytest.param(
+            "codeword", ["A", "C", "E", "O", "T", "W"], 1.0, id="all-given"
+        ),
+        pytest.param("blocked_square", [], 0.0, id="not-a-codeword"),
+    ],
+)
+def test_given_share_counts_distinct_letters(
+    request, draft_name, starters, expected
+):
+    # given
+    draft = (
+        CrosswordDraft()
+        if draft_name == "empty"
+        else request.getfixturevalue(draft_name)
+    )
+    for letter in starters:
+        draft = _draft.toggle_starter(draft, letter)
+
+    # when
+    share = _draft._compute_given_share(draft)
+
+    # then
+    assert share == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("starters", "expected"),
+    [
+        pytest.param(["T"], (), id="one-of-six"),
+        pytest.param(
+            ["T", "W"],
+            (
+                "33% of the letters are given at the start,"
+                " which makes the codeword easy to solve.",
+            ),
+            id="two-of-six",
+        ),
+    ],
+)
+def test_codeword_warns_when_many_letters_are_given(
+    codeword, starters, expected
+):
+    # given
+    draft = codeword
+    for letter in starters:
+        draft = _draft.toggle_starter(draft, letter)
+
+    # when
+    warnings = _draft.collect_warnings(draft)
+
+    # then
+    assert warnings == expected
+
+
+def test_empty_draft_has_no_warnings():
+    # when
+    warnings = _draft.collect_warnings(CrosswordDraft())
+
+    # then
+    assert warnings == ()

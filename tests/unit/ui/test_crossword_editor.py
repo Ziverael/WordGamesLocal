@@ -17,7 +17,7 @@ def run_in_background(mocker: MockerFixture) -> Mock:
 
 @pytest.fixture
 def editor(run_in_background) -> _editor.CrosswordEditor:
-    return _editor.CrosswordEditor(layout=CrosswordLayout.codeword)
+    return _editor.CrosswordEditor(layout=CrosswordLayout.freeform)
 
 
 def write_word(editor, cell, text, direction=Direction.horizontal):
@@ -244,3 +244,57 @@ def test_blocked_grid_lists_words_under_across_and_down(blocked_editor):
 
     # then
     assert lines == ["Across", "1 CAT", "Down", "1 COW"]
+
+
+@pytest.fixture
+def codeword_editor(run_in_background) -> _editor.CrosswordEditor:
+    editor = _editor.CrosswordEditor(layout=CrosswordLayout.codeword)
+    write_word(editor, (0, 0), "cat")
+    return editor
+
+
+def listed_letter_key(editor) -> list[tuple[str, bool]]:
+    return [
+        (row.letter, row.given)
+        for row in reversed(editor.ids.words.children)
+        if isinstance(row, _editor.LetterRow)
+    ]
+
+
+def test_codeword_lists_its_letters_in_number_order(codeword_editor):
+    # when
+    codes = [
+        row.code
+        for row in reversed(codeword_editor.ids.words.children)
+        if isinstance(row, _editor.LetterRow)
+    ]
+
+    # then
+    assert codes == ["1", "2", "3"]
+
+
+def test_giving_a_letter_marks_it_in_the_key(codeword_editor):
+    # when
+    codeword_editor.toggle_given("A")
+
+    # then
+    assert sorted(listed_letter_key(codeword_editor)) == [
+        ("A", True),
+        ("C", False),
+        ("T", False),
+    ]
+
+
+def test_given_button_on_a_letter_row_gives_its_letter(codeword_editor):
+    # given
+    row = next(
+        widget
+        for widget in codeword_editor.ids.words.children
+        if isinstance(widget, _editor.LetterRow) and widget.letter == "A"
+    )
+
+    # when
+    row.dispatch("on_given_toggled")
+
+    # then
+    assert codeword_editor.draft.starters == {"A"}

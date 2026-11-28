@@ -28,6 +28,18 @@ def cow_down(**overrides: object) -> dict[str, object]:
     )
 
 
+CAT_KEY = {"C": 3, "A": 1, "T": 2}
+
+
+def codeword(**overrides: object) -> dict[str, object]:
+    return {
+        "layout": "codeword",
+        "entries": [entry(clue="")],
+        "codes": CAT_KEY,
+        "starters": ["T"],
+    } | overrides
+
+
 def test_public_content_keeps_positions_but_not_answers():
     # given
     crossword = _crossword.Crossword(rows=5, columns=5, entries=[entry()])
@@ -101,6 +113,36 @@ def test_public_content_keeps_positions_but_not_answers():
             "should be numbered 1",
             id="blocked-not-in-reading-order",
         ),
+        pytest.param(
+            {"entries": [entry(clue=" ")]},
+            "needs a clue",
+            id="freeform-without-clue",
+        ),
+        pytest.param(
+            {"entries": [entry()], "codes": CAT_KEY, "starters": ["T"]},
+            "Only a codeword",
+            id="freeform-with-letter-key",
+        ),
+        pytest.param(
+            codeword(codes={"C": 1, "A": 2}),
+            "every letter",
+            id="codeword-key-misses-a-letter",
+        ),
+        pytest.param(
+            codeword(codes={"C": 1, "A": 2, "T": 4}),
+            "1 to 3",
+            id="codeword-key-skips-a-number",
+        ),
+        pytest.param(
+            codeword(starters=[]),
+            "at least one letter",
+            id="codeword-nothing-given",
+        ),
+        pytest.param(
+            codeword(starters=["Z"]),
+            "at least one letter",
+            id="codeword-given-letter-not-in-grid",
+        ),
     ],
 )
 def test_invalid_crosswords_are_rejected(content, message):
@@ -137,3 +179,26 @@ def test_valid_numbering_is_accepted(layout, second, expected):
 
     # then
     assert [e.number for e in crossword.entries] == expected
+
+
+def test_codeword_public_content_shows_codes_not_letters():
+    # given
+    crossword = _crossword.Crossword.model_validate(codeword())
+
+    # when
+    public, answer_key = crossword.split_answers()
+
+    # then
+    assert (public["entries"], public["starters"], answer_key) == (
+        [
+            {
+                "item_id": "w1",
+                "row": 0,
+                "column": 0,
+                "direction": "horizontal",
+                "codes": [3, 1, 2],
+            }
+        ],
+        {"2": "T"},
+        {"w1": "CAT"},
+    )

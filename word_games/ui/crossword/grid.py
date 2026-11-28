@@ -24,6 +24,7 @@ from word_games.game.crossword_draft import (
     DIRECTIONS,
     CrosswordDraft,
     number_words,
+    uses_codes,
     uses_grid_numbering,
     writing_path,
 )
@@ -162,8 +163,13 @@ class CrosswordGrid(HoverBehavior, FocusBehavior, Widget):
         group.add(Rectangle(pos=self.pos, size=self.size))
 
     def _draw_cell_fills(self, group: InstructionGroup) -> None:
-        for cell in self.draft.letters:
-            self._fill(group, cell, palette.surface)
+        """Letters given to a codeword's student stand out."""
+        starters = self.draft.starters
+        for cell, letter in self.draft.letters.items():
+            given = letter in starters
+            self._fill(
+                group, cell, palette.highlight if given else palette.surface
+            )
         if self.active is not None:
             for cell in writing_path(
                 self.draft.size, self.active, self.direction
@@ -199,6 +205,9 @@ class CrosswordGrid(HoverBehavior, FocusBehavior, Widget):
             self._draw_text(
                 group, letter, sp(18), palette.text, x, y, centred=True
             )
+        if uses_codes(self.draft):
+            self._draw_codes(group)
+            return
         shared_numbers = uses_grid_numbering(self.draft)
         labelled: set[tuple[Cell, bool]] = set()
         for item in number_words(self.draft):
@@ -216,6 +225,21 @@ class CrosswordGrid(HoverBehavior, FocusBehavior, Widget):
                 palette.accent,
                 x + dp(2),
                 label_y,
+            )
+
+    def _draw_codes(self, group: InstructionGroup) -> None:
+        """On a given letter's highlight the accent is too faint, so its
+        code takes the text colour."""
+        for cell, letter in self.draft.letters.items():
+            x, y = self._compute_cell_origin(cell)
+            given = letter in self.draft.starters
+            self._draw_text(
+                group,
+                str(self.draft.codes[letter]),
+                sp(9),
+                palette.text if given else palette.accent,
+                x + dp(2),
+                y + CELL_SIZE - sp(11),
             )
 
     def _draw_text(  # noqa: PLR0913
