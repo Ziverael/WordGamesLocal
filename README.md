@@ -34,3 +34,16 @@ To publish a release, set `version` in `pyproject.toml`, merge to `main`, then p
 matching tag (`v1.2.3`). The CD workflow builds both clients for Linux, Windows and
 macOS and attaches the zipped bundles to a GitHub Release. Pushes to `main` build the
 same bundles as workflow artifacts only.
+
+## Use of generative AI
+
+This project was developed with the help of generative AI: Claude, a model made by
+Anthropic, used through the Claude Code tool. It helped write application code, tests,
+the CI/CD workflows and packaging, the draw.io icon sources, and documentation.
+
+The maintainer directed the work, reviewed the changes, refactored code and is responsible for the
+result. AI-assisted code can still contain mistakes, so please report any problem you
+find as an issue.
+
+The applications themselves use no AI: they run offline and never send assignments,
+answers or any other data to an AI service.
