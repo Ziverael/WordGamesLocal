@@ -113,6 +113,7 @@ class CrosswordEditor(BoxLayout):
     assignment_title = StringProperty()
     has_words = BooleanProperty(defaultvalue=False)
     uses_codes = BooleanProperty(defaultvalue=False)
+    description = StringProperty()
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)

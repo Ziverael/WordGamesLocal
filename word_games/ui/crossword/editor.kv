@@ -243,44 +243,66 @@
                 on_finish: root.finish()
                 on_toggle_direction: root.toggle_direction()
                 on_move: root.move(args[1])
-        BoxLayout:
-            orientation: "vertical"
+        ScrollView:
+            # Scrolls when the description and shortcuts are taller than
+            # the window; a BoxLayout would draw them over the toolbar.
             size_hint_x: None
             width: dp(300) if root.show_legend else 0
             opacity: 1 if root.show_legend else 0
             disabled: not root.show_legend
-            padding: dp(12), 0
-            spacing: dp(2)
-            SectionLabel:
-                text: "Shortcuts"
-            LegendLine:
-                keys: "Click a cell"
-                action: "Start writing there"
-            LegendLine:
-                keys: "Type"
-                action: "Write a letter; the cursor moves on"
-            LegendLine:
-                keys: "Space"
-                action: "Switch between across and down (or the Writing button)"
-            LegendLine:
-                keys: "Backspace"
-                action: "Delete the last letter of a word"
-            LegendLine:
-                keys: "Enter"
-                action: "Stop writing"
-            LegendLine:
-                keys: "Arrow keys"
-                action: "Move the cursor"
-            LegendLine:
-                keys: "Ctrl + click"
-                action: "Select several cells (or the Select cells button)"
-            LegendLine:
-                keys: "Backspace, Delete"
-                action: "With cells selected: delete their letters"
-            LegendLine:
-                keys: "Word number"
-                action: "Type a new number and press Enter to reorder the words"
-            Widget:
+            do_scroll_x: False
+            bar_width: dp(6)
+            bar_color: palette.accent
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(12), 0
+                spacing: dp(2)
+                SectionLabel:
+                    text: "About this crossword"
+                    height: self.texture_size[1] if root.description else 0
+                    opacity: 1 if root.description else 0
+                Label:
+                    # Empty while hidden: wrapped to the panel's zero width, the
+                    # text would grow very tall and push the shortcuts down.
+                    text: root.description if root.show_legend else ""
+                    color: palette.text_muted
+                    font_size: "13sp"
+                    halign: "left"
+                    text_size: self.width, None
+                    size_hint_y: None
+                    height: self.texture_size[1] + (dp(12) if self.text else 0)
+                SectionLabel:
+                    text: "Shortcuts"
+                LegendLine:
+                    keys: "Click a cell"
+                    action: "Start writing there"
+                LegendLine:
+                    keys: "Type"
+                    action: "Write a letter; the cursor moves on"
+                LegendLine:
+                    keys: "Space"
+                    action: "Switch between across and down (or the Writing button)"
+                LegendLine:
+                    keys: "Backspace"
+                    action: "Delete the last letter of a word"
+                LegendLine:
+                    keys: "Enter"
+                    action: "Stop writing"
+                LegendLine:
+                    keys: "Arrow keys"
+                    action: "Move the cursor"
+                LegendLine:
+                    keys: "Ctrl + click"
+                    action: "Select several cells (or the Select cells button)"
+                LegendLine:
+                    keys: "Backspace, Delete"
+                    action: "With cells selected: delete their letters"
+                LegendLine:
+                    keys: "Word number"
+                    action: "Type a new number and press Enter to reorder the words"
+                Widget:
     Label:
         text: root.hint
         color: palette.text

@@ -11,7 +11,11 @@ from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.crossword.editor import CrosswordEditor
-from word_games.ui.game_catalog import GameSelection, describe_selection
+from word_games.ui.game_catalog import (
+    GameSelection,
+    describe_selection,
+    find_description,
+)
 from word_games.ui.palette import palette
 
 
@@ -35,7 +39,8 @@ class EditorScreen(Screen):
         match selection.game_type:
             case GameType.crossword:
                 editor = CrosswordEditor(
-                    layout=selection.subtype or CrosswordLayout.freeform
+                    layout=selection.subtype or CrosswordLayout.freeform,
+                    description=find_description(selection),
                 )
             case _:
                 ...

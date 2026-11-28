@@ -29,6 +29,7 @@ from kivy.uix.widget import Widget
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
+from word_games.ui.tooltip import TooltipBehavior
 
 
 _POP_UP_SCALE: Final = 1.2
@@ -52,7 +53,7 @@ def build_pop_up_animation() -> Animation:
     )
 
 
-class Tile(HoverBehavior, ButtonBehavior, BoxLayout):
+class Tile(TooltipBehavior, HoverBehavior, ButtonBehavior, BoxLayout):
     title = StringProperty()
     icon = StringProperty()
     scale = NumericProperty(1)

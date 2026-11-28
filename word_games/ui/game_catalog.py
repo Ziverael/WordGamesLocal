@@ -1,4 +1,9 @@
-"""What a teacher can create: one tile per game, with subtypes if any."""
+"""What a teacher can create: one tile per game, with subtypes if any.
+
+A subtype's description is shown twice: as the tooltip of its tile in the
+subtype menu, and under the editor's "I" button, so the teacher can check
+what they picked without going back.
+"""
 
 from typing import Final, NamedTuple
 
@@ -20,12 +25,18 @@ class GameTile(NamedTuple):
     icon: icons.IconName
     selection: GameSelection
     subtypes: tuple["GameTile", ...] = ()
+    description: str = ""
 
 
 def _build_crossword_tile(
-    title: str, icon: icons.IconName, layout: CrosswordLayout
+    title: str, icon: icons.IconName, layout: CrosswordLayout, description: str
 ) -> GameTile:
-    return GameTile(title, icon, GameSelection(GameType.crossword, layout))
+    return GameTile(
+        title,
+        icon,
+        GameSelection(GameType.crossword, layout),
+        description=description,
+    )
 
 
 GAME_TILES: Final[tuple[GameTile, ...]] = (
@@ -35,15 +46,29 @@ GAME_TILES: Final[tuple[GameTile, ...]] = (
         GameSelection(GameType.crossword),
         subtypes=(
             _build_crossword_tile(
-                "Freeform", icons.CROSSWORD_FREEFORM, CrosswordLayout.freeform
+                "Freeform",
+                icons.CROSSWORD_FREEFORM,
+                CrosswordLayout.freeform,
+                "Words cross wherever they share a letter, and unused cells"
+                " stay hidden. Every word has its own clue, and you choose"
+                " the order of the numbers.",
             ),
             _build_crossword_tile(
-                "Codeword", icons.CROSSWORD_CODEWORD, CrosswordLayout.codeword
+                "Codeword",
+                icons.CROSSWORD_CODEWORD,
+                CrosswordLayout.codeword,
+                "No clues: every letter is replaced by a number, and the same"
+                " letter always gets the same number. You give away a few"
+                " letters to start with; the student works out the rest.",
             ),
             _build_crossword_tile(
                 "Blocked Grid",
                 icons.CROSSWORD_BLOCKED_GRID,
                 CrosswordLayout.blocked_grid,
+                "A classic printed crossword: every empty cell is a black"
+                " block. Numbers follow the grid in reading order, and a word"
+                " across and a word down that start in the same cell share"
+                " a number. Every word needs a clue.",
             ),
         ),
     ),
@@ -66,3 +91,15 @@ def describe_selection(selection: GameSelection) -> str:
         tile.title for tile in game.subtypes if tile.selection == selection
     ]
     return ": ".join([game.title, *subtype_titles])
+
+
+def find_description(selection: GameSelection) -> str:
+    return next(
+        (
+            tile.description
+            for game in GAME_TILES
+            for tile in (game, *game.subtypes)
+            if tile.selection == selection
+        ),
+        "",
+    )

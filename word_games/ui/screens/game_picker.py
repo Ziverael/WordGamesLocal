@@ -23,7 +23,9 @@ class GamePickerScreen(Screen):
             self.ids.grid.add_widget(self._build_tile(tile))
 
     def _build_tile(self, tile: GameTile) -> Tile:
-        widget = Tile(title=tile.title, icon=tile.icon)
+        widget = Tile(
+            title=tile.title, icon=tile.icon, tooltip=tile.description
+        )
         widget.bind(on_release=partial(self._select_tile, tile))
         return widget
 
