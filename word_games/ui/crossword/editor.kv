@@ -44,6 +44,7 @@
     spacing: dp(6)
     TextField:
         text: root.number
+        disabled: not root.number_editable
         input_filter: "int"
         multiline: False
         size_hint_x: None
@@ -57,7 +58,7 @@
         color: palette.accent
         font_size: "13sp"
         size_hint_x: None
-        width: dp(48)
+        width: dp(48) if self.text else 0
     Label:
         text: root.answer
         bold: True

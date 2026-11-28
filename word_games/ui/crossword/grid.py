@@ -24,6 +24,7 @@ from word_games.game.crossword_draft import (
     DIRECTIONS,
     CrosswordDraft,
     number_words,
+    uses_grid_numbering,
     writing_path,
 )
 from word_games.ui.hover import HoverBehavior
@@ -155,7 +156,9 @@ class CrosswordGrid(HoverBehavior, FocusBehavior, Widget):
         self.canvas.add(group)
 
     def _draw_empty_grid(self, group: InstructionGroup) -> None:
-        group.add(Color(rgba=palette.background))
+        """In a blocked grid every empty cell is a black block."""
+        blocked = uses_grid_numbering(self.draft)
+        group.add(Color(rgba=palette.block if blocked else palette.background))
         group.add(Rectangle(pos=self.pos, size=self.size))
 
     def _draw_cell_fills(self, group: InstructionGroup) -> None:
@@ -196,14 +199,16 @@ class CrosswordGrid(HoverBehavior, FocusBehavior, Widget):
             self._draw_text(
                 group, letter, sp(18), palette.text, x, y, centred=True
             )
+        shared_numbers = uses_grid_numbering(self.draft)
+        labelled: set[tuple[Cell, bool]] = set()
         for item in number_words(self.draft):
-            (row, column), direction = item.word.key
-            x, y = self._compute_cell_origin((row, column))
-            label_y = (
-                y + CELL_SIZE - sp(11)
-                if direction == Direction.vertical
-                else y + dp(1)
-            )
+            cell, direction = item.word.key
+            at_top = shared_numbers or direction == Direction.vertical
+            if (cell, at_top) in labelled:
+                continue
+            labelled.add((cell, at_top))
+            x, y = self._compute_cell_origin(cell)
+            label_y = y + CELL_SIZE - sp(11) if at_top else y + dp(1)
             self._draw_text(
                 group,
                 str(item.number),

@@ -33,6 +33,16 @@ def listed_words(editor) -> list[tuple[str, str, str]]:
     return [
         (row.number, row.direction, row.answer)
         for row in reversed(editor.ids.words.children)
+        if isinstance(row, _editor.WordRow)
+    ]
+
+
+def listed_lines(editor) -> list[str]:
+    return [
+        f"{widget.number} {widget.answer}"
+        if isinstance(widget, _editor.WordRow)
+        else widget.text
+        for widget in reversed(editor.ids.words.children)
     ]
 
 
@@ -172,3 +182,65 @@ def test_confirming_the_prompt_exports(
 
     # then
     assert run_in_background.call_count == 1
+
+
+@pytest.fixture
+def blocked_editor(run_in_background) -> _editor.CrosswordEditor:
+    return _editor.CrosswordEditor(layout=CrosswordLayout.blocked_grid)
+
+
+def test_saved_blocked_grid_mentions_asymmetric_blocks(
+    blocked_editor, tmp_path
+):
+    # given
+    write_word(blocked_editor, (0, 0), "cat")
+    path = tmp_path / "Animals.json"
+
+    # when
+    blocked_editor._report_saved(path)
+
+    # then
+    assert blocked_editor.hint == (
+        f"Saved to {path}. The black blocks are not symmetric;"
+        " printed crosswords usually are."
+    )
+
+
+@pytest.mark.parametrize(
+    ("layout", "expected"),
+    [
+        pytest.param(
+            CrosswordLayout.blocked_grid, [False, False], id="blocked"
+        ),
+        pytest.param(CrosswordLayout.freeform, [True, True], id="freeform"),
+    ],
+)
+def test_word_numbers_are_locked_only_in_a_blocked_grid(
+    run_in_background, layout, expected
+):
+    # given
+    editor = _editor.CrosswordEditor(layout=layout)
+    write_word(editor, (0, 0), "cat")
+    write_word(editor, (0, 0), "cow", Direction.vertical)
+
+    # when
+    rows = [
+        widget
+        for widget in editor.ids.words.children
+        if isinstance(widget, _editor.WordRow)
+    ]
+
+    # then
+    assert [row.number_editable for row in rows] == expected
+
+
+def test_blocked_grid_lists_words_under_across_and_down(blocked_editor):
+    # given
+    write_word(blocked_editor, (0, 0), "cat")
+    write_word(blocked_editor, (0, 0), "cow", Direction.vertical)
+
+    # when
+    lines = listed_lines(blocked_editor)
+
+    # then
+    assert lines == ["Across", "1 CAT", "Down", "1 COW"]

@@ -19,6 +19,15 @@ def entry(**overrides: object) -> dict[str, object]:
     } | overrides
 
 
+def cow_down(**overrides: object) -> dict[str, object]:
+    return entry(
+        item_id="w2",
+        answer="COW",
+        direction=_crossword.Direction.vertical,
+        **overrides,
+    )
+
+
 def test_public_content_keeps_positions_but_not_answers():
     # given
     crossword = _crossword.Crossword(rows=5, columns=5, entries=[entry()])
@@ -74,6 +83,24 @@ def test_public_content_keeps_positions_but_not_answers():
             "duplicated",
             id="same-number-twice",
         ),
+        pytest.param(
+            {"entries": [entry(), cow_down()]},
+            "duplicated",
+            id="freeform-number-across-and-down",
+        ),
+        pytest.param(
+            {
+                "layout": "blocked_grid",
+                "entries": [entry(), entry(item_id="w2", row=2)],
+            },
+            "duplicated",
+            id="blocked-number-twice-across",
+        ),
+        pytest.param(
+            {"layout": "blocked_grid", "entries": [entry(number=7)]},
+            "should be numbered 1",
+            id="blocked-not-in-reading-order",
+        ),
     ],
 )
 def test_invalid_crosswords_are_rejected(content, message):
@@ -83,3 +110,30 @@ def test_invalid_crosswords_are_rejected(content, message):
 
     # then
     assert error.match(message)
+
+
+@pytest.mark.parametrize(
+    ("layout", "second", "expected"),
+    [
+        pytest.param(
+            _crossword.CrosswordLayout.blocked_grid,
+            cow_down(),
+            [1, 1],
+            id="blocked-shares-a-start-cell",
+        ),
+        pytest.param(
+            _crossword.CrosswordLayout.freeform,
+            cow_down(number=2),
+            [1, 2],
+            id="freeform-own-numbers",
+        ),
+    ],
+)
+def test_valid_numbering_is_accepted(layout, second, expected):
+    # when
+    crossword = _crossword.Crossword(
+        layout=layout, rows=5, columns=5, entries=[entry(), second]
+    )
+
+    # then
+    assert [e.number for e in crossword.entries] == expected

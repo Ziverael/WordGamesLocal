@@ -4,7 +4,8 @@ The public content tells the student where each word goes and how long it
 is; the letters themselves are only in the sealed answer key.
 """
 
-from collections.abc import Iterator
+from collections import Counter
+from collections.abc import Iterable, Iterator
 from enum import StrEnum, auto
 from typing import Annotated, Final, Self
 
@@ -45,6 +46,13 @@ class CrosswordLayout(StrEnum):
     blocked_grid = auto()
 
 
+def number_start_cells(starts: Iterable[Cell]) -> dict[Cell, int]:
+    """Printed-crossword numbering: start cells in reading order."""
+    return {
+        cell: number for number, cell in enumerate(sorted(set(starts)), start=1)
+    }
+
+
 def step(cell: Cell, direction: Direction, distance: int = 1) -> Cell:
     row, column = cell
     if direction == Direction.horizontal:
@@ -76,10 +84,36 @@ class Crossword(BaseModel):
 
     @model_validator(mode="after")
     def _item_ids_and_numbers_are_unique(self) -> Self:
+        """A blocked grid is numbered like a printed crossword, where an
+        across and a down word starting in one cell share the number."""
         raise_if_duplicated_item_ids(entry.item_id for entry in self.entries)
-        raise_if_duplicated_item_ids(
-            str(entry.number) for entry in self.entries
+        shared = self.layout is CrosswordLayout.blocked_grid
+        numbers = Counter(
+            (entry.number, entry.direction if shared else None)
+            for entry in self.entries
         )
+        if duplicated := sorted(
+            number for (number, _), count in numbers.items() if count > 1
+        ):
+            msg = f"Word numbers must be unique, duplicated: {duplicated}."
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _blocked_grid_is_numbered_in_reading_order(self) -> Self:
+        if self.layout is not CrosswordLayout.blocked_grid:
+            return self
+        numbers = number_start_cells(
+            (entry.row, entry.column) for entry in self.entries
+        )
+        for entry in self.entries:
+            if entry.number != numbers[entry.row, entry.column]:
+                msg = (
+                    f"Word {entry.number} should be numbered"
+                    f" {numbers[entry.row, entry.column]}: a blocked grid is"
+                    " numbered in reading order."
+                )
+                raise ValueError(msg)
         return self
 
     @model_validator(mode="after")

@@ -10,6 +10,7 @@ from functools import partial
 from pathlib import Path
 from typing import Final
 
+from kivy.factory import Factory
 from kivy.lang import Builder
 from kivy.properties import (
     BooleanProperty,
@@ -24,11 +25,14 @@ from word_games.assignment.controller import export_assignment, require_title
 from word_games.error import CrosswordEditError, MissingTitleError
 from word_games.game.crossword import Cell, CrosswordLayout, Direction
 from word_games.game.crossword_draft import (
+    DIRECTION_NAMES,
     DIRECTIONS,
     CrosswordDraft,
+    DraftEntry,
     GridSize,
     WordKey,
     build_crossword,
+    collect_warnings,
     delete_at_cursor,
     delete_letters,
     ensure_can_stop_writing,
@@ -38,6 +42,8 @@ from word_games.game.crossword_draft import (
     renumber,
     resize,
     set_clue,
+    set_layout,
+    uses_grid_numbering,
 )
 from word_games.game.model import GameType
 from word_games.io_ import locate_export_file
@@ -47,11 +53,6 @@ from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
 
 
 _EDIT_ERRORS: Final = (CrosswordEditError, MissingTitleError)
-# Written out: the app font has no arrow glyphs.
-_DIRECTION_NAMES: Final = {
-    Direction.horizontal: "Across",
-    Direction.vertical: "Down",
-}
 
 
 class WordRow(BoxLayout):
@@ -59,6 +60,7 @@ class WordRow(BoxLayout):
 
     key = ObjectProperty()
     number = StringProperty()
+    number_editable = BooleanProperty(defaultvalue=True)
     direction = StringProperty()
     answer = StringProperty()
     clue = StringProperty()
@@ -98,7 +100,10 @@ class CrosswordEditor(BoxLayout):
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
-        self._listed_keys: tuple[WordKey, ...] | None = None
+        self._listed: tuple[bool, tuple[WordKey, ...]] | None = None
+        self._rows: list[WordRow] = []
+        self.bind(layout=self._apply_layout)
+        self._apply_layout()
         self._refresh_word_list()
 
     def press_cell(self, cell: Cell, *, ctrl: bool) -> None:
@@ -158,6 +163,9 @@ class CrosswordEditor(BoxLayout):
 
     # Toolbar
 
+    def _apply_layout(self, *_args: object) -> None:
+        self.draft = set_layout(self.draft, self.layout)
+
     def toggle_select_mode(self) -> None:
         if self._stop_writing():
             self.select_mode = not self.select_mode
@@ -192,34 +200,52 @@ class CrosswordEditor(BoxLayout):
         """Rebuilds rows only when words come, go or change order, so a
         clue being typed keeps its cursor."""
         words = number_words(self.draft)
-        keys = tuple(item.word.key for item in words)
-        container = self.ids.words
-        if force or keys != self._listed_keys:
-            container.clear_widgets()
-            for item in words:
-                row = WordRow(key=item.word.key, clue=item.clue)
-                row.bind(
-                    on_clue_edited=lambda row, clue: self.change_clue(
-                        row.key, clue
-                    ),
-                    on_number_entered=lambda row, n: self.change_number(
-                        row.key, n
-                    ),
-                )
-                container.add_widget(row)
-            self._listed_keys = keys
+        grouped = uses_grid_numbering(self.draft)
+        listed = (grouped, tuple(item.word.key for item in words))
+        if force or listed != self._listed:
+            self._rows = self._rebuild_word_rows(words, grouped=grouped)
+            self._listed = listed
         self.has_words = bool(words)
-        for row, item in zip(reversed(container.children), words, strict=True):
+        for row, item in zip(self._rows, words, strict=True):
             row.number = str(item.number)
-            row.direction = _DIRECTION_NAMES[item.word.direction]
+            row.number_editable = not grouped
+            row.direction = (
+                "" if grouped else DIRECTION_NAMES[item.word.direction]
+            )
             row.answer = item.word.text
+
+    def _rebuild_word_rows(
+        self, words: tuple[DraftEntry, ...], *, grouped: bool
+    ) -> list[WordRow]:
+        """A blocked grid lists its words under Across and Down headings,
+        like the clues of a printed crossword."""
+        container = self.ids.words
+        container.clear_widgets()
+        rows = []
+        heading = None
+        for item in words:
+            if grouped and item.word.direction != heading:
+                heading = item.word.direction
+                container.add_widget(
+                    Factory.SectionLabel(text=DIRECTION_NAMES[heading])
+                )
+            row = WordRow(key=item.word.key, clue=item.clue)
+            row.bind(
+                on_clue_edited=lambda row, clue: self.change_clue(
+                    row.key, clue
+                ),
+                on_number_entered=lambda row, n: self.change_number(row.key, n),
+            )
+            container.add_widget(row)
+            rows.append(row)
+        return rows
 
     # Saving
 
     def save(self) -> None:
         try:
             title = require_title(self.assignment_title)
-            crossword = build_crossword(self.draft, self.layout)
+            crossword = build_crossword(self.draft)
         except _EDIT_ERRORS as error:
             self.hint = str(error)
             return
@@ -265,7 +291,9 @@ class CrosswordEditor(BoxLayout):
 
     def _report_saved(self, path: Path) -> None:
         self.saving = False
-        self.hint = f"Saved to {path}"
+        self.hint = " ".join(
+            (f"Saved to {path}.", *collect_warnings(self.draft))
+        )
 
     def _report_save_failure(self, error: Exception) -> None:
         self.saving = False

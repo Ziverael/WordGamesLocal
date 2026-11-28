@@ -9,6 +9,13 @@ its number and clue move to the word that replaces it.
 Every edit returns a new draft or raises `CrosswordEditError` with a
 message for the teacher; the draft passed in is never changed.
 
+Numbering depends on the layout. In a freeform or codeword crossword each
+word has its own number and the teacher can reorder them. A blocked grid is
+numbered like a printed crossword: start cells in reading order, and an
+across and a down word starting in the same cell share the number. Its
+empty cells are the black blocks, which printed grids usually keep
+symmetric under a half turn; that is only a warning, not a save rule.
+
 This module contains Lexical objects representing crosswords entries
 and logic for searching for answers, validation, cursor manipulation,
 editing, and saving draft crossword.
@@ -28,6 +35,7 @@ from word_games.game.crossword import (
     CrosswordEntry,
     CrosswordLayout,
     Direction,
+    number_start_cells,
     step,
 )
 
@@ -37,6 +45,10 @@ DIRECTIONS: Final[tuple[Direction, ...]] = (
     Direction.vertical,
 )
 MIN_WORD_LENGTH: Final = 2
+DIRECTION_NAMES: Final = {
+    Direction.horizontal: "Across",
+    Direction.vertical: "Down",
+}
 
 type WordKey = tuple[Cell, Direction]
 type Letters = Mapping[Cell, str]
@@ -73,6 +85,7 @@ class DraftEntry(NamedTuple):
 @dataclass(frozen=True)
 class CrosswordDraft:
     size: GridSize = DEFAULT_GRID_SIZE
+    layout: CrosswordLayout = CrosswordLayout.freeform
     letters: Letters = field(default_factory=dict)
     order: tuple[WordKey, ...] = ()
     clues: Mapping[WordKey, str] = field(default_factory=dict)
@@ -102,12 +115,43 @@ def find_lone_letters(letters: Letters) -> frozenset[Cell]:
     return frozenset(letters.keys() - in_words)
 
 
+def uses_grid_numbering(draft: CrosswordDraft) -> bool:
+    return draft.layout is CrosswordLayout.blocked_grid
+
+
 def number_words(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
+    return (
+        _number_in_reading_order(draft)
+        if uses_grid_numbering(draft)
+        else _number_in_teacher_order(draft)
+    )
+
+
+def _number_in_teacher_order(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
     words = {word.key: word for word in find_words(draft.letters)}
     return tuple(
         DraftEntry(number, words[key], draft.clues.get(key, ""))
         for number, key in enumerate(draft.order, start=1)
     )
+
+
+def _number_in_reading_order(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
+    """Across words first, then down words, each in number order."""
+    words = find_words(draft.letters)
+    numbers = number_start_cells(word.cells[0] for word in words)
+    entries = (
+        DraftEntry(numbers[word.cells[0]], word, draft.clues.get(word.key, ""))
+        for word in words
+    )
+    return tuple(
+        sorted(entries, key=lambda entry: (entry.word.direction, entry.number))
+    )
+
+
+def describe_entry(draft: CrosswordDraft, entry: DraftEntry) -> str:
+    if uses_grid_numbering(draft):
+        return f"{entry.number} {DIRECTION_NAMES[entry.word.direction]}"
+    return f"word {entry.number}"
 
 
 def next_cell(size: GridSize, cell: Cell, direction: Direction) -> Cell:
@@ -223,6 +267,9 @@ def ensure_can_stop_writing(draft: CrosswordDraft) -> None:
 def renumber(
     draft: CrosswordDraft, key: WordKey, number: int
 ) -> CrosswordDraft:
+    if uses_grid_numbering(draft):
+        msg = "In a blocked grid the numbers follow the grid."
+        raise CrosswordEditError(msg)
     if not 1 <= number <= len(draft.order):
         msg = f"Word numbers go from 1 to {len(draft.order)}."
         raise CrosswordEditError(msg)
@@ -233,6 +280,12 @@ def renumber(
 
 def set_clue(draft: CrosswordDraft, key: WordKey, clue: str) -> CrosswordDraft:
     return replace(draft, clues={**draft.clues, key: clue})
+
+
+def set_layout(
+    draft: CrosswordDraft, layout: CrosswordLayout
+) -> CrosswordDraft:
+    return replace(draft, layout=layout)
 
 
 def resize(draft: CrosswordDraft, size: GridSize) -> CrosswordDraft:
@@ -294,21 +347,41 @@ def _merge_clues(clues: Mapping[WordKey, str], keys: Iterable[WordKey]) -> str:
     )
 
 
-def build_crossword(
-    draft: CrosswordDraft, layout: CrosswordLayout
-) -> Crossword:
+def collect_warnings(draft: CrosswordDraft) -> tuple[str, ...]:
+    """Things worth telling the teacher that do not stop a save."""
+    if uses_grid_numbering(draft) and not _has_symmetric_blocks(draft):
+        return (
+            "The black blocks are not symmetric;"
+            " printed crosswords usually are.",
+        )
+    return ()
+
+
+def _has_symmetric_blocks(draft: CrosswordDraft) -> bool:
+    """A half turn maps every letter cell onto a letter cell, so the
+    blocks (all other cells) map onto blocks too."""
+    rows, columns = draft.size
+    return all(
+        (rows - 1 - row, columns - 1 - column) in draft.letters
+        for row, column in draft.letters
+    )
+
+
+def build_crossword(draft: CrosswordDraft) -> Crossword:
     ensure_can_stop_writing(draft)
     numbered = number_words(draft)
     if not numbered:
         msg = "Write at least one word before saving."
         raise CrosswordEditError(msg)
     if missing := [
-        str(item.number) for item in numbered if not item.clue.strip()
+        describe_entry(draft, item)
+        for item in numbered
+        if not item.clue.strip()
     ]:
-        msg = f"Add a clue for word {', '.join(missing)}."
+        msg = f"Add a clue for {', '.join(missing)}."
         raise CrosswordEditError(msg)
     return Crossword(
-        layout=layout,
+        layout=draft.layout,
         rows=draft.size.rows,
         columns=draft.size.columns,
         entries=[_build_entry(item) for item in numbered],
@@ -318,7 +391,7 @@ def build_crossword(
 def _build_entry(item: DraftEntry) -> CrosswordEntry:
     (row, column), direction = item.word.key
     return CrosswordEntry(
-        item_id=f"w{item.number}",
+        item_id=f"{item.word.direction}-{item.number}",
         number=item.number,
         clue=item.clue.strip(),
         answer=item.word.text,

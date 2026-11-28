@@ -290,7 +290,7 @@ def test_writing_path_runs_to_the_edge():
 def test_saving_needs_at_least_one_word():
     # when
     with pytest.raises(CrosswordEditError) as error:
-        _draft.build_crossword(CrosswordDraft(), CrosswordLayout.freeform)
+        _draft.build_crossword(CrosswordDraft())
 
     # then
     assert error.match("at least one word")
@@ -303,7 +303,7 @@ def test_saving_needs_a_clue_for_every_word(cat):
 
     # when
     with pytest.raises(CrosswordEditError) as error:
-        _draft.build_crossword(draft, CrosswordLayout.freeform)
+        _draft.build_crossword(draft)
 
     # then
     assert error.match("clue for word 2")
@@ -315,7 +315,7 @@ def test_saved_crossword_has_one_entry_per_numbered_word(crossing):
     draft = _draft.set_clue(draft, ((0, 1), Direction.vertical), " Chops wood ")
 
     # when
-    crossword = _draft.build_crossword(draft, CrosswordLayout.codeword)
+    crossword = _draft.build_crossword(draft)
 
     # then
     assert [
@@ -463,3 +463,115 @@ def test_resize_that_does_not_fit_is_refused(crossing):
 
     # then
     assert error.match("outside the smaller grid")
+
+
+@pytest.fixture
+def blocked_square() -> CrosswordDraft:
+    """CAT and WET across, COW and TOT down; the centre cell is a block."""
+    draft = _draft.set_layout(
+        CrosswordDraft(size=GridSize(3, 3)), CrosswordLayout.blocked_grid
+    )
+    draft = write(draft, (0, 0), Direction.horizontal, "CAT")
+    draft = write(draft, (1, 0), Direction.vertical, "OW")
+    draft = write(draft, (1, 2), Direction.vertical, "OT")
+    return write(draft, (2, 1), Direction.horizontal, "E")
+
+
+def test_blocked_grid_numbers_start_cells_in_reading_order(blocked_square):
+    # when
+    entries = _draft.number_words(blocked_square)
+
+    # then
+    assert [(e.number, e.word.direction, e.word.text) for e in entries] == [
+        (1, Direction.horizontal, "CAT"),
+        (3, Direction.horizontal, "WET"),
+        (1, Direction.vertical, "COW"),
+        (2, Direction.vertical, "TOT"),
+    ]
+
+
+def test_blocked_grid_numbers_cannot_be_changed(blocked_square):
+    # when
+    with pytest.raises(CrosswordEditError) as error:
+        _draft.renumber(blocked_square, ((0, 0), Direction.horizontal), 2)
+
+    # then
+    assert error.match("follow the grid")
+
+
+def test_blocked_grid_asks_for_clues_by_number_and_direction(blocked_square):
+    # given
+    draft = blocked_square
+    for key in [
+        ((0, 0), Direction.horizontal),
+        ((2, 0), Direction.horizontal),
+        ((0, 2), Direction.vertical),
+    ]:
+        draft = _draft.set_clue(draft, key, "Clue")
+
+    # when
+    with pytest.raises(CrosswordEditError) as error:
+        _draft.build_crossword(draft)
+
+    # then
+    assert str(error.value) == "Add a clue for 1 Down."
+
+
+def test_blocked_grid_saves_shared_numbers(blocked_square):
+    # given
+    draft = blocked_square
+    for entry in _draft.number_words(draft):
+        draft = _draft.set_clue(draft, entry.word.key, "Clue")
+
+    # when
+    crossword = _draft.build_crossword(draft)
+
+    # then
+    assert (
+        crossword.layout,
+        [(e.item_id, e.number) for e in crossword.entries],
+    ) == (
+        CrosswordLayout.blocked_grid,
+        [
+            ("horizontal-1", 1),
+            ("horizontal-3", 3),
+            ("vertical-1", 1),
+            ("vertical-2", 2),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("draft_name", "layout", "expected"),
+    [
+        pytest.param(
+            "cat",
+            CrosswordLayout.blocked_grid,
+            (
+                "The black blocks are not symmetric;"
+                " printed crosswords usually are.",
+            ),
+            id="blocked-asymmetric",
+        ),
+        pytest.param(
+            "blocked_square",
+            CrosswordLayout.blocked_grid,
+            (),
+            id="blocked-symmetric",
+        ),
+        pytest.param(
+            "cat", CrosswordLayout.freeform, (), id="freeform-not-checked"
+        ),
+    ],
+)
+def test_warnings_point_out_asymmetric_blocks(
+    request, draft_name, layout, expected
+):
+    # given
+    draft = _draft.set_layout(request.getfixturevalue(draft_name), layout)
+
+    # when
+    warnings = _draft.collect_warnings(draft)
+
+    # then
+    assert warnings == expected
