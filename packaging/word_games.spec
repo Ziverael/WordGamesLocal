@@ -37,9 +37,11 @@ CLIENTS = (
         entry_point="word_games/teacher/main.py",
         ui_files=(
             "widgets.kv",
+            "tooltip.kv",
             "screens/teacher_home.kv",
             "screens/game_picker.kv",
             "screens/editor.kv",
+            "crossword/editor.kv",
             "screens/settings.kv",
             "screens/player.kv",
             "assets/icons/*/*.png",
@@ -51,6 +53,7 @@ CLIENTS = (
         entry_point="word_games/student/main.py",
         ui_files=(
             "widgets.kv",
+            "tooltip.kv",
             "screens/student_home.kv",
             "screens/settings.kv",
             "screens/player.kv",

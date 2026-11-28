@@ -8,21 +8,21 @@
             title: root.heading
         BoxLayout:
             orientation: "vertical"
-            padding: dp(24)
-            spacing: dp(12)
-            Label:
-                text: "Assignment title"
-                size_hint_y: None
-                height: self.texture_size[1]
-                color: palette.text_muted
-                halign: "left"
-                text_size: self.width, None
-            TextField:
-                id: title
-                multiline: False
+            padding: dp(16), dp(4), dp(16), dp(16)
+            spacing: dp(10)
+            BoxLayout:
                 size_hint_y: None
                 height: dp(44)
-                font_size: "18sp"
-            Label:
-                text: "The content editor for this game is not available yet."
-                color: palette.text_muted
+                spacing: dp(12)
+                Label:
+                    text: "Title"
+                    color: palette.text_muted
+                    size_hint_x: None
+                    width: self.texture_size[0]
+                TextField:
+                    id: title
+                    hint_text: "Assignment title"
+                    multiline: False
+                    font_size: "18sp"
+            BoxLayout:
+                id: content

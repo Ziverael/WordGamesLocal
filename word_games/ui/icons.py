@@ -25,6 +25,7 @@ QUIZ: Final[IconName] = "quiz"
 FILL_GAPS: Final[IconName] = "fill_gaps"
 MEMORY: Final[IconName] = "memory"
 NEW_GAME: Final[IconName] = "new_game"
+INFO: Final[IconName] = "info"
 
 
 def locate_icon(name: IconName, theme_name: ThemeName) -> IconFile:

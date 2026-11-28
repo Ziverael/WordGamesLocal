@@ -1,0 +1,23 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+
+<Tooltip>:
+    size_hint: None, None
+    size: self.texture_size
+    text_size: dp(280), None
+    padding: dp(12), dp(10)
+    font_size: "14sp"
+    color: palette.text
+    halign: "left"
+    canvas.before:
+        Color:
+            rgba: palette.surface
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+        Color:
+            rgba: palette.accent
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(8))
+            width: dp(1)

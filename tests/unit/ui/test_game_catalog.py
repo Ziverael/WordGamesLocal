@@ -72,3 +72,24 @@ def test_describe_selection(selection, expected):
 
     # then
     assert description == expected
+
+
+@pytest.mark.parametrize("layout", list(CrosswordLayout))
+def test_every_crossword_subtype_has_a_description(layout):
+    # when
+    description = _game_catalog.find_description(
+        GameSelection(GameType.crossword, layout)
+    )
+
+    # then
+    assert description.strip() != ""
+
+
+def test_game_without_a_description_has_an_empty_one():
+    # when
+    description = _game_catalog.find_description(
+        GameSelection(GameType.matching)
+    )
+
+    # then
+    assert description == ""

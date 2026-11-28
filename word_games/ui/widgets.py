@@ -13,15 +13,23 @@ from typing import Final
 from kivy.animation import Animation
 from kivy.graphics import Color, Line
 from kivy.lang import Builder
-from kivy.properties import ColorProperty, NumericProperty, StringProperty
+from kivy.properties import (
+    BooleanProperty,
+    ColorProperty,
+    NumericProperty,
+    StringProperty,
+)
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.image import Image
+from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
+from word_games.ui.tooltip import TooltipBehavior
 
 
 _POP_UP_SCALE: Final = 1.2
@@ -45,7 +53,7 @@ def build_pop_up_animation() -> Animation:
     )
 
 
-class Tile(HoverBehavior, ButtonBehavior, BoxLayout):
+class Tile(TooltipBehavior, HoverBehavior, ButtonBehavior, BoxLayout):
     title = StringProperty()
     icon = StringProperty()
     scale = NumericProperty(1)
@@ -127,6 +135,16 @@ class TextField(HoverBehavior, TextInput):
     """
 
     cursor_shape = CursorShape.text
+
+
+class PillButton(HoverBehavior, ButtonBehavior, Label):
+    selected = BooleanProperty(defaultvalue=False)
+    primary = BooleanProperty(defaultvalue=False)
+
+
+class IconButton(HoverBehavior, ButtonBehavior, Image):
+    icon = StringProperty()
+    selected = BooleanProperty(defaultvalue=False)
 
 
 class ScreenHeader(BoxLayout):

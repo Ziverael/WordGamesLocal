@@ -37,27 +37,3 @@ def test_create_game_rejects_invalid_content(content):
 
     # then
     assert error.match("quiz")
-
-
-def test_crossword_stub_is_not_implemented():
-    # given
-    content = {
-        "entries": [
-            {
-                "item_id": "e1",
-                "clue": "Feline",
-                "answer": "cat",
-                "row": 0,
-                "column": 0,
-                "direction": "across",
-            }
-        ]
-    }
-    game = _factory.create_game(GameType.crossword, content)
-
-    # when
-    with pytest.raises(NotImplementedError) as error:
-        game.split_answers()
-
-    # then
-    assert error.type is NotImplementedError
