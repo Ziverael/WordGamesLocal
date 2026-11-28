@@ -16,6 +16,7 @@ TEACHER_ENTRY_POINT = "word_games.teacher.main"
 TEACHER_ONLY_MODULES: tuple[str, ...] = (
     "word_games.teacher",
     "word_games.ui.screens.editor",
+    "word_games.ui.crossword",
     "word_games.ui.screens.game_picker",
     "word_games.ui.game_catalog",
     "word_games.ui.screens.teacher_home",

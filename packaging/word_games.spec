@@ -40,6 +40,7 @@ CLIENTS = (
             "screens/teacher_home.kv",
             "screens/game_picker.kv",
             "screens/editor.kv",
+            "crossword/editor.kv",
             "screens/settings.kv",
             "screens/player.kv",
             "assets/icons/*/*.png",

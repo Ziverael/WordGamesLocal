@@ -1,0 +1,174 @@
+from unittest.mock import Mock
+
+import pytest
+from pytest_mock import MockerFixture
+
+from word_games.game.crossword import CrosswordLayout, Direction
+from word_games.ui.crossword import editor as _editor
+
+
+pytestmark = pytest.mark.atomic
+
+
+@pytest.fixture
+def run_in_background(mocker: MockerFixture) -> Mock:
+    return mocker.patch.object(_editor, "run_in_background")
+
+
+@pytest.fixture
+def editor(run_in_background) -> _editor.CrosswordEditor:
+    return _editor.CrosswordEditor(layout=CrosswordLayout.codeword)
+
+
+def write_word(editor, cell, text, direction=Direction.horizontal):
+    editor.press_cell(cell, ctrl=False)
+    if editor.direction != direction:
+        editor.toggle_direction()
+    for letter in text:
+        editor.write(letter)
+    editor.finish()
+
+
+def listed_words(editor) -> list[tuple[str, str, str]]:
+    return [
+        (row.number, row.direction, row.answer)
+        for row in reversed(editor.ids.words.children)
+    ]
+
+
+def test_typing_moves_the_cursor_in_the_writing_direction(editor):
+    # given
+    editor.press_cell((2, 2), ctrl=False)
+    editor.toggle_direction()
+
+    # when
+    editor.write("o")
+    editor.write("k")
+
+    # then
+    assert (editor.active, listed_words(editor)) == (
+        (4, 2),
+        [("1", "Down", "OK")],
+    )
+
+
+def test_refused_edit_shows_a_hint_and_keeps_the_draft(editor):
+    # given
+    write_word(editor, (0, 0), "cat")
+    before = editor.draft
+    editor.press_cell((0, 1), ctrl=False)
+
+    # when
+    editor.backspace()
+
+    # then
+    assert (editor.draft, "end of a word" in editor.hint) == (before, True)
+
+
+def test_cannot_leave_a_single_letter_by_clicking_elsewhere(editor):
+    # given
+    editor.press_cell((3, 3), ctrl=False)
+    editor.write("q")
+
+    # when
+    editor.press_cell((8, 8), ctrl=False)
+
+    # then
+    assert (editor.active, "two letters" in editor.hint) == ((3, 4), True)
+
+
+def test_ctrl_click_selects_cells_that_backspace_deletes(editor):
+    # given
+    write_word(editor, (0, 0), "cat")
+    for column in range(3):
+        editor.press_cell((0, column), ctrl=True)
+
+    # when
+    editor.backspace()
+
+    # then
+    assert (dict(editor.draft.letters), editor.selection) == ({}, frozenset())
+
+
+def test_word_list_edits_clues_and_numbers(editor):
+    # given
+    write_word(editor, (0, 0), "cat")
+    write_word(editor, (2, 0), "dog")
+    dog = list(reversed(editor.ids.words.children))[1]
+
+    # when
+    dog.dispatch("on_clue_edited", "Barks")
+    dog.dispatch("on_number_entered", "1")
+
+    # then
+    assert [(item[0], item[2]) for item in listed_words(editor)] == [
+        ("1", "DOG"),
+        ("2", "CAT"),
+    ]
+
+
+def test_save_without_a_title_shows_a_hint(editor, run_in_background):
+    # given
+    write_word(editor, (0, 0), "cat")
+
+    # when
+    editor.save()
+
+    # then
+    assert (editor.hint, run_in_background.called) == (
+        "Add a title before saving.",
+        False,
+    )
+
+
+def test_save_with_title_and_clues_checks_the_target_in_the_background(
+    editor, run_in_background
+):
+    # given
+    write_word(editor, (0, 0), "cat")
+    editor.change_clue(((0, 0), Direction.horizontal), "Pet")
+    editor.assignment_title = "Animals"
+
+    # when
+    editor.save()
+    task = run_in_background.call_args.args[0]
+
+    # then
+    assert (editor.saving, task.func, task.args) == (
+        True,
+        _editor._find_existing_export,
+        ("Animals",),
+    )
+
+
+@pytest.fixture
+def open_prompt(mocker: MockerFixture) -> Mock:
+    return mocker.patch.object(_editor.OverwritePrompt, "open", autospec=True)
+
+
+def test_existing_file_asks_before_exporting(
+    editor, run_in_background, open_prompt, tmp_path
+):
+    # when
+    editor._confirm_and_export(
+        "Animals", {}, tmp_path / "Animals.json", exists=True
+    )
+
+    # then
+    assert (open_prompt.call_count, run_in_background.call_count) == (1, 0)
+
+
+def test_confirming_the_prompt_exports(
+    editor, run_in_background, open_prompt, tmp_path
+):
+    # given
+    editor._confirm_and_export(
+        "Animals", {}, tmp_path / "Animals.json", exists=True
+    )
+    prompt = open_prompt.call_args.args[0]
+
+    # when
+    prompt.dispatch("on_confirm")
+
+    # then
+    assert run_in_background.call_count == 1

@@ -1,0 +1,328 @@
+"""Editing rules for a crossword a teacher is writing.
+
+A draft is the letters on the grid plus the order and clues of its words.
+Words are not stored: any run of two or more neighbouring letters across
+or down is a word, so they are found again after every edit. A word is
+identified by its start cell and direction; when an edit changes a word,
+its number and clue move to the word that replaces it.
+
+Every edit returns a new draft or raises `CrosswordEditError` with a
+message for the teacher; the draft passed in is never changed.
+
+This module contains Lexical objects representing crosswords entries
+and logic for searching for answers, validation, cursor manipulation,
+editing, and saving draft crossword.
+"""
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
+from typing import Final, NamedTuple
+
+from word_games.error import CrosswordEditError
+from word_games.game.crossword import (
+    DEFAULT_GRID_SIDE,
+    MAX_GRID_SIDE,
+    MIN_GRID_SIDE,
+    Cell,
+    Crossword,
+    CrosswordEntry,
+    CrosswordLayout,
+    Direction,
+    step,
+)
+
+
+DIRECTIONS: Final[tuple[Direction, ...]] = (
+    Direction.horizontal,
+    Direction.vertical,
+)
+MIN_WORD_LENGTH: Final = 2
+
+type WordKey = tuple[Cell, Direction]
+type Letters = Mapping[Cell, str]
+
+
+class GridSize(NamedTuple):
+    rows: int
+    columns: int
+
+    def contains(self, cell: Cell) -> bool:
+        row, column = cell
+        return 0 <= row < self.rows and 0 <= column < self.columns
+
+
+class Word(NamedTuple):
+    direction: Direction
+    cells: tuple[Cell, ...]
+    text: str
+
+    @property
+    def key(self) -> WordKey:
+        return self.cells[0], self.direction
+
+
+DEFAULT_GRID_SIZE: Final = GridSize(DEFAULT_GRID_SIDE, DEFAULT_GRID_SIDE)
+
+
+class DraftEntry(NamedTuple):
+    number: int
+    word: Word
+    clue: str
+
+
+@dataclass(frozen=True)
+class CrosswordDraft:
+    size: GridSize = DEFAULT_GRID_SIZE
+    letters: Letters = field(default_factory=dict)
+    order: tuple[WordKey, ...] = ()
+    clues: Mapping[WordKey, str] = field(default_factory=dict)
+
+
+def find_words(letters: Letters) -> tuple[Word, ...]:
+    words: list[Word] = []
+    for direction in DIRECTIONS:
+        for cell in letters:
+            if step(cell, direction, -1) in letters:
+                continue
+            word = _read_word(letters, cell, direction)
+            if len(word.cells) >= MIN_WORD_LENGTH:
+                words.append(word)
+    return tuple(sorted(words, key=lambda word: word.key))
+
+
+def _read_word(letters: Letters, start: Cell, direction: Direction) -> Word:
+    cells = [start]
+    while (following := step(cells[-1], direction)) in letters:
+        cells.append(following)
+    return Word(direction, tuple(cells), "".join(letters[c] for c in cells))
+
+
+def find_lone_letters(letters: Letters) -> frozenset[Cell]:
+    in_words = {cell for word in find_words(letters) for cell in word.cells}
+    return frozenset(letters.keys() - in_words)
+
+
+def number_words(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
+    words = {word.key: word for word in find_words(draft.letters)}
+    return tuple(
+        DraftEntry(number, words[key], draft.clues.get(key, ""))
+        for number, key in enumerate(draft.order, start=1)
+    )
+
+
+def next_cell(size: GridSize, cell: Cell, direction: Direction) -> Cell:
+    following = step(cell, direction)
+    return following if size.contains(following) else cell
+
+
+def writing_path(
+    size: GridSize, cell: Cell, direction: Direction
+) -> tuple[Cell, ...]:
+    """The cells from `cell` to the edge of the grid in `direction`."""
+    path = [cell]
+    while size.contains(following := step(path[-1], direction)):
+        path.append(following)
+    return tuple(path)
+
+
+def place_letter(
+    draft: CrosswordDraft, cell: Cell, letter: str
+) -> CrosswordDraft:
+    if not draft.size.contains(cell):
+        msg = "That cell is outside the grid."
+        raise CrosswordEditError(msg)
+    if len(letter) != 1 or not letter.isalpha():
+        msg = "Only letters can be written in the grid."
+        raise CrosswordEditError(msg)
+    upper = letter.upper()
+    return _replace_letters(
+        draft, {**draft.letters, cell: upper if len(upper) == 1 else letter}
+    )
+
+
+def delete_letters(
+    draft: CrosswordDraft, cells: Iterable[Cell]
+) -> CrosswordDraft:
+    targets = frozenset(cells) & draft.letters.keys()
+    if not targets:
+        return draft
+    words = find_words(draft.letters)
+    for word in words:
+        _raise_if_not_removable(word, targets, words)
+    remaining = {
+        cell: letter
+        for cell, letter in draft.letters.items()
+        if cell not in targets
+    }
+    if find_lone_letters(remaining) - find_lone_letters(draft.letters):
+        msg = (
+            "That would leave a single letter, and a word needs at least two."
+            " Select the whole word to remove it."
+        )
+        raise CrosswordEditError(msg)
+    return _replace_letters(draft, remaining)
+
+
+def delete_at_cursor(
+    draft: CrosswordDraft, cell: Cell, direction: Direction
+) -> tuple[CrosswordDraft, Cell]:
+    """Backspace: removes the letter under the cursor, or else the one
+    before it, and moves the cursor back onto the removed letter.
+    """
+    if cell in draft.letters:
+        return delete_letters(draft, [cell]), cell
+    previous = step(cell, direction, -1)
+    if previous not in draft.letters:
+        return draft, cell
+    return delete_letters(draft, [previous]), previous
+
+
+def _raise_if_not_removable(
+    word: Word, targets: frozenset[Cell], words: tuple[Word, ...]
+) -> None:
+    """Letters may go from the end of a word, or the whole word may go;
+    letters it shares with crossing words then stay with those words.
+    """
+    hit = targets.intersection(word.cells)
+    if (
+        not hit
+        or _is_word_suffix(hit, word)
+        or _is_word_covered_beside_shared_cells(hit, word, words)
+    ):
+        return
+    msg = f"Letters can only be removed from the end of a word ({word.text})."
+    raise CrosswordEditError(msg)
+
+
+def _is_word_suffix(cells: frozenset[Cell], word: Word) -> bool:
+    return bool(cells) and cells == set(word.cells[-len(cells) :])
+
+
+def _is_word_covered_beside_shared_cells(
+    cells: frozenset[Cell], word: Word, all_words: tuple[Word, ...]
+) -> bool:
+    crossing = {
+        cell
+        for other in all_words
+        if other.direction != word.direction
+        for cell in other.cells
+    }
+    lasting_word_cells = set(word.cells) - cells
+    return lasting_word_cells <= crossing
+
+
+def ensure_can_stop_writing(draft: CrosswordDraft) -> None:
+    if find_lone_letters(draft.letters):
+        msg = (
+            "A word needs at least two letters."
+            " Add a letter or delete the single one."
+        )
+        raise CrosswordEditError(msg)
+
+
+def renumber(
+    draft: CrosswordDraft, key: WordKey, number: int
+) -> CrosswordDraft:
+    if not 1 <= number <= len(draft.order):
+        msg = f"Word numbers go from 1 to {len(draft.order)}."
+        raise CrosswordEditError(msg)
+    others = [other for other in draft.order if other != key]
+    others.insert(number - 1, key)
+    return replace(draft, order=tuple(others))
+
+
+def set_clue(draft: CrosswordDraft, key: WordKey, clue: str) -> CrosswordDraft:
+    return replace(draft, clues={**draft.clues, key: clue})
+
+
+def resize(draft: CrosswordDraft, size: GridSize) -> CrosswordDraft:
+    if not all(MIN_GRID_SIDE <= side <= MAX_GRID_SIDE for side in size):
+        msg = (
+            f"The grid can be from {MIN_GRID_SIDE} to {MAX_GRID_SIDE}"
+            " cells on each side."
+        )
+        raise CrosswordEditError(msg)
+    if not all(size.contains(cell) for cell in draft.letters):
+        msg = "Some letters would fall outside the smaller grid."
+        raise CrosswordEditError(msg)
+    return replace(draft, size=size)
+
+
+def _replace_letters(draft: CrosswordDraft, letters: Letters) -> CrosswordDraft:
+    """Carries numbers and clues over to the words after an edit.
+
+    A new word inherits from the old word in the same direction that it
+    overlaps. If it overlaps several (two words joined), it takes the lowest
+    number and their clues joined in number order, so no clue is lost and
+    the teacher edits the result. Words that are new get the next numbers,
+    in reading order.
+    """
+    old_words = find_words(draft.letters)
+    inherited_clues: dict[WordKey, str] = {}
+    rank = {key: index for index, key in enumerate(draft.order)}
+    successors: dict[WordKey, WordKey] = {}
+    newcomers: list[WordKey] = []
+    for new in find_words(letters):
+        predecessors = sorted(
+            (
+                old.key
+                for old in old_words
+                if old.direction == new.direction
+                and old.key not in successors
+                and set(old.cells).intersection(new.cells)
+            ),
+            key=rank.__getitem__,
+        )
+        if predecessors:
+            heir = predecessors[0]
+            successors[heir] = new.key
+            inherited_clues[new.key] = _merge_clues(draft.clues, predecessors)
+        else:
+            newcomers.append(new.key)
+    return replace(
+        draft,
+        letters=letters,
+        order=tuple(successors[key] for key in draft.order if key in successors)
+        + tuple(newcomers),
+        clues=inherited_clues,
+    )
+
+
+def _merge_clues(clues: Mapping[WordKey, str], keys: Iterable[WordKey]) -> str:
+    return " / ".join(
+        clue for key in keys if (clue := clues.get(key, "")).strip()
+    )
+
+
+def build_crossword(
+    draft: CrosswordDraft, layout: CrosswordLayout
+) -> Crossword:
+    ensure_can_stop_writing(draft)
+    numbered = number_words(draft)
+    if not numbered:
+        msg = "Write at least one word before saving."
+        raise CrosswordEditError(msg)
+    if missing := [
+        str(item.number) for item in numbered if not item.clue.strip()
+    ]:
+        msg = f"Add a clue for word {', '.join(missing)}."
+        raise CrosswordEditError(msg)
+    return Crossword(
+        layout=layout,
+        rows=draft.size.rows,
+        columns=draft.size.columns,
+        entries=[_build_entry(item) for item in numbered],
+    )
+
+
+def _build_entry(item: DraftEntry) -> CrosswordEntry:
+    (row, column), direction = item.word.key
+    return CrosswordEntry(
+        item_id=f"w{item.number}",
+        number=item.number,
+        clue=item.clue.strip(),
+        answer=item.word.text,
+        row=row,
+        column=column,
+        direction=direction,
+    )

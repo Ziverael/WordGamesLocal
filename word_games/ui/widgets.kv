@@ -30,7 +30,7 @@
     canvas.after:
         PopMatrix
     Image:
-        source: icons.locate_icon(root.icon, palette.theme_name)
+        source: icons.locate_icon(root.icon, palette.theme_name) if root.icon else ""
         fit_mode: "contain"
         mipmap: True
     Label:
@@ -77,6 +77,41 @@
         color: palette.text
     GearButton:
         on_release: root.dispatch("on_settings_pressed")
+
+<PillButton>:
+    size_hint: None, None
+    size: self.texture_size[0] + dp(28), dp(40)
+    font_size: "15sp"
+    bold: root.primary
+    color: palette.surface if root.primary else palette.text
+    canvas.before:
+        Color:
+            rgba:
+                (palette.accent_dark if self.state == "down" else palette.accent) \
+                if root.primary else \
+                (palette.surface_pressed if self.selected or self.state == "down" or self.hovered else palette.surface)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(20)]
+        Color:
+            rgba: palette.accent if self.selected or root.primary else palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(20))
+            width: dp(1.5) if self.selected else dp(1)
+
+<IconButton>:
+    size_hint: None, None
+    size: dp(40), dp(40)
+    source: icons.locate_icon(root.icon, palette.theme_name) if root.icon else ""
+    fit_mode: "contain"
+    mipmap: True
+    canvas.before:
+        Color:
+            rgba: palette.surface_pressed if self.selected or self.hovered else (0, 0, 0, 0)
+        Ellipse:
+            pos: self.x - dp(4), self.y - dp(4)
+            size: self.width + dp(8), self.height + dp(8)
 
 <ScreenHeader>:
     size_hint_y: None

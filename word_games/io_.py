@@ -1,8 +1,25 @@
-"""Writing files so that a crash never leaves a half-written one behind."""
-
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Final
+
+from platformdirs import user_documents_path
+from pydantic import PositiveInt
+
+
+USER_DATA_FOLDER_NAME: Final[str] = "Word Games"
+_MAX_FILE_NAME_LENGTH: Final[PositiveInt] = 100
+_UNSAFE_FILE_NAME_CHARACTERS: Final = re.compile(r"[^\w\- ]+")
+# Device names Windows refuses as file names, whatever the extension.
+_WINDOWS_RESERVED_NAMES: Final = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {
+        f"{device}{number}"
+        for device in ("COM", "LPT")
+        for number in range(1, 10)
+    }
+)
 
 
 def write_text_atomically(text: str, path: Path) -> None:
@@ -24,3 +41,22 @@ def write_text_atomically(text: str, path: Path) -> None:
         os.fsync(tmp_file.fileno())
         tmp_file.close()
         Path(tmp_file.name).replace(path)
+
+
+def locate_export_file(title: str) -> Path:
+    """Documents/Word Games/<title>.json, safe on every operating system."""
+    return (
+        user_documents_path()
+        / USER_DATA_FOLDER_NAME
+        / f"{to_file_name(title)}.json"
+    )
+
+
+def to_file_name(title: str) -> str:
+    name = _UNSAFE_FILE_NAME_CHARACTERS.sub("", title).strip()
+    name = name[:_MAX_FILE_NAME_LENGTH].strip() or "assignment"
+    return (
+        f"{name} assignment"
+        if name.upper() in _WINDOWS_RESERVED_NAMES
+        else name
+    )

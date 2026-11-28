@@ -13,9 +13,16 @@ from typing import Final
 from kivy.animation import Animation
 from kivy.graphics import Color, Line
 from kivy.lang import Builder
-from kivy.properties import ColorProperty, NumericProperty, StringProperty
+from kivy.properties import (
+    BooleanProperty,
+    ColorProperty,
+    NumericProperty,
+    StringProperty,
+)
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.image import Image
+from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
@@ -127,6 +134,16 @@ class TextField(HoverBehavior, TextInput):
     """
 
     cursor_shape = CursorShape.text
+
+
+class PillButton(HoverBehavior, ButtonBehavior, Label):
+    selected = BooleanProperty(defaultvalue=False)
+    primary = BooleanProperty(defaultvalue=False)
+
+
+class IconButton(HoverBehavior, ButtonBehavior, Image):
+    icon = StringProperty()
+    selected = BooleanProperty(defaultvalue=False)
 
 
 class ScreenHeader(BoxLayout):

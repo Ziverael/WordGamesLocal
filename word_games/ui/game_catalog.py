@@ -22,7 +22,7 @@ class GameTile(NamedTuple):
     subtypes: tuple["GameTile", ...] = ()
 
 
-def _crossword_tile(
+def _build_crossword_tile(
     title: str, icon: icons.IconName, layout: CrosswordLayout
 ) -> GameTile:
     return GameTile(title, icon, GameSelection(GameType.crossword, layout))
@@ -34,13 +34,13 @@ GAME_TILES: Final[tuple[GameTile, ...]] = (
         icons.CROSSWORD,
         GameSelection(GameType.crossword),
         subtypes=(
-            _crossword_tile(
+            _build_crossword_tile(
                 "Freeform", icons.CROSSWORD_FREEFORM, CrosswordLayout.freeform
             ),
-            _crossword_tile(
+            _build_crossword_tile(
                 "Codeword", icons.CROSSWORD_CODEWORD, CrosswordLayout.codeword
             ),
-            _crossword_tile(
+            _build_crossword_tile(
                 "Blocked Grid",
                 icons.CROSSWORD_BLOCKED_GRID,
                 CrosswordLayout.blocked_grid,

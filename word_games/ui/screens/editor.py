@@ -1,14 +1,22 @@
-from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kivy.lang import Builder
 from kivy.properties import ObjectProperty, StringProperty
+from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
+from kivy.uix.widget import Widget
 
-from word_games.assignment.controller import create_assignment
+from word_games.game.crossword import CrosswordLayout
+from word_games.game.model import GameType
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
-from word_games.ui.background import run_in_background
+from word_games.ui.crossword.editor import CrosswordEditor
 from word_games.ui.game_catalog import GameSelection, describe_selection
+from word_games.ui.palette import palette
+
+
+if TYPE_CHECKING:
+    from kivy.uix.boxlayout import BoxLayout
 
 
 class EditorScreen(Screen):
@@ -19,20 +27,25 @@ class EditorScreen(Screen):
         self.selection = selection
         self.heading = f"New {describe_selection(selection)}"
         self.ids.title.text = ""
+        self.ids.content.clear_widgets()
+        self.ids.content.add_widget(self._build_game_editor(selection))
 
-
-def on_export_pressed(self) -> None:
-    self.busy = True
-    run_in_background(
-        partial(
-            create_assignment,
-            self.title,
-            self.game_type,
-            self.collect_content(),
-        ),
-        on_done=self._save_and_confirm,
-        on_error=self._show_error,
-    )
+    def _build_game_editor(self, selection: GameSelection) -> Widget:
+        editor: None | BoxLayout = None
+        match selection.game_type:
+            case GameType.crossword:
+                editor = CrosswordEditor(
+                    layout=selection.subtype or CrosswordLayout.freeform
+                )
+            case _:
+                ...
+        if editor is None:
+            return Label(
+                text="The content editor for this game is not available yet.",
+                color=palette.text_muted,
+            )
+        self.ids.title.bind(text=editor.setter("assignment_title"))
+        return editor
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))
