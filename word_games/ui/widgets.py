@@ -23,6 +23,7 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
+from kivy.uix.modalview import ModalView
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
@@ -149,6 +150,18 @@ class IconButton(HoverBehavior, ButtonBehavior, Image):
 
 class ScreenHeader(BoxLayout):
     title = StringProperty()
+
+
+class ConfirmPrompt(ModalView):
+    """Asks before something that cannot be undone; `on_confirm` fires only
+    when the teacher or student presses the confirm button."""
+
+    message = StringProperty()
+    confirm_text = StringProperty("OK")
+
+    __events__ = ("on_confirm",)
+
+    def on_confirm(self) -> None: ...
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))

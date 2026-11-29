@@ -19,7 +19,6 @@ from kivy.properties import (
     StringProperty,
 )
 from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.modalview import ModalView
 
 from word_games.assignment.controller import export_assignment, require_title
 from word_games.error import CrosswordEditError, MissingTitleError
@@ -53,6 +52,7 @@ from word_games.io_ import locate_export_file
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
+from word_games.ui.widgets import ConfirmPrompt
 
 
 _EDIT_ERRORS: Final = (CrosswordEditError, MissingTitleError)
@@ -87,15 +87,6 @@ class LetterRow(BoxLayout):
     __events__ = ("on_given_toggled",)
 
     def on_given_toggled(self) -> None: ...
-
-
-class OverwritePrompt(ModalView):
-    message = StringProperty()
-
-    __events__ = ("on_confirm",)
-
-    def on_confirm(self) -> None:
-        pass
 
 
 class CrosswordEditor(BoxLayout):
@@ -320,8 +311,9 @@ class CrosswordEditor(BoxLayout):
             export()
             return
         self.saving = False
-        prompt = OverwritePrompt(
-            message=f"{path.name} already exists in {path.parent}. Replace it?"
+        prompt = ConfirmPrompt(
+            message=f"{path.name} already exists in {path.parent}. Replace it?",
+            confirm_text="Replace",
         )
         prompt.bind(on_confirm=lambda _prompt: export())
         prompt.open()

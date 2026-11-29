@@ -153,7 +153,7 @@ def test_save_with_title_and_clues_checks_the_target_in_the_background(
 
 @pytest.fixture
 def open_prompt(mocker: MockerFixture) -> Mock:
-    return mocker.patch.object(_editor.OverwritePrompt, "open", autospec=True)
+    return mocker.patch.object(_editor.ConfirmPrompt, "open", autospec=True)
 
 
 def test_existing_file_asks_before_exporting(

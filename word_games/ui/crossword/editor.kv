@@ -102,34 +102,6 @@
         on_release: root.dispatch("on_given_toggled")
     Widget:
 
-<OverwritePrompt>:
-    size_hint: None, None
-    size: dp(440), dp(190)
-    background: ""
-    background_color: palette.surface
-    overlay_color: (0, 0, 0, 0.4)
-    BoxLayout:
-        orientation: "vertical"
-        padding: dp(20)
-        spacing: dp(16)
-        Label:
-            text: root.message
-            color: palette.text
-            text_size: self.width, None
-            halign: "left"
-        BoxLayout:
-            size_hint_y: None
-            height: dp(40)
-            spacing: dp(12)
-            Widget:
-            PillButton:
-                text: "Cancel"
-                on_release: root.dismiss()
-            PillButton:
-                text: "Replace"
-                primary: True
-                on_release: root.dispatch("on_confirm"); root.dismiss()
-
 <CrosswordEditor>:
     orientation: "vertical"
     spacing: dp(10)

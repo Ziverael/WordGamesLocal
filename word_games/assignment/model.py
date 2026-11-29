@@ -3,8 +3,16 @@
 Students import files they did not create, so every field is validated,
 including the scrypt cost: unbounded parameters would let a crafted file
 exhaust the student's memory.
+
+Schema version 2 adds `progress`: the player's best score so far, written
+into the file itself when a game is played to the end. Version 1 files have
+none and load as not played yet. A game is completed once it has progress,
+and perfect when the best score is every point the game gives.
 """
 
+from datetime import datetime
+from enum import StrEnum, auto
+from pathlib import Path
 from typing import Annotated, Final, Literal, NamedTuple, Self
 
 from pydantic import (
@@ -51,16 +59,62 @@ class SealedAnswerKey(BaseModel):
     digests: dict[ItemId, HexBytes] = Field(min_length=1)
 
 
+class Progress(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    best: NonNegativeInt
+
+
 class Assignment(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 2
     title: str = Field(min_length=1, max_length=200)
     game_type: GameType
     content: PublicContent
     answer_key: SealedAnswerKey
+    progress: Progress | None = None
+    created_at: datetime | None = None
+
+    @property
+    def total(self) -> int:
+        return len(self.answer_key.digests)
+
+    @model_validator(mode="after")
+    def _best_score_fits_the_game(self) -> Self:
+        if self.progress is not None and self.progress.best > self.total:
+            msg = f"The best score cannot be above {self.total}."
+            raise ValueError(msg)
+        return self
 
 
 class Score(NamedTuple):
     correct: NonNegativeInt
     total: NonNegativeInt
+
+
+class PlayStatus(StrEnum):
+    not_played = auto()
+    completed = auto()
+    perfect = auto()
+
+
+class SavedGame(NamedTuple):
+    path: Path
+    title: str
+    game_type: GameType
+    subtype: str | None
+    saved_at: datetime
+    best: int | None
+    total: int
+    status: PlayStatus
+
+
+class SavedGameWithChecksum(NamedTuple):
+    game: SavedGame
+    checksum: str
+
+
+class SavedGames(NamedTuple):
+    games: list[SavedGame]
+    unreadable: list[Path]

@@ -1,0 +1,180 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import icons word_games.ui.icons
+
+<StatusKey@BoxLayout>:
+    rgba: (0, 0, 0, 0)
+    text: ""
+    size_hint_x: None
+    width: self.minimum_width
+    spacing: dp(6)
+    Widget:
+        size_hint: None, None
+        size: dp(12), dp(12)
+        pos_hint: {"center_y": 0.5}
+        canvas:
+            Color:
+                rgba: root.rgba
+            Ellipse:
+                pos: self.pos
+                size: self.size
+    Label:
+        text: root.text
+        color: palette.text_muted
+        font_size: "13sp"
+        size_hint_x: None
+        width: self.texture_size[0]
+
+<DetailLine@BoxLayout>:
+    name: ""
+    value: ""
+    size_hint_y: None
+    height: dp(22)
+    spacing: dp(8)
+    Label:
+        text: root.name
+        color: palette.text_muted
+        font_size: "13sp"
+        size_hint_x: None
+        width: dp(64)
+        halign: "left"
+        text_size: self.size
+        valign: "middle"
+    Label:
+        text: root.value
+        color: palette.text
+        font_size: "14sp"
+        halign: "left"
+        text_size: self.size
+        valign: "middle"
+        shorten: True
+
+<SavedGameEntry>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(20), dp(8), dp(12), dp(8)
+    spacing: dp(6)
+    canvas.before:
+        Color:
+            rgba: palette.surface
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+        # The status bar: faint until played, highlight once completed, and
+        # the dark block colour at full score, which keeps at least 3:1
+        # contrast with the highlight in every theme (the accent does not).
+        Color:
+            rgba: palette.block if root.status == "perfect" else (palette.highlight if root.status == "completed" else palette.border)
+        RoundedRectangle:
+            pos: self.pos
+            size: dp(8), self.height
+            radius: [dp(10), 0, 0, dp(10)]
+        Color:
+            rgba: palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(10))
+            width: dp(1)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(10)
+        EntryToggle:
+            spacing: dp(10)
+            on_release: root.expanded = not root.expanded
+            Label:
+                text: "–" if root.expanded else "+"
+                color: palette.accent
+                bold: True
+                font_size: "20sp"
+                size_hint_x: None
+                width: dp(20)
+            Label:
+                text: root.title
+                color: palette.text
+                bold: True
+                font_size: "17sp"
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+                shorten: True
+            Label:
+                text: root.score
+                color: palette.text
+                font_size: "16sp"
+                size_hint_x: None
+                width: dp(80)
+        PillButton:
+            text: "Play"
+            primary: True
+            pos_hint: {"center_y": 0.5}
+            on_release: root.dispatch("on_play")
+        PillButton:
+            text: "Remove"
+            pos_hint: {"center_y": 0.5}
+            on_release: root.dispatch("on_remove")
+    BoxLayout:
+        size_hint_y: None
+        height: dp(92) if root.expanded else 0
+        opacity: 1 if root.expanded else 0
+        disabled: not root.expanded
+        spacing: dp(14)
+        padding: dp(30), dp(4), 0, dp(4)
+        Image:
+            source: icons.locate_icon(root.icon, palette.theme_name) if root.icon and root.expanded else ""
+            size_hint: None, None
+            size: dp(64), dp(64)
+            pos_hint: {"center_y": 0.5}
+            fit_mode: "contain"
+            mipmap: True
+        BoxLayout:
+            orientation: "vertical"
+            DetailLine:
+                name: "Game"
+                value: root.game_name + ((": " + root.subtype_name) if root.subtype_name else "")
+            DetailLine:
+                name: "Saved"
+                value: root.saved_on
+            DetailLine:
+                name: "Status"
+                value: root.status_name
+
+<SavedGamesScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        ScreenHeader:
+            title: "Play"
+        BoxLayout:
+            size_hint_y: None
+            height: dp(28)
+            padding: dp(24), 0
+            spacing: dp(20)
+            StatusKey:
+                rgba: palette.border
+                text: "Not played yet"
+            StatusKey:
+                rgba: palette.highlight
+                text: "Completed"
+            StatusKey:
+                rgba: palette.block
+                text: "Full score"
+            Widget:
+        Label:
+            text: "Looking for saved games…" if root.loading else root.message
+            color: palette.text_muted
+            font_size: "14sp"
+            size_hint_y: None
+            height: self.texture_size[1] + dp(16) if self.text else 0
+            text_size: self.width - dp(48), None
+            halign: "left"
+            padding: dp(24), dp(8)
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                id: games
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(24), dp(8)
+                spacing: dp(10)

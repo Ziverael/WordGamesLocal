@@ -1,4 +1,4 @@
-#:import palette word_games.ui.palette.palette
+#:import icons word_games.ui.icons
 
 <StudentHomeScreen>:
     BoxLayout:
@@ -6,6 +6,8 @@
         HomeHeader:
             title: "Word Games"
             on_settings_pressed: root.open_settings()
-        Label:
-            text: "No assignment is open."
-            color: palette.text_muted
+        AnchorLayout:
+            Tile:
+                title: "Play"
+                icon: icons.PLAY
+                on_release: root.open_saved_games()

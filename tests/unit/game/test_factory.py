@@ -37,3 +37,29 @@ def test_create_game_rejects_invalid_content(content):
 
     # then
     assert error.match("quiz")
+
+
+@pytest.mark.parametrize(
+    ("game_type", "content", "expected"),
+    [
+        pytest.param(
+            GameType.crossword, {"layout": "codeword"}, "codeword", id="layout"
+        ),
+        pytest.param(
+            GameType.crossword, {"layout": "spiral"}, None, id="unknown-layout"
+        ),
+        pytest.param(
+            GameType.crossword, {"layout": ["codeword"]}, None, id="not-a-name"
+        ),
+        pytest.param(GameType.crossword, {}, None, id="no-layout"),
+        pytest.param(
+            GameType.quiz, {"layout": "codeword"}, None, id="no-subtypes"
+        ),
+    ],
+)
+def test_subtype_is_read_from_public_content(game_type, content, expected):
+    # when
+    subtype = _factory.find_subtype(game_type, content)
+
+    # then
+    assert subtype == expected

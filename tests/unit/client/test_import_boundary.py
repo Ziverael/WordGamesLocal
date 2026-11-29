@@ -23,6 +23,9 @@ TEACHER_ONLY_MODULES: tuple[str, ...] = (
 )
 SHARED_MODULES: tuple[str, ...] = (
     "word_games.ui.screens.settings",
+    "word_games.ui.screens.saved_games",
+    "word_games.ui.screens.player",
+    "word_games.ui.game_labels",
     "word_games.ui.palette",
     "word_games.ui.preferences",
     "word_games.config.storage",

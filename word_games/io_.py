@@ -43,13 +43,14 @@ def write_text_atomically(text: str, path: Path) -> None:
         Path(tmp_file.name).replace(path)
 
 
+def locate_saved_games_folder() -> Path:
+    """Documents/Word Games: where teachers save and students keep games."""
+    return user_documents_path() / USER_DATA_FOLDER_NAME
+
+
 def locate_export_file(title: str) -> Path:
     """Documents/Word Games/<title>.json, safe on every operating system."""
-    return (
-        user_documents_path()
-        / USER_DATA_FOLDER_NAME
-        / f"{to_file_name(title)}.json"
-    )
+    return locate_saved_games_folder() / f"{to_file_name(title)}.json"
 
 
 def to_file_name(title: str) -> str:

@@ -10,8 +10,11 @@ from kivy.app import App
 from word_games.config.storage import load_settings
 from word_games.ui.navigation import Navigator
 from word_games.ui.preferences import apply_saved_settings
+from word_games.ui.screens.player import PlayerScreen
+from word_games.ui.screens.saved_games import SavedGamesScreen
 from word_games.ui.screens.settings import SettingsScreen
 from word_games.ui.screens.student_home import StudentHomeScreen
+from word_games.ui.shared_route import SharedRoute
 from word_games.ui.student_route import StudentRoute
 from word_games.ui.window import connect_window
 
@@ -20,6 +23,8 @@ def build_navigator() -> Navigator:
     navigator = Navigator(StudentRoute.home)
     navigator.add_widget(StudentHomeScreen(name=StudentRoute.home))
     navigator.add_widget(SettingsScreen(name=StudentRoute.settings))
+    navigator.add_widget(SavedGamesScreen(name=SharedRoute.saved_games))
+    navigator.add_widget(PlayerScreen(name=SharedRoute.player))
     return navigator
 
 

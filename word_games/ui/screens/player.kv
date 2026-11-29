@@ -1,0 +1,11 @@
+#:import palette word_games.ui.palette.palette
+
+<PlayerScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        ScreenHeader:
+            title: root.heading
+        Label:
+            text: root.message
+            color: palette.text_muted
+            font_size: "16sp"

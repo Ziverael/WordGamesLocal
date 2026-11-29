@@ -10,6 +10,7 @@ from typing import Final, NamedTuple
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
 from word_games.ui import icons
+from word_games.ui.game_labels import GAME_LABELS, SUBTYPE_LABELS
 
 
 type GameSubtype = CrosswordLayout
@@ -28,42 +29,41 @@ class GameTile(NamedTuple):
     description: str = ""
 
 
-def _build_crossword_tile(
-    title: str, icon: icons.IconName, layout: CrosswordLayout, description: str
+def _build_game_tile(
+    game_type: GameType, subtypes: tuple[GameTile, ...] = ()
 ) -> GameTile:
     return GameTile(
-        title,
-        icon,
+        *GAME_LABELS[game_type], GameSelection(game_type), subtypes=subtypes
+    )
+
+
+def _build_crossword_tile(
+    layout: CrosswordLayout, description: str
+) -> GameTile:
+    return GameTile(
+        *SUBTYPE_LABELS[layout],
         GameSelection(GameType.crossword, layout),
         description=description,
     )
 
 
 GAME_TILES: Final[tuple[GameTile, ...]] = (
-    GameTile(
-        "Crossword",
-        icons.CROSSWORD,
-        GameSelection(GameType.crossword),
+    _build_game_tile(
+        GameType.crossword,
         subtypes=(
             _build_crossword_tile(
-                "Freeform",
-                icons.CROSSWORD_FREEFORM,
                 CrosswordLayout.freeform,
                 "Words cross wherever they share a letter, and unused cells"
                 " stay hidden. Every word has its own clue, and you choose"
                 " the order of the numbers.",
             ),
             _build_crossword_tile(
-                "Codeword",
-                icons.CROSSWORD_CODEWORD,
                 CrosswordLayout.codeword,
                 "No clues: every letter is replaced by a number, and the same"
                 " letter always gets the same number. You give away a few"
                 " letters to start with; the student works out the rest.",
             ),
             _build_crossword_tile(
-                "Blocked Grid",
-                icons.CROSSWORD_BLOCKED_GRID,
                 CrosswordLayout.blocked_grid,
                 "A classic printed crossword: every empty cell is a black"
                 " block. Numbers follow the grid in reading order, and a word"
@@ -72,12 +72,10 @@ GAME_TILES: Final[tuple[GameTile, ...]] = (
             ),
         ),
     ),
-    GameTile("Matching", icons.MATCHING, GameSelection(GameType.matching)),
-    GameTile("Quiz", icons.QUIZ, GameSelection(GameType.quiz)),
-    GameTile(
-        "Fill the Gaps", icons.FILL_GAPS, GameSelection(GameType.fill_gaps)
-    ),
-    GameTile("Memory", icons.MEMORY, GameSelection(GameType.memory)),
+    _build_game_tile(GameType.matching),
+    _build_game_tile(GameType.quiz),
+    _build_game_tile(GameType.fill_gaps),
+    _build_game_tile(GameType.memory),
 )
 
 
