@@ -1,6 +1,7 @@
 from typing import Final
 
 from kivy.app import App
+from kivy.base import EventLoop
 
 from word_games.ui.navigation import Navigator
 
@@ -16,3 +17,8 @@ def esc_behaviour(navigator: Navigator, _window, key: int, *_args):
         return True
     navigator.go_back()
     return True
+
+
+def is_ctrl_held() -> bool:
+    window = EventLoop.window
+    return window is not None and "ctrl" in window.modifiers

@@ -1,6 +1,9 @@
 import pytest
 
 from word_games.assignment.model import _MIN_SCRYPT_COST, ScryptParams
+from word_games.game import crossword_play
+from word_games.game.crossword import Crossword
+from word_games.game.model import PublicContent
 
 
 @pytest.fixture
@@ -26,3 +29,70 @@ def quiz_content() -> dict[str, object]:
             },
         ]
     }
+
+
+def publish(**crossword: object) -> PublicContent:
+    return Crossword.model_validate(crossword).split_answers().public
+
+
+@pytest.fixture
+def freeform_puzzle() -> crossword_play.CrosswordPuzzle:
+    """CAT across and COW down, sharing the C; the grid is 4 x 4."""
+    return crossword_play.load_puzzle(
+        publish(
+            rows=4,
+            columns=4,
+            entries=[
+                {
+                    "item_id": "cat",
+                    "number": 1,
+                    "clue": "Purrs",
+                    "answer": "CAT",
+                    "row": 0,
+                    "column": 0,
+                    "direction": "horizontal",
+                },
+                {
+                    "item_id": "cow",
+                    "number": 2,
+                    "clue": "Moos",
+                    "answer": "COW",
+                    "row": 0,
+                    "column": 0,
+                    "direction": "vertical",
+                },
+            ],
+        )
+    )
+
+
+@pytest.fixture
+def codeword_puzzle() -> crossword_play.CrosswordPuzzle:
+    """TAT across and TOW down: T is in two cells and A is given."""
+    return crossword_play.load_puzzle(
+        publish(
+            layout="codeword",
+            rows=3,
+            columns=3,
+            entries=[
+                {
+                    "item_id": "tat",
+                    "number": 1,
+                    "answer": "TAT",
+                    "row": 0,
+                    "column": 0,
+                    "direction": "horizontal",
+                },
+                {
+                    "item_id": "tow",
+                    "number": 1,
+                    "answer": "TOW",
+                    "row": 0,
+                    "column": 0,
+                    "direction": "vertical",
+                },
+            ],
+            codes={"T": 1, "A": 2, "O": 3, "W": 4},
+            starters=["A"],
+        )
+    )

@@ -1,45 +1,19 @@
-"""Student client: import an assignment file and play it.
+"""Student client entry point.
 
-This module must never import teacher-only code. PyInstaller bundles
-whatever is reachable from here, so an import of the editor would ship
-the authoring screens to students.
+The sound device is opened first, before anything imports a Kivy widget:
+Kivy creates the window on such imports, and opening the device after that
+can freeze the whole application (see `word_games.ui.sound`). Only then is
+the client itself, `word_games.student.app`, imported and started.
 """
 
-from kivy.app import App
-
-from word_games.config.storage import load_settings
-from word_games.ui.navigation import Navigator
-from word_games.ui.preferences import apply_saved_settings
-from word_games.ui.screens.player import PlayerScreen
-from word_games.ui.screens.saved_games import SavedGamesScreen
-from word_games.ui.screens.settings import SettingsScreen
-from word_games.ui.screens.student_home import StudentHomeScreen
-from word_games.ui.shared_route import SharedRoute
-from word_games.ui.student_route import StudentRoute
-from word_games.ui.window import connect_window
-
-
-def build_navigator() -> Navigator:
-    navigator = Navigator(StudentRoute.home)
-    navigator.add_widget(StudentHomeScreen(name=StudentRoute.home))
-    navigator.add_widget(SettingsScreen(name=StudentRoute.settings))
-    navigator.add_widget(SavedGamesScreen(name=SharedRoute.saved_games))
-    navigator.add_widget(PlayerScreen(name=SharedRoute.player))
-    return navigator
-
-
-class StudentApp(App):
-    title = "Word Games - Student"
-
-    def build(self) -> Navigator:
-        navigator = build_navigator()
-        connect_window(navigator)
-        return navigator
+from word_games.ui.sound import prepare_sound
 
 
 def run() -> None:
-    apply_saved_settings(load_settings())
-    StudentApp().run()
+    prepare_sound()
+    from word_games.student.app import start  # noqa: PLC0415  after the sound
+
+    start()
 
 
 if __name__ == "__main__":

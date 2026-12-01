@@ -58,6 +58,12 @@ def test_every_theme_name_has_a_theme():
         pytest.param(
             "accent", "surface", MINIMUM_GRAPHIC_CONTRAST, id="accent-graphics"
         ),
+        pytest.param(
+            "text", "correct", MINIMUM_TEXT_CONTRAST, id="text-on-correct"
+        ),
+        pytest.param(
+            "text", "wrong", MINIMUM_TEXT_CONTRAST, id="text-on-wrong"
+        ),
     ],
 )
 def test_theme_colours_are_readable(

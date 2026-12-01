@@ -1,6 +1,4 @@
 import hashlib
-import json
-import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
@@ -10,9 +8,6 @@ from pydantic import ValidationError
 from word_games.assignment.model import Assignment
 from word_games.error import InvalidAssignmentFileError, SavedGameRemovalError
 from word_games.io_ import write_text_atomically
-
-
-_logger: Final = logging.getLogger(__name__)
 
 
 _MAX_ASSIGNMENT_FILE_BYTES: Final = 5 * 1024 * 1024
@@ -49,13 +44,6 @@ def list_assignment_files(folder: Path) -> list[Path]:
 def read_file_date(path: Path) -> datetime:
     """When the file appeared on this computer. Linux does not report a
     creation time, so there it falls back to the last modification."""
-    with path.open("rb") as f:
-        file_content = json.load(f)
-        if (ts := file_content.get("created_at")) is not None:
-            return ts
-    _logger.warning(
-        "File does not contains timestamp field. Using native metadata to read date."
-    )
     stat = path.stat()
     timestamp = getattr(stat, "st_birthtime", stat.st_mtime)
     return datetime.fromtimestamp(timestamp, tz=UTC)

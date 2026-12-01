@@ -28,9 +28,10 @@ UI_DIR = "word_games/ui"
 # importing the window module opens a window: on a build machine without a
 # display (the Linux CI runner) that fails, after falling back to the x11
 # provider instead of sdl2. Naming the window provider skips the import.
-# The clients use no media, camera or spell checking, so those are left out.
+# The same holds for audio, which plays the full-score fanfare. The clients
+# use no video, camera or spell checking, so those are left out.
 KIVY_DEPENDENCIES = get_deps_minimal(
-    window="sdl2", video=None, audio=None, camera=None, spelling=None
+    window="sdl2", audio="sdl2", video=None, camera=None, spelling=None
 )
 
 
@@ -54,6 +55,9 @@ CLIENTS = (
             "screens/settings.kv",
             "screens/saved_games.kv",
             "screens/player.kv",
+            "score_gauge.kv",
+            "crossword_play/player.kv",
+            "assets/sounds/*.wav",
             "assets/icons/*/*.png",
             "assets/cursors/*/*.png",
         ),
@@ -68,6 +72,9 @@ CLIENTS = (
             "screens/settings.kv",
             "screens/saved_games.kv",
             "screens/player.kv",
+            "score_gauge.kv",
+            "crossword_play/player.kv",
+            "assets/sounds/*.wav",
             "assets/icons/*/*.png",
             "assets/cursors/*/*.png",
         ),

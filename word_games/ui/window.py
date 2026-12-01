@@ -1,7 +1,8 @@
 """Hooks between the application window and the UI, shared by both clients.
 
-Importing this module creates the window, so only the client entry
-points may import it.
+Importing this module creates the window, so only the client app modules
+may import it. They are imported after the sound device is opened (see
+`word_games.ui.sound`).
 
 Kivy simulates multitouch with the mouse by default: a right click or a
 Ctrl + click leaves a red dot that acts as a second finger. Neither client

@@ -1,0 +1,111 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+
+<ClueHeading@Label>:
+    size_hint_y: None
+    height: self.texture_size[1] + dp(10)
+    font_size: "15sp"
+    bold: True
+    color: palette.text_muted
+    halign: "left"
+    valign: "bottom"
+    text_size: self.width, None
+
+<ClueLine@Label>:
+    size_hint_y: None
+    height: self.texture_size[1] + dp(4)
+    font_size: "14sp"
+    color: palette.text
+    halign: "left"
+    text_size: self.width, None
+
+<CrosswordPlayer>:
+    orientation: "vertical"
+    padding: dp(16), dp(0), dp(16), dp(12)
+    spacing: dp(12)
+    BoxLayout:
+        FramedScrollView:
+            # The grid scrolls, framed, when it is larger than its space.
+            overflowing: board.width > self.width or board.height > self.height
+            on_zoom: board.zoom_by(args[1])
+            AnchorLayout:
+                size_hint: None, None
+                size: max(self.parent.width, board.width), max(self.parent.height, board.height)
+                CrosswordBoard:
+                    id: board
+                    size_hint: None, None
+                    puzzle: root.puzzle
+                    attempt: root.attempt
+                    active: root.active
+                    direction: root.direction
+                    marks: root.marks
+                    locked: root.checking or root.submitted
+                    on_cell_pressed: root.press_cell(args[1])
+                    on_letter: root.write(args[1])
+                    on_backspace: root.backspace()
+                    on_finish: root.submit()
+                    on_toggle_direction: root.toggle_direction()
+                    on_move: root.move(args[1])
+        SidePanel:
+            # Drag the divider to give the grid or the clues more room;
+            # double-click it to fold the clues away.
+            sizable_from: "left"
+            size_hint_x: None
+            width: dp(280)
+            unfolded_width: dp(280)
+            ScrollView:
+                do_scroll_x: False
+                BoxLayout:
+                    id: clues
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(12), 0, 0, 0
+                    spacing: dp(2)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(150) if root.submitted else dp(48)
+        spacing: dp(20)
+        # Kivy has no "hidden": a part not in use is folded to no width and
+        # made invisible. Its buttons keep their size and overflow, so it
+        # is also disabled; a disabled widget swallows the clicks landing
+        # on it. Retake and Close come last because Kivy offers a click to
+        # the last child first, so the folded Submit never covers them.
+        AnchorLayout:
+            size_hint_x: None
+            width: dp(140) if root.submitted else 0
+            opacity: 1 if root.submitted else 0
+            ScoreGauge:
+                id: gauge
+        Label:
+            text: "Checking your answers…" if root.checking else root.verdict
+            color: palette.text
+            font_size: "20sp" if root.submitted else "15sp"
+            bold: root.submitted
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
+        BoxLayout:
+            size_hint_x: None
+            width: 0 if root.submitted else self.minimum_width
+            opacity: 0 if root.submitted else 1
+            disabled: root.submitted or root.checking
+            padding: 0, dp(4)
+            PillButton:
+                text: "Submit"
+                primary: True
+                on_release: root.submit()
+        BoxLayout:
+            size_hint_x: None
+            width: self.minimum_width if root.submitted else 0
+            opacity: 1 if root.submitted else 0
+            disabled: not root.submitted
+            spacing: dp(12)
+            padding: 0, dp(4)
+            PillButton:
+                text: "Retake"
+                on_release: root.retake()
+            PillButton:
+                text: "Close"
+                primary: True
+                on_release: root.close()

@@ -24,12 +24,15 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.modalview import ModalView
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.splitter import Splitter
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
+from word_games.ui.keyboard import is_ctrl_held
 from word_games.ui.tooltip import TooltipBehavior
 
 
@@ -37,6 +40,9 @@ _POP_UP_SCALE: Final = 1.2
 _POP_UP_TILT_DEGREES: Final = 20
 _SETTLE_SECONDS: Final = 0.15
 _GEAR_TEETH: Final = 8
+# Kivy names the wheel after the content's movement: "scrolldown" is the
+# wheel turned away from the user, which zooms in.
+_ZOOM_WHEEL: Final[dict[str, int]] = {"scrolldown": 1, "scrollup": -1}
 
 
 def build_pop_up_animation() -> Animation:
@@ -150,6 +156,75 @@ class IconButton(HoverBehavior, ButtonBehavior, Image):
 
 class ScreenHeader(BoxLayout):
     title = StringProperty()
+
+
+class PanelDivider(HoverBehavior, ButtonBehavior, Widget):
+    """The strip of a `SidePanel` the player drags; drawn in `widgets.kv`."""
+
+    cursor_shape = CursorShape.pointer
+
+
+class SidePanel(Splitter):
+    """A panel beside the main content, resized by dragging its divider.
+
+    A double click on the divider folds the panel away, and another brings
+    it back at the width it had.
+    """
+
+    # The width a fold returns to. Set it in kv: the kv rule's width is
+    # applied after __init__, so it cannot be read there.
+    unfolded_width = NumericProperty(0)
+
+    def __init__(self, **kwargs: object) -> None:
+        kwargs.setdefault("strip_cls", PanelDivider)
+        super().__init__(**kwargs)
+
+    @property
+    def is_folded(self) -> bool:
+        return self.width <= self.strip_size
+
+    def strip_down(self, instance: Widget, touch: object) -> bool:
+        if not instance.collide_point(*touch.pos):  # type: ignore[attr-defined]
+            return False
+        if touch.is_double_tap:  # type: ignore[attr-defined]
+            self.toggle()
+            return True
+        return bool(super().strip_down(instance, touch))
+
+    def toggle(self) -> None:
+        if self.is_folded:
+            self.width = self.unfolded_width or self.max_size
+        else:
+            self.unfolded_width = self.width
+            self.width = self.strip_size
+
+
+class FramedScrollView(ScrollView):
+    """Scrolls content larger than itself, with bars wide enough to grab,
+    and a frame shown only while the content does not fit, so the player
+    sees that more lies beyond its edges.
+
+    Ctrl with the mouse wheel does not scroll: it fires `on_zoom` with +1
+    or -1, for the content to grow or shrink. The wheel reaches the
+    ScrollView before its content, so it is caught here.
+    """
+
+    overflowing = BooleanProperty(defaultvalue=False)
+
+    __events__ = ("on_zoom",)
+
+    def on_zoom(self, steps: int) -> None: ...
+
+    def on_scroll_start(
+        self,
+        touch: object,
+        check_children: bool = True,  # noqa: FBT001, FBT002  Kivy signature
+    ) -> bool:
+        steps = _ZOOM_WHEEL.get(getattr(touch, "button", ""), 0)
+        if steps and is_ctrl_held() and self.collide_point(*touch.pos):  # type: ignore[attr-defined]
+            self.dispatch("on_zoom", steps)
+            return True
+        return bool(super().on_scroll_start(touch, check_children))
 
 
 class ConfirmPrompt(ModalView):

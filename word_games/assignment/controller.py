@@ -9,7 +9,9 @@ from pathlib import Path
 
 from word_games.assignment.model import (
     Assignment,
+    Grading,
     PlayStatus,
+    Progress,
     SavedGame,
     SavedGames,
     SavedGameWithChecksum,
@@ -27,7 +29,7 @@ from word_games.assignment.storage import (
 )
 from word_games.error import InvalidAssignmentFileError, MissingTitleError
 from word_games.game.factory import create_game, find_subtype
-from word_games.game.model import GameType
+from word_games.game.model import GameType, ItemId
 
 
 def create_assignment(
@@ -44,14 +46,51 @@ def create_assignment(
     )
 
 
-def check_answers(assignment: Assignment, answers: StudentAnswers) -> Score:
-    correct = sum(
-        is_answer_correct(
+def find_correct_items(
+    assignment: Assignment, answers: StudentAnswers
+) -> frozenset[ItemId]:
+    return frozenset(
+        item_id
+        for item_id in assignment.answer_key.digests
+        if is_answer_correct(
             assignment.answer_key, item_id, answers.get(item_id, "")
         )
-        for item_id in assignment.answer_key.digests
     )
-    return Score(correct=correct, total=len(assignment.answer_key.digests))
+
+
+def grade_attempt(assignment: Assignment, answers: StudentAnswers) -> Grading:
+    """Compares the answers with the sealed key; changes nothing. A
+    teacher's test play is graded this way, leaving the file as exported."""
+    correct = find_correct_items(assignment, answers)
+    score = Score(correct=len(correct), total=assignment.total)
+    return Grading(correct=correct, score=score, assignment=assignment)
+
+
+def grade_and_record_attempt(
+    assignment: Assignment, answers: StudentAnswers, path: Path
+) -> Grading:
+    """A student's play: graded, and a better score kept in the game file."""
+    grading = grade_attempt(assignment, answers)
+    recorded = record_best_score(assignment, grading.score.correct, path)
+    return grading._replace(assignment=recorded)
+
+
+def record_best_score(
+    assignment: Assignment, correct: int, path: Path
+) -> Assignment:
+    if not improves_best(assignment.progress, correct):
+        return assignment
+    updated = assignment.model_copy(
+        update={"schema_version": 2, "progress": Progress(best=correct)}
+    )
+    save_assignment(updated, path)
+    return updated
+
+
+def improves_best(progress: Progress | None, correct: int) -> bool:
+    """The first finished attempt always counts, even with no word right:
+    it marks the game as played."""
+    return progress is None or progress.best < correct
 
 
 def require_title(title: str) -> str:
@@ -102,7 +141,7 @@ def summarize_saved_game(path: Path, assignment: Assignment) -> SavedGame:
         title=assignment.title,
         game_type=assignment.game_type,
         subtype=find_subtype(assignment.game_type, assignment.content),
-        saved_at=read_file_date(path),
+        saved_at=assignment.created_at or read_file_date(path),
         best=None if progress is None else progress.best,
         total=assignment.total,
         status=find_play_status(assignment),

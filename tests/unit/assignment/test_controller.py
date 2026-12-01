@@ -3,6 +3,7 @@ from pytest_mock import MockFixture
 
 from word_games.assignment import controller as _controller
 from word_games.assignment import protection as _protection
+from word_games.assignment.model import Progress
 from word_games.game.model import GameType
 
 
@@ -40,9 +41,38 @@ def test_create_assignment_keeps_answers_out_of_content(assignment):
         pytest.param({"q1": "Paris", "x": "4"}, (1, 2), id="unknown-item"),
     ],
 )
-def test_check_answers(assignment, answers, expected):
+def test_grade_attempt_scores_the_answers(assignment, answers, expected):
     # when
-    score = _controller.check_answers(assignment, answers)
+    grading = _controller.grade_attempt(assignment, answers)
 
     # then
-    assert score == expected
+    assert grading.score == expected
+
+
+def test_grade_attempt_names_the_correct_items(assignment):
+    # when
+    grading = _controller.grade_attempt(assignment, {"q1": "Paris", "q2": "5"})
+
+    # then
+    assert (grading.correct, grading.score, grading.assignment) == (
+        frozenset({"q1"}),
+        (1, 2),
+        assignment,
+    )
+
+
+@pytest.mark.parametrize(
+    ("progress", "correct", "expected"),
+    [
+        pytest.param(None, 0, True, id="first-attempt-counts-even-at-zero"),
+        pytest.param(Progress(best=1), 2, True, id="better"),
+        pytest.param(Progress(best=1), 1, False, id="equal"),
+        pytest.param(Progress(best=2), 1, False, id="worse"),
+    ],
+)
+def test_improves_best(progress, correct, expected):
+    # when
+    improves = _controller.improves_best(progress, correct)
+
+    # then
+    assert improves == expected

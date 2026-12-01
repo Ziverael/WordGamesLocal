@@ -10,7 +10,11 @@ from word_games.assignment.model import (
     SavedGameWithChecksum,
 )
 from word_games.assignment.protection import seal_answer_key
-from word_games.assignment.storage import save_assignment
+from word_games.assignment.storage import (
+    load_assignment,
+    read_file_date,
+    save_assignment,
+)
 from word_games.error import SavedGameRemovalError
 from word_games.game.model import GameType
 
@@ -293,3 +297,33 @@ def test_removing_an_already_deleted_game_succeeds(tmp_path):
 
     # then
     assert not path.exists()
+
+
+def test_saved_game_date_is_when_the_game_was_created(
+    tmp_path, save_game, empty_cache
+):
+    # given
+    path = save_game("Animals")
+    created_at = load_assignment(path).created_at
+
+    # when
+    saved = _controller.list_saved_games(tmp_path, empty_cache)
+
+    # then
+    assert saved.games[0].saved_at == created_at
+
+
+def test_saved_game_without_creation_date_uses_the_file_date(
+    tmp_path, save_game, empty_cache
+):
+    # given
+    path = save_game("Animals")
+    save_assignment(
+        load_assignment(path).model_copy(update={"created_at": None}), path
+    )
+
+    # when
+    saved = _controller.list_saved_games(tmp_path, empty_cache)
+
+    # then
+    assert saved.games[0].saved_at == read_file_date(path)

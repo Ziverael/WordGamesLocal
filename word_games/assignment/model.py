@@ -93,6 +93,12 @@ class Score(NamedTuple):
     total: NonNegativeInt
 
 
+class Grading(NamedTuple):
+    correct: frozenset[ItemId]
+    score: Score
+    assignment: Assignment
+
+
 class PlayStatus(StrEnum):
     not_played = auto()
     completed = auto()

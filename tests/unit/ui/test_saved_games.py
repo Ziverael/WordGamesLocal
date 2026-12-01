@@ -3,6 +3,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from kivy.clock import Clock
+from kivy.input.motionevent import MotionEvent
 from pytest_mock import MockerFixture
 
 from word_games.assignment.model import PlayStatus, SavedGame, SavedGames
@@ -13,6 +15,7 @@ from word_games.ui.navigation import Navigator
 from word_games.ui.screens import saved_games as _saved_games
 from word_games.ui.screens.player import PlayerScreen
 from word_games.ui.shared_route import SharedRoute
+from word_games.ui.widgets import PillButton
 
 
 pytestmark = pytest.mark.atomic
@@ -174,3 +177,45 @@ def test_play_opens_the_player_on_the_entry_file(navigator, open_game):
         SharedRoute.player,
         Path("/games/Animals.json"),
     )
+
+
+class Click(MotionEvent):
+    def depack(self, args: tuple[float, float]) -> None:
+        self.is_touch = True
+        self.sx, self.sy = args
+        self.x, self.y = self.pos = args
+        super().depack(args)
+
+
+def release(click: Click) -> None:
+    """As Kivy's event loop does: a widget that grabbed the touch on press
+    gets the release itself."""
+    for grabbed in list(click.grab_list):
+        widget = grabbed()
+        click.grab_current = widget
+        widget.on_touch_up(click)
+    click.grab_current = None
+
+
+@pytest.mark.parametrize("label", ["Play", "Remove"])
+def test_entry_buttons_take_clicks_when_folded(label):
+    # given
+    entry = _saved_games.build_entry(saved_game())
+    entry.size = (800, entry.minimum_height)
+    for _ in range(5):
+        Clock.tick()
+    button = next(
+        child
+        for child in entry.walk()
+        if isinstance(child, PillButton) and child.text == label
+    )
+    pressed = Mock()
+    entry.bind(on_play=pressed, on_remove=pressed)
+    click = Click("test", 1, button.center)
+
+    # when
+    entry.on_touch_down(click)
+    release(click)
+
+    # then
+    assert pressed.call_count == 1

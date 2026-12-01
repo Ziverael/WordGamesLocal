@@ -1,0 +1,174 @@
+"""Crossword player: the board, its clues or letter key, and the result.
+
+The rules live in `word_games.game.crossword_play`; this widget keeps the
+cursor and the writing direction and calls a rule for every key. Checking
+runs outside: `on_submit` carries the words written, and the screen
+answers with `show_result` once the sealed answers have been compared.
+Until Retake, the board stays as it was checked.
+"""
+
+from pathlib import Path
+
+from kivy.factory import Factory
+from kivy.lang import Builder
+from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
+from kivy.uix.boxlayout import BoxLayout
+
+from word_games.assignment.model import Grading, StudentAnswers
+from word_games.game.crossword import Cell, CrosswordLayout, Direction
+from word_games.game.crossword_play import (
+    CrosswordAttempt,
+    choose_direction,
+    enter_letter,
+    erase_letter,
+    list_cells,
+    list_clues,
+    mark_cells,
+    move_cursor,
+    read_letter_key,
+    read_words,
+    start_attempt,
+    step_in_word,
+)
+from word_games.ui import score_gauge, widgets  # noqa: F401  registers kv rules
+from word_games.ui.confetti import celebrate
+from word_games.ui.crossword_play.board import (
+    CrosswordBoard,  # noqa: F401  used in kv
+)
+
+
+_CLUE_HEADINGS = {Direction.horizontal: "Across", Direction.vertical: "Down"}
+
+
+class CrosswordPlayer(BoxLayout):
+    puzzle = ObjectProperty(None, allownone=True)
+    attempt = ObjectProperty(CrosswordAttempt())
+    active = ObjectProperty(None, allownone=True)
+    direction = ObjectProperty(Direction.horizontal)
+    marks = ObjectProperty({})
+    checking = BooleanProperty(defaultvalue=False)
+    submitted = BooleanProperty(defaultvalue=False)
+    verdict = StringProperty()
+
+    __events__ = ("on_submit", "on_close")
+
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self.retake()
+
+    def on_submit(self, answers: StudentAnswers) -> None: ...
+
+    def on_close(self) -> None: ...
+
+    def press_cell(self, cell: Cell) -> None:
+        if self._is_locked() or cell not in list_cells(self.puzzle):
+            return
+        if cell == self.active:
+            self.toggle_direction()
+            return
+        self.direction = choose_direction(self.puzzle, cell, self.direction)
+        self.active = cell
+
+    def write(self, text: str) -> None:
+        if self._is_locked() or self.active is None:
+            return
+        self.attempt = enter_letter(
+            self.puzzle, self.attempt, self.active, text
+        )
+        self.active = step_in_word(self.puzzle, self.active, self.direction, 1)
+
+    def backspace(self) -> None:
+        """Erases the cell, or the one before it when it is empty."""
+        if self._is_locked() or self.active is None:
+            return
+        if self.active not in self.attempt.letters:
+            self.active = step_in_word(
+                self.puzzle, self.active, self.direction, -1
+            )
+        self.attempt = erase_letter(self.puzzle, self.attempt, self.active)
+
+    def toggle_direction(self) -> None:
+        if self._is_locked() or self.active is None:
+            return
+        other = (
+            Direction.vertical
+            if self.direction == Direction.horizontal
+            else Direction.horizontal
+        )
+        self.direction = choose_direction(self.puzzle, self.active, other)
+
+    def move(self, offset: tuple[int, int]) -> None:
+        if self._is_locked() or self.active is None:
+            return
+        self.active = move_cursor(self.puzzle, self.active, offset)
+
+    def submit(self) -> None:
+        if self._is_locked():
+            return
+        self.checking = True
+        self.dispatch("on_submit", read_words(self.puzzle, self.attempt))
+
+    def show_result(self, grading: Grading) -> None:
+        self.checking = False
+        self.submitted = True
+        self.marks = mark_cells(self.puzzle, grading.correct)
+        correct, total = grading.score
+        self.verdict = (
+            "Full score!"
+            if correct == total
+            else f"{correct} of {total} words correct"
+        )
+        self.ids.gauge.fill_to(correct, total)
+        if correct == total:
+            celebrate()
+
+    def show_failure(self, error: Exception) -> None:
+        self.checking = False
+        self.verdict = f"Your answers could not be checked: {error}"
+
+    def retake(self) -> None:
+        self.attempt = start_attempt(self.puzzle)
+        self.marks = {}
+        self.active = None
+        self.submitted = False
+        self.verdict = ""
+        self.ids.gauge.reset()
+        self._list_clues()
+
+    def close(self) -> None:
+        self.dispatch("on_close")
+
+    def _is_locked(self) -> bool:
+        return self.checking or self.submitted
+
+    def on_attempt(self, *_args: object) -> None:
+        if self.puzzle.layout is CrosswordLayout.codeword:
+            self._list_clues()
+
+    def _list_clues(self) -> None:
+        """Clues by direction, or a codeword's letter key as solved so far."""
+        container = self.ids.clues
+        container.clear_widgets()
+        if self.puzzle.layout is CrosswordLayout.codeword:
+            container.add_widget(Factory.ClueHeading(text="Letter key"))
+            for code, letter in read_letter_key(
+                self.puzzle, self.attempt
+            ).items():
+                container.add_widget(
+                    Factory.ClueLine(text=f"{code}    {letter or '·'}")
+                )
+            return
+        for direction, heading in _CLUE_HEADINGS.items():
+            clues = list_clues(self.puzzle, direction)
+            if not clues:
+                continue
+            container.add_widget(Factory.ClueHeading(text=heading))
+            for entry in clues:
+                container.add_widget(
+                    Factory.ClueLine(
+                        text=f"{entry.number}. {entry.clue} ({len(entry.cells)})"
+                    )
+                )
+
+
+Builder.load_file(str(Path(__file__).with_suffix(".kv")))

@@ -117,8 +117,10 @@
     BoxLayout:
         size_hint_y: None
         height: dp(92) if root.expanded else 0
+        # Folded, its lines still overflow onto the row above, invisible.
+        # Not `disabled`: a disabled widget swallows the clicks that land on
+        # it, which would block Play and Remove. Labels take no clicks.
         opacity: 1 if root.expanded else 0
-        disabled: not root.expanded
         spacing: dp(14)
         padding: dp(30), dp(4), 0, dp(4)
         Image:
