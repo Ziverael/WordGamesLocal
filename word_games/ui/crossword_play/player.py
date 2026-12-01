@@ -21,6 +21,7 @@ from word_games.game.crossword_play import (
     choose_direction,
     enter_letter,
     erase_letter,
+    find_word,
     list_cells,
     list_clues,
     mark_cells,
@@ -29,6 +30,7 @@ from word_games.game.crossword_play import (
     read_words,
     start_attempt,
     step_in_word,
+    step_word,
 )
 from word_games.ui import score_gauge, widgets  # noqa: F401  registers kv rules
 from word_games.ui.confetti import celebrate
@@ -96,6 +98,19 @@ class CrosswordPlayer(BoxLayout):
             else Direction.horizontal
         )
         self.direction = choose_direction(self.puzzle, self.active, other)
+
+    def jump_to_word(self, steps: int) -> None:
+        """Tab: to the first cell of the next word, writing its way."""
+        if self._is_locked():
+            return
+        current = (
+            None
+            if self.active is None
+            else find_word(self.puzzle, self.active, self.direction)
+        )
+        word = step_word(self.puzzle, current, steps)
+        self.direction = word.direction
+        self.active = word.cells[0]
 
     def move(self, offset: tuple[int, int]) -> None:
         if self._is_locked() or self.active is None:

@@ -301,3 +301,47 @@ def test_cell_maps_are_computed_once_per_puzzle(codeword_puzzle):
 
     # then
     assert (first[0] is second[0], first[1] is second[1]) == (True, True)
+
+
+@pytest.mark.parametrize(
+    ("puzzle_name", "expected"),
+    [
+        pytest.param("freeform_puzzle", ["cat", "cow"], id="by-number"),
+        pytest.param("codeword_puzzle", ["tat", "tow"], id="codeword-reading"),
+    ],
+)
+def test_words_are_ordered_by_number_then_across_first(
+    request, puzzle_name, expected
+):
+    # given
+    puzzle = request.getfixturevalue(puzzle_name)
+
+    # when
+    words = _crossword_play.order_words(puzzle)
+
+    # then
+    assert [word.item_id for word in words] == expected
+
+
+@pytest.mark.parametrize(
+    ("current", "steps", "expected"),
+    [
+        pytest.param(None, 1, "cat", id="tab-starts-at-first"),
+        pytest.param(None, -1, "cow", id="shift-tab-starts-at-last"),
+        pytest.param("cat", 1, "cow", id="next"),
+        pytest.param("cow", -1, "cat", id="previous"),
+        pytest.param("cow", 1, "cat", id="wraps-past-the-last"),
+        pytest.param("cat", -1, "cow", id="wraps-before-the-first"),
+    ],
+)
+def test_step_word_walks_the_words_in_order(
+    freeform_puzzle, current, steps, expected
+):
+    # given
+    words = {word.item_id: word for word in freeform_puzzle.entries}
+
+    # when
+    word = _crossword_play.step_word(freeform_puzzle, words.get(current), steps)
+
+    # then
+    assert word.item_id == expected

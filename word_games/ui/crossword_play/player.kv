@@ -46,6 +46,7 @@
                     on_finish: root.submit()
                     on_toggle_direction: root.toggle_direction()
                     on_move: root.move(args[1])
+                    on_step_word: root.jump_to_word(args[1])
         SidePanel:
             # Drag the divider to give the grid or the clues more room;
             # double-click it to fold the clues away.

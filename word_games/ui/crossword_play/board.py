@@ -25,10 +25,15 @@ from word_games.ui.palette import palette
 
 
 class CrosswordBoard(CellGrid):
+    """Tab and Shift + Tab fire `on_step_word` with +1 or -1 instead of
+    moving the keyboard focus to another widget."""
+
     puzzle = ObjectProperty(None, allownone=True)
     attempt = ObjectProperty(CrosswordAttempt())
     marks = ObjectProperty({})
     locked = BooleanProperty(defaultvalue=False)
+
+    __events__ = ("on_step_word",)
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
@@ -39,6 +44,22 @@ class CrosswordBoard(CellGrid):
             locked=self._redraw,
         )
         self._redraw()
+
+    def keyboard_on_key_down(
+        self,
+        window: object,
+        keycode: tuple[int, str],
+        text: str,
+        modifiers: list[str],
+    ) -> bool:
+        if keycode[1] != "tab":
+            return super().keyboard_on_key_down(
+                window, keycode, text, modifiers
+            )
+        self.dispatch("on_step_word", -1 if "shift" in modifiers else 1)
+        return True
+
+    def on_step_word(self, steps: int) -> None: ...
 
     def on_puzzle(self, _board: object, puzzle: CrosswordPuzzle | None) -> None:
         if puzzle is not None:

@@ -4,7 +4,9 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.assignment.model import Assignment, Grading, Score
+from word_games.game.crossword import Direction
 from word_games.ui.crossword_play import player as _player
+from word_games.ui.crossword_play.board import CrosswordBoard
 
 
 pytestmark = pytest.mark.atomic
@@ -132,3 +134,48 @@ def test_codeword_lists_its_letter_key(codeword_puzzle, celebrate):
         "3    ·",
         "4    ·",
     ]
+
+
+@pytest.mark.parametrize(
+    ("modifiers", "expected"),
+    [
+        pytest.param([], 1, id="tab"),
+        pytest.param(["shift"], -1, id="shift-tab"),
+    ],
+)
+def test_tab_asks_for_the_next_or_previous_word(
+    freeform_puzzle, modifiers, expected
+):
+    # given
+    board = CrosswordBoard(puzzle=freeform_puzzle)
+    stepped: list[int] = []
+    board.bind(on_step_word=lambda _board, steps: stepped.append(steps))
+
+    # when
+    handled = board.keyboard_on_key_down(None, (9, "tab"), "\t", modifiers)
+
+    # then
+    assert (handled, stepped) == (True, [expected])
+
+
+def test_jump_moves_to_the_next_word_and_its_direction(player):
+    # given
+    player.press_cell((0, 1))
+
+    # when
+    player.jump_to_word(1)
+
+    # then
+    assert (player.active, player.direction) == ((0, 0), Direction.vertical)
+
+
+def test_jump_does_nothing_after_submitting(player):
+    # given
+    player.press_cell((0, 1))
+    player.submit()
+
+    # when
+    player.jump_to_word(1)
+
+    # then
+    assert (player.active, player.direction) == ((0, 1), Direction.horizontal)

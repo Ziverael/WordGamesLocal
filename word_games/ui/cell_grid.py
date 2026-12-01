@@ -57,7 +57,7 @@ class CellGrid(HoverBehavior, FocusBehavior, Widget):
     direction = OptionProperty(Direction.horizontal, options=list(Direction))
     zoom = NumericProperty(1.0)
 
-    __events__ = (
+    __events__: tuple[str, ...] = (
         "on_cell_pressed",
         "on_letter",
         "on_backspace",

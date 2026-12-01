@@ -305,6 +305,34 @@ def find_word(
     )
 
 
+def order_words(puzzle: CrosswordPuzzle) -> list[PuzzleWord]:
+    """The order Tab walks the words in: by number, an across word before
+    a down word with the same number, as printed crosswords list them. A
+    codeword has no numbers, so its words follow the reading order of
+    their first cells."""
+    return sorted(
+        puzzle.entries,
+        key=lambda entry: (
+            entry.number or 0,
+            entry.row,
+            entry.column,
+            entry.direction != Direction.horizontal,
+        ),
+    )
+
+
+def step_word(
+    puzzle: CrosswordPuzzle, word: PuzzleWord | None, steps: int
+) -> PuzzleWord:
+    """The word `steps` after `word` (before it when negative), wrapping
+    around the ends. With no word under the cursor, Tab starts at the
+    first word and Shift + Tab at the last."""
+    words = order_words(puzzle)
+    if word is None:
+        return words[0] if steps > 0 else words[-1]
+    return words[(words.index(word) + steps) % len(words)]
+
+
 def choose_direction(
     puzzle: CrosswordPuzzle, cell: Cell, preferred: Direction
 ) -> Direction:
