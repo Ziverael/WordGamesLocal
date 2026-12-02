@@ -30,6 +30,7 @@ package = true
 
 [dependency-groups]
 dev = [
+    "babel==2.19.0",
     "ipykernel==6.31.0", # Vs-code extension bug https://stackoverflow.com/questions/79788502/jupyter-notebook-extension-visual-studio-code-stuck-connecting-to-kernel in 7.1.0
     "mypy==2.1.0",
     "pdbpp==0.12.1",
@@ -74,6 +75,11 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.ruff.lint.pep8-naming]
+# gettext's marker for text translated later, a default keyword of
+# `pybabel extract` (see word_games/i18n.py).
+ignore-names = ["N_"]
 
 
 [tool.ruff.lint.per-file-ignores]

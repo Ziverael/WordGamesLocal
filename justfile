@@ -16,6 +16,7 @@ help:
     echo_highlight "                         just run"
     echo_highlight "                         just run student"
     echo_default "package              Build both clients with PyInstaller into dist/."
+    echo_default "translations         Collect marked text, merge it into every .po file, compile them."
     echo_default "icons                Export changed draw.io sources to PNG (needs drawio on the host)."
     echo_highlight "                         just icons --force"
     echo_title "Development recipes:"
@@ -79,6 +80,11 @@ package:
     #!/usr/bin/env sh
     {{sh_init}}
     package_clients
+
+translations:
+    #!/usr/bin/env sh
+    {{sh_init}}
+    update_translations
 
 icons *args:
     #!/usr/bin/env sh

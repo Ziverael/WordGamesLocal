@@ -10,6 +10,8 @@
 # Containers are a development aid only (tests, tooling).
 # The application itself is a Kivy desktop program run on the host.
 COMPOSE_FILE="docker-compose-dev.yaml"
+LOCALE_DIR="word_games/locale"
+TRANSLATION_DOMAIN="word_games"
 
 init_project(){
     echo_title "Initializing project..."
@@ -40,8 +42,43 @@ down_project(){
 }
 
 run_app(){
+    compile_translations
     echo_title "Starting Word Games ($1 client)..."
     uv run "word-games-$1"
+}
+
+update_translations(){
+    echo_title "Collecting translatable text into ${LOCALE_DIR}/${TRANSLATION_DOMAIN}.pot..."
+    # File names without line numbers: a moved line does not change the
+    # catalogs, so their diffs show only real changes of text.
+    uv run pybabel extract \
+        --mapping-file babel.cfg \
+        --project "Word Games" \
+        --version "$(uv version --short)" \
+        --copyright-holder "the Word Games authors" \
+        --msgid-bugs-address "" \
+        --add-location file \
+        --add-comments "Translators:" \
+        --sort-by-file \
+        --width 79 \
+        --output-file "${LOCALE_DIR}/${TRANSLATION_DOMAIN}.pot" \
+        word_games
+    echo_title "Merging it into every language's .po file..."
+    uv run pybabel update \
+        --input-file "${LOCALE_DIR}/${TRANSLATION_DOMAIN}.pot" \
+        --output-dir "${LOCALE_DIR}" \
+        --domain "${TRANSLATION_DOMAIN}" \
+        --width 79 \
+        --ignore-obsolete
+    compile_translations
+}
+
+compile_translations(){
+    echo_title "Compiling translations..."
+    uv run pybabel compile \
+        --directory "${LOCALE_DIR}" \
+        --domain "${TRANSLATION_DOMAIN}" \
+        --statistics
 }
 
 export_icons(){
@@ -50,6 +87,7 @@ export_icons(){
 }
 
 package_clients(){
+    compile_translations
     echo_title "Building teacher and student clients into dist/..."
     # Without this Kivy takes over Python logging and prints PyInstaller's
     # debug and trace records: hundreds of thousands of lines per build.
@@ -116,6 +154,9 @@ test_code () {
     _opts="${_opts} --cov-report xml:coverage/coverage.xml"
     _opts="${_opts} --cache-clear"
     _opts="${_opts} --pyargs ${_test_path}"
+    podman-compose -f "${COMPOSE_FILE}" exec wordgames-app-dev-helper \
+        uv run --no-sync pybabel compile \
+        --directory "${LOCALE_DIR}" --domain "${TRANSLATION_DOMAIN}"
     # Kivy widgets need a window, so the tests run on an invisible X display.
     # shellcheck disable=SC2086
     podman-compose -f "${COMPOSE_FILE}" exec wordgames-app-dev-helper \

@@ -15,5 +15,9 @@
         "pytest",
         "scrypt",
         "venv"
-    ]
+    ],
+    "files.associations": {
+        "word_games.spec": "python"
+    },
+
 }

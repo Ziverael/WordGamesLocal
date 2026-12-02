@@ -13,3 +13,6 @@ __pycache__/
 coverage/
 dist/
 build/
+
+# Translations: compiled from the .po files by `just translations`
+*.mo
