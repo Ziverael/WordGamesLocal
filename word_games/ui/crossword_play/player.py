@@ -5,6 +5,9 @@ cursor and the writing direction and calls a rule for every key. Checking
 runs outside: `on_submit` carries the words written, and the screen
 answers with `show_result` once the sealed answers have been compared.
 Until Retake, the board stays as it was checked.
+
+The shortcuts are listed in the side panel, shown by the screen's "I"
+button through `toggle_shortcuts`.
 """
 
 from pathlib import Path
@@ -62,6 +65,7 @@ class CrosswordPlayer(BoxLayout):
     checking = BooleanProperty(defaultvalue=False)
     submitted = BooleanProperty(defaultvalue=False)
     verdict = StringProperty()
+    show_shortcuts = BooleanProperty(defaultvalue=False)
 
     __events__ = ("on_submit", "on_close")
 
@@ -185,6 +189,12 @@ class CrosswordPlayer(BoxLayout):
         self.verdict = ""
         self.ids.gauge.reset()
         self._list_clues()
+
+    def toggle_shortcuts(self) -> None:
+        """Shown in the side panel, which unfolds if it was folded away."""
+        self.show_shortcuts = not self.show_shortcuts
+        if self.show_shortcuts and self.ids.side_panel.is_folded:
+            self.ids.side_panel.toggle()
 
     def close(self) -> None:
         self.dispatch("on_close")

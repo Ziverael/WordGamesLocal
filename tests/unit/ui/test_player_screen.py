@@ -10,8 +10,10 @@ from word_games.assignment.model import (
     ScryptParams,
     SealedAnswerKey,
 )
+from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
 from word_games.ui.crossword_play.player import CrosswordPlayer
+from word_games.ui.game_rules import GAME_RULES, SUBTYPE_RULES
 from word_games.ui.screens import player as _player_screen
 
 
@@ -167,3 +169,78 @@ def test_leaving_a_game_in_progress_is_unsaved_work(
 
     # then
     assert unsaved == expected
+
+
+@pytest.mark.parametrize(
+    ("game_type", "content", "expected"),
+    [
+        pytest.param(
+            GameType.crossword,
+            None,
+            SUBTYPE_RULES[CrosswordLayout.freeform],
+            id="crossword-by-its-layout",
+        ),
+        pytest.param(
+            GameType.quiz, {}, GAME_RULES[GameType.quiz], id="not-built-yet"
+        ),
+    ],
+)
+def test_rules_of_every_game_are_shown_under_its_title(
+    run_in_background, freeform_puzzle, game_type, content, expected
+):
+    # given
+    game = assignment(
+        game_type,
+        freeform_puzzle.model_dump() if content is None else content,
+    )
+
+    # when
+    screen = open_game(game)
+
+    # then
+    assert screen.rules == expected
+
+
+@pytest.mark.parametrize(
+    ("game_type", "expected"),
+    [
+        pytest.param(GameType.crossword, True, id="played-game"),
+        pytest.param(GameType.quiz, False, id="not-built-yet"),
+    ],
+)
+def test_only_a_played_game_offers_its_shortcuts(
+    run_in_background, freeform_puzzle, game_type, expected
+):
+    # when
+    screen = open_game(assignment(game_type, freeform_puzzle.model_dump()))
+
+    # then
+    assert (screen.player is not None) == expected
+
+
+def test_opening_another_game_forgets_the_rules(
+    run_in_background, freeform_puzzle
+):
+    # given
+    screen = open_game(
+        assignment(GameType.crossword, freeform_puzzle.model_dump())
+    )
+
+    # when
+    screen.open_game(Path("/games/Other.json"))
+
+    # then
+    assert (screen.rules, screen.player) == ("", None)
+
+
+def test_info_button_follows_the_shortcuts(run_in_background, freeform_puzzle):
+    # given
+    screen = open_game(
+        assignment(GameType.crossword, freeform_puzzle.model_dump())
+    )
+
+    # when
+    screen.player.toggle_shortcuts()
+
+    # then
+    assert screen.shows_shortcuts is True

@@ -2,6 +2,42 @@
 #:import palette word_games.ui.palette.palette
 #:import icons word_games.ui.icons
 
+# A heading and a key-and-action line, for the legends beside a game.
+<SectionLabel@Label>:
+    size_hint_y: None
+    height: self.texture_size[1]
+    font_size: "15sp"
+    bold: True
+    color: palette.text_muted
+    halign: "left"
+    text_size: self.width, None
+
+<LegendLine@BoxLayout>:
+    keys: ""
+    action: ""
+    size_hint_y: None
+    height: max(keys_label.texture_size[1], action_label.texture_size[1]) + dp(6)
+    spacing: dp(8)
+    Label:
+        id: keys_label
+        text: root.keys
+        bold: True
+        color: palette.text
+        font_size: "13sp"
+        size_hint_x: None
+        width: dp(118)
+        halign: "left"
+        valign: "top"
+        text_size: self.width, None
+    Label:
+        id: action_label
+        text: root.action
+        color: palette.text_muted
+        font_size: "13sp"
+        halign: "left"
+        valign: "top"
+        text_size: self.width, None
+
 <Tile>:
     orientation: "vertical"
     size_hint: None, None

@@ -302,3 +302,36 @@ def test_attempt_is_in_progress_once_typed_until_submitted(
 
     # then
     assert in_progress == expected
+
+
+def test_shortcuts_are_hidden_until_asked_for(player):
+    # when
+    player.toggle_shortcuts()
+    shown = player.show_shortcuts
+    player.toggle_shortcuts()
+
+    # then
+    assert (shown, player.show_shortcuts) == (True, False)
+
+
+def test_shortcuts_unfold_a_folded_side_panel(player):
+    # given
+    panel = player.ids.side_panel
+    panel.toggle()
+
+    # when
+    player.toggle_shortcuts()
+
+    # then
+    assert panel.is_folded is False
+
+
+def test_hiding_shortcuts_leaves_the_side_panel_open(player):
+    # given
+    player.toggle_shortcuts()
+
+    # when
+    player.toggle_shortcuts()
+
+    # then
+    assert player.ids.side_panel.is_folded is False

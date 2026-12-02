@@ -48,6 +48,7 @@
                     on_move: root.move(args[1])
                     on_step_word: root.jump_to_word(args[1])
         SidePanel:
+            id: side_panel
             # Drag the divider to give the grid or the clues more room;
             # double-click it to fold the clues away.
             sizable_from: "left"
@@ -57,12 +58,63 @@
             ScrollView:
                 do_scroll_x: False
                 BoxLayout:
-                    id: clues
                     orientation: "vertical"
                     size_hint_y: None
                     height: self.minimum_height
                     padding: dp(12), 0, 0, 0
-                    spacing: dp(2)
+                    spacing: dp(12)
+                    BoxLayout:
+                        # Folded to no height while hidden; its lines
+                        # overflow it, so they are made invisible too.
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height if root.show_shortcuts else 0
+                        opacity: 1 if root.show_shortcuts else 0
+                        spacing: dp(2)
+                        SectionLabel:
+                            text: "Shortcuts"
+                        LegendLine:
+                            keys: "Click a cell"
+                            action: "Start writing there; click it again to switch between across and down"
+                        LegendLine:
+                            keys: "Type"
+                            action: "Write a letter; the cursor moves on"
+                        LegendLine:
+                            keys: "Space"
+                            action: "Switch between across and down"
+                        LegendLine:
+                            keys: "Backspace, Delete"
+                            action: "Erase the letter, or the one before when the cell is empty"
+                        LegendLine:
+                            keys: "Arrow keys"
+                            action: "Move the cursor"
+                        LegendLine:
+                            keys: "Tab"
+                            action: "Go to the next word"
+                        LegendLine:
+                            keys: "Shift + Tab"
+                            action: "Go to the previous word"
+                        LegendLine:
+                            keys: "Enter"
+                            action: "Submit your answers"
+                        LegendLine:
+                            keys: "Ctrl + plus, minus"
+                            action: "Zoom the grid in or out (or Ctrl + mouse wheel)"
+                        LegendLine:
+                            keys: "Ctrl + 0"
+                            action: "Reset the zoom"
+                        LegendLine:
+                            keys: "Divider"
+                            action: "Drag to resize this panel; double-click to fold it"
+                        LegendLine:
+                            keys: "Esc"
+                            action: "Leave the game"
+                    BoxLayout:
+                        id: clues
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(2)
     BoxLayout:
         size_hint_y: None
         height: dp(150) if root.submitted else dp(48)

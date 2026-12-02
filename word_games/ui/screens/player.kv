@@ -1,11 +1,35 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
+#:import icons word_games.ui.icons
 
 <PlayerScreen>:
     BoxLayout:
         orientation: "vertical"
         ScreenHeader:
             title: root.heading
+        BoxLayout:
+            # The rules, under the title; folded away until the game loads.
+            size_hint_y: None
+            height: max(rules_label.texture_size[1], dp(48)) if root.rules else 0
+            opacity: 1 if root.rules else 0
+            padding: dp(16), 0
+            spacing: dp(12)
+            Label:
+                id: rules_label
+                text: root.rules
+                color: palette.text_muted
+                font_size: "14sp"
+                halign: "left"
+                valign: "middle"
+                text_size: self.width, None
+            IconButton:
+                # Only a game that can be played has shortcuts.
+                icon: icons.INFO
+                selected: root.shows_shortcuts
+                opacity: 1 if root.player else 0
+                disabled: root.player is None
+                pos_hint: {"center_y": 0.5}
+                on_release: root.player.toggle_shortcuts()
         Label:
             id: message
             text: root.message

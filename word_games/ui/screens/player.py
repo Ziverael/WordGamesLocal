@@ -7,6 +7,9 @@ key in the background too, as scrypt is slow on purpose.
 Only the student client keeps the best score in the game file
 (`records_progress`). A teacher's test plays leave the file as exported, so
 a teacher's score never travels to students.
+
+Under the title are the game's rules, for every game; the "I" button
+beside them shows the shortcuts of a game that can be played.
 """
 
 from functools import partial
@@ -24,15 +27,21 @@ from word_games.assignment.model import Assignment, Grading, StudentAnswers
 from word_games.assignment.storage import load_assignment
 from word_games.error import InvalidGameContentError
 from word_games.game.crossword_play import load_puzzle
+from word_games.game.factory import find_subtype
 from word_games.game.model import GameType
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.crossword_play.player import CrosswordPlayer
+from word_games.ui.game_rules import find_game_rules
 
 
 class PlayerScreen(Screen):
     heading = StringProperty()
     message = StringProperty()
+    rules = StringProperty()
+    player = ObjectProperty(None, allownone=True)
+    # Follows the player's own, for the "I" button to show it.
+    shows_shortcuts = BooleanProperty(defaultvalue=False)
     assignment = ObjectProperty(None, allownone=True)
     records_progress = BooleanProperty(defaultvalue=False)
 
@@ -41,14 +50,16 @@ class PlayerScreen(Screen):
         self._path: Path | None = None
 
     def describe_unsaved_work(self) -> str | None:
-        player = self._find_player()
-        if player is None or not player.is_in_progress():
+        if self.player is None or not self.player.is_in_progress():
             return None
         return "Your answers are not submitted and will be lost."
 
     def open_game(self, path: Path) -> None:
         self._path = path
         self.assignment = None
+        self.player = None
+        self.shows_shortcuts = False
+        self.rules = ""
         self.ids.game.clear_widgets()
         self.heading = path.stem
         self.message = "Loading…"
@@ -61,6 +72,10 @@ class PlayerScreen(Screen):
     def _show_game(self, assignment: Assignment) -> None:
         self.assignment = assignment
         self.heading = assignment.title
+        self.rules = find_game_rules(
+            assignment.game_type,
+            find_subtype(assignment.game_type, assignment.content),
+        )
         if assignment.game_type is not GameType.crossword:
             self.message = "Playing this game is not available yet."
             return
@@ -71,8 +86,13 @@ class PlayerScreen(Screen):
             return
         self.message = ""
         player = CrosswordPlayer(puzzle=puzzle)
-        player.bind(on_submit=self._check, on_close=self._close)
+        player.bind(
+            on_submit=self._check,
+            on_close=self._close,
+            show_shortcuts=self.setter("shows_shortcuts"),
+        )
         self.ids.game.add_widget(player)
+        self.player = player
 
     def _check(self, player: CrosswordPlayer, answers: StudentAnswers) -> None:
         if self.records_progress and self._path is not None:
@@ -93,16 +113,6 @@ class PlayerScreen(Screen):
 
     def _close(self, _player: CrosswordPlayer) -> None:
         self.manager.go_back()
-
-    def _find_player(self) -> CrosswordPlayer | None:
-        return next(
-            (
-                child
-                for child in self.ids.game.children
-                if isinstance(child, CrosswordPlayer)
-            ),
-            None,
-        )
 
     def _report_failure(self, error: Exception) -> None:
         self.message = f"This game cannot be opened: {error}"
