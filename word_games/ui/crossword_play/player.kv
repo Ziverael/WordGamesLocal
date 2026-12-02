@@ -43,7 +43,7 @@
                     on_cell_pressed: root.press_cell(args[1])
                     on_letter: root.write(args[1])
                     on_backspace: root.backspace()
-                    on_finish: root.submit()
+                    on_finish: root.finish()
                     on_toggle_direction: root.toggle_direction()
                     on_move: root.move(args[1])
                     on_step_word: root.jump_to_word(args[1])
@@ -96,7 +96,7 @@
                             action: "Go to the previous word"
                         LegendLine:
                             keys: "Enter"
-                            action: "Submit your answers"
+                            action: "Submit your answers; once they are checked, close the game"
                         LegendLine:
                             keys: "Ctrl + plus, minus"
                             action: "Zoom the grid in or out (or Ctrl + mouse wheel)"

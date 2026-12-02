@@ -253,6 +253,11 @@ class ConfirmPrompt(FocusBehavior, ModalView):
     def open(self, *args: object, **kwargs: object) -> None:
         self._returns_focus_to = find_focused_widget()
         super().open(*args, **kwargs)
+
+    def on_open(self) -> None:
+        """The keyboard is taken once open, not in `open`: a prompt opened
+        by a click opens while that click is released, and Kivy then takes
+        the keyboard from whatever holds it."""
         self.focus = True
 
     def confirm(self) -> None:

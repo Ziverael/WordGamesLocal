@@ -147,6 +147,13 @@ class CrosswordPlayer(BoxLayout):
         )
         prompt.bind(on_dismiss=self._stop_asking_to_submit)
 
+    def finish(self) -> None:
+        """Enter: submits, and once the result is shown, closes."""
+        if self.submitted:
+            self.close()
+        else:
+            self.submit()
+
     def is_in_progress(self) -> bool:
         """Written in and not yet sent: leaving would lose the answers.
         Once sent they are checked, and a student's score kept, even if the
@@ -158,6 +165,9 @@ class CrosswordPlayer(BoxLayout):
         if self._is_locked():
             return
         self.checking = True
+        # The board keeps the keyboard, for Enter to close once the result
+        # is shown.
+        self.ids.board.focus = True
         self.dispatch("on_submit", read_words(self.puzzle, self.attempt))
 
     def _stop_asking_to_submit(self, *_args: object) -> None:

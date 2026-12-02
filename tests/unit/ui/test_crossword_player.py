@@ -19,8 +19,12 @@ def celebrate(mocker: MockerFixture) -> Mock:
 
 
 @pytest.fixture
-def player(freeform_puzzle, celebrate) -> _player.CrosswordPlayer:
-    return _player.CrosswordPlayer(puzzle=freeform_puzzle)
+def player(freeform_puzzle, celebrate) -> Iterator[_player.CrosswordPlayer]:
+    """Its board lets go of the keyboard afterwards: submitting gives it
+    the keyboard, which every test shares."""
+    player = _player.CrosswordPlayer(puzzle=freeform_puzzle)
+    yield player
+    player.ids.board.focus = False
 
 
 def grade(*correct: str) -> Grading:
@@ -335,3 +339,33 @@ def test_hiding_shortcuts_leaves_the_side_panel_open(player):
 
     # then
     assert player.ids.side_panel.is_folded is False
+
+
+def test_board_keeps_the_keyboard_while_answers_are_checked(
+    player, confirm_prompts
+):
+    # when
+    player.submit()
+
+    # then
+    assert player.ids.board.focus is True
+
+
+@pytest.mark.parametrize(
+    ("submitted", "expected"),
+    [
+        pytest.param(False, ("submit", 0), id="before-the-result-submits"),
+        pytest.param(True, ("close", 1), id="after-the-result-closes"),
+    ],
+)
+def test_enter_submits_then_closes(player, prompts, submitted, expected):
+    # given
+    player.submitted = submitted
+    closed = Mock()
+    player.bind(on_close=closed)
+
+    # when
+    player.finish()
+
+    # then
+    assert ("submit" if prompts else "close", closed.call_count) == expected
