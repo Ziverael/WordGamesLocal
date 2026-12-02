@@ -15,6 +15,7 @@ Run in container `wordgames-app-dev-helper`. The `just` recipes are started from
 - lint + check: `just fc`
 - desktop clients: `just run` (teacher) or `just run student` (on the host, needs a display)
 - client bundles: `just package` (PyInstaller, output in `dist/`)
+- translations: `just translations` (extract marked text, merge it into every `.po` file, compile); `run`, `test` and `package` compile first
 
 ## Layout
 
@@ -28,6 +29,7 @@ Run in container `wordgames-app-dev-helper`. The `just` recipes are started from
 - **Trust boundaries:** imported assignment files are untrusted. Check size limits, Pydantic validation and bounded KDF parameters. No plaintext answer may reach an exported file.
 - **Persistence:** assignment files only, no database. A change to `Assignment` bumps `schema_version`; older files stay loadable or are rejected with a clear error.
 - **Slow operations:** scrypt and file I/O must not run on the Kivy UI thread.
+- **Translations:** gettext catalogs in `word_games/locale/`, maintained with Babel. The interface text is English in the source and marked for translation (see `word_games/i18n.py`): `_()`/`ngettext()` in Python, `N_()` for constants translated where shown, `tr._()` in `.kv`. Every new message needs a Polish translation; `tests/unit/i18n/test_catalogs.py` enforces it. What a teacher writes is never translated.
 
 ## Testing notes
 

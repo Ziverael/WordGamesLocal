@@ -47,6 +47,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             xvfb xauth libgl1 libgl1-mesa-dri libegl1
 
+      - name: Compile translations
+        run: uv run pybabel compile --directory word_games/locale --domain word_games
+
       - name: Run tests
         run: |
           xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24" \
