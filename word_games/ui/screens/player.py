@@ -40,6 +40,12 @@ class PlayerScreen(Screen):
         super().__init__(**kwargs)
         self._path: Path | None = None
 
+    def describe_unsaved_work(self) -> str | None:
+        player = self._find_player()
+        if player is None or not player.is_in_progress():
+            return None
+        return "Your answers are not submitted and will be lost."
+
     def open_game(self, path: Path) -> None:
         self._path = path
         self.assignment = None
@@ -87,6 +93,16 @@ class PlayerScreen(Screen):
 
     def _close(self, _player: CrosswordPlayer) -> None:
         self.manager.go_back()
+
+    def _find_player(self) -> CrosswordPlayer | None:
+        return next(
+            (
+                child
+                for child in self.ids.game.children
+                if isinstance(child, CrosswordPlayer)
+            ),
+            None,
+        )
 
     def _report_failure(self, error: Exception) -> None:
         self.message = f"This game cannot be opened: {error}"

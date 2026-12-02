@@ -260,6 +260,21 @@ def _read_word(entry: PuzzleWord, letters: Mapping[Cell, str]) -> str:
     return "".join(letters[cell] for cell in entry.cells)
 
 
+def has_progress(attempt: CrosswordAttempt) -> bool:
+    """Whether the player has written anything; given letters do not
+    count."""
+    return any(cell not in attempt.given for cell in attempt.letters)
+
+
+def count_unfinished_words(
+    puzzle: CrosswordPuzzle, attempt: CrosswordAttempt
+) -> int:
+    return sum(
+        not all(cell in attempt.letters for cell in entry.cells)
+        for entry in puzzle.entries
+    )
+
+
 def read_letter_key(
     puzzle: CrosswordPuzzle, attempt: CrosswordAttempt
 ) -> dict[Code, str]:

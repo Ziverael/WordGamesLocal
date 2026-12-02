@@ -19,9 +19,11 @@ from word_games.game.crossword import Cell, CrosswordLayout, Direction
 from word_games.game.crossword_play import (
     CrosswordAttempt,
     choose_direction,
+    count_unfinished_words,
     enter_letter,
     erase_letter,
     find_word,
+    has_progress,
     list_cells,
     list_clues,
     mark_cells,
@@ -37,9 +39,18 @@ from word_games.ui.confetti import celebrate
 from word_games.ui.crossword_play.board import (
     CrosswordBoard,  # noqa: F401  used in kv
 )
+from word_games.ui.widgets import ask_to_confirm
 
 
 _CLUE_HEADINGS = {Direction.horizontal: "Across", Direction.vertical: "Down"}
+
+
+def describe_submission(unfinished: int) -> str:
+    checked = "Answers cannot be changed once they are checked."
+    if unfinished == 0:
+        return f"Submit your answers? {checked}"
+    words = "word is" if unfinished == 1 else "words are"
+    return f"{unfinished} {words} not complete. Submit anyway? {checked}"
 
 
 class CrosswordPlayer(BoxLayout):
@@ -56,6 +67,7 @@ class CrosswordPlayer(BoxLayout):
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
+        self._asking_to_submit = False
         self.retake()
 
     def on_submit(self, answers: StudentAnswers) -> None: ...
@@ -118,10 +130,34 @@ class CrosswordPlayer(BoxLayout):
         self.active = move_cursor(self.puzzle, self.active, offset)
 
     def submit(self) -> None:
+        """Asks first: answers cannot be changed once checked."""
+        if self._is_locked() or self._asking_to_submit:
+            return
+        self._asking_to_submit = True
+        prompt = ask_to_confirm(
+            describe_submission(
+                count_unfinished_words(self.puzzle, self.attempt)
+            ),
+            "Submit",
+            self._send_answers,
+        )
+        prompt.bind(on_dismiss=self._stop_asking_to_submit)
+
+    def is_in_progress(self) -> bool:
+        """Written in and not yet sent: leaving would lose the answers.
+        Once sent they are checked, and a student's score kept, even if the
+        player leaves meanwhile."""
+        return not self._is_locked() and has_progress(self.attempt)
+
+    def _send_answers(self) -> None:
+        self._asking_to_submit = False
         if self._is_locked():
             return
         self.checking = True
         self.dispatch("on_submit", read_words(self.puzzle, self.attempt))
+
+    def _stop_asking_to_submit(self, *_args: object) -> None:
+        self._asking_to_submit = False
 
     def show_result(self, grading: Grading) -> None:
         self.checking = False

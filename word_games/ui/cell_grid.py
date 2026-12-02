@@ -119,6 +119,17 @@ class CellGrid(HoverBehavior, FocusBehavior, Widget):
             )
         return True
 
+    def keyboard_on_key_up(
+        self, window: object, keycode: tuple[int, str]
+    ) -> bool:
+        """Kivy lets go of the keyboard when Esc is released. Here Esc is
+        the program's Back key, which may only ask (see `Navigator`); if
+        the answer is to stay, typing carries on. Leaving a screen
+        releases the keyboard instead."""
+        if keycode[1] == "escape":
+            return True
+        return bool(super().keyboard_on_key_up(window, keycode))
+
     def on_cell_pressed(self, cell: Cell, ctrl: bool) -> None: ...  # noqa: FBT001
 
     def on_letter(self, letter: str) -> None: ...

@@ -345,3 +345,53 @@ def test_step_word_walks_the_words_in_order(
 
     # then
     assert word.item_id == expected
+
+
+@pytest.mark.parametrize(
+    ("puzzle_name", "writes", "expected"),
+    [
+        pytest.param("codeword_puzzle", [], False, id="given-letters-only"),
+        pytest.param("codeword_puzzle", [((2, 0), "W")], True, id="written"),
+        pytest.param("freeform_puzzle", [], False, id="empty"),
+    ],
+)
+def test_has_progress_counts_only_written_letters(
+    request, puzzle_name, writes, expected
+):
+    # given
+    puzzle = request.getfixturevalue(puzzle_name)
+    attempt = _crossword_play.start_attempt(puzzle)
+    for cell, letter in writes:
+        attempt = _crossword_play.enter_letter(puzzle, attempt, cell, letter)
+
+    # when
+    progress = _crossword_play.has_progress(attempt)
+
+    # then
+    assert progress == expected
+
+
+@pytest.mark.parametrize(
+    ("writes", "expected"),
+    [
+        pytest.param([], 2, id="nothing-written"),
+        pytest.param(
+            [((0, 0), "C"), ((0, 1), "A"), ((0, 2), "T")], 1, id="one-done"
+        ),
+    ],
+)
+def test_count_unfinished_words(freeform_puzzle, writes, expected):
+    # given
+    attempt = _crossword_play.start_attempt(freeform_puzzle)
+    for cell, letter in writes:
+        attempt = _crossword_play.enter_letter(
+            freeform_puzzle, attempt, cell, letter
+        )
+
+    # when
+    unfinished = _crossword_play.count_unfinished_words(
+        freeform_puzzle, attempt
+    )
+
+    # then
+    assert unfinished == expected

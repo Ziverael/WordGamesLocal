@@ -5,6 +5,7 @@ them: PyInstaller bundles what Python imports and cannot see a `.kv`
 import.
 """
 
+from collections.abc import Callable
 from functools import partial
 from math import cos, pi, sin
 from pathlib import Path
@@ -19,7 +20,7 @@ from kivy.properties import (
     NumericProperty,
     StringProperty,
 )
-from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.behaviors import ButtonBehavior, FocusBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
@@ -32,7 +33,7 @@ from kivy.uix.widget import Widget
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
-from word_games.ui.keyboard import is_ctrl_held
+from word_games.ui.keyboard import find_focused_widget, is_ctrl_held
 from word_games.ui.tooltip import TooltipBehavior
 
 
@@ -43,6 +44,7 @@ _GEAR_TEETH: Final = 8
 # Kivy names the wheel after the content's movement: "scrolldown" is the
 # wheel turned away from the user, which zooms in.
 _ZOOM_WHEEL: Final[dict[str, int]] = {"scrolldown": 1, "scrollup": -1}
+_CONFIRM_KEYS: Final = frozenset({"enter", "numpadenter"})
 
 
 def build_pop_up_animation() -> Animation:
@@ -227,16 +229,79 @@ class FramedScrollView(ScrollView):
         return bool(super().on_scroll_start(touch, check_children))
 
 
-class ConfirmPrompt(ModalView):
+class ConfirmPrompt(FocusBehavior, ModalView):
     """Asks before something that cannot be undone; `on_confirm` fires only
-    when the teacher or student presses the confirm button."""
+    when the teacher or student confirms.
+
+    While open, the prompt holds the keyboard, so no key reaches the screen
+    beneath: Enter confirms and Esc cancels. Cancelling gives the keyboard
+    back to the widget that had it, so typing carries on where it was. Its
+    clicks are its own and do not take the keyboard from that widget.
+    """
 
     message = StringProperty()
     confirm_text = StringProperty("OK")
 
     __events__ = ("on_confirm",)
 
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self._returns_focus_to: FocusBehavior | None = None
+
     def on_confirm(self) -> None: ...
+
+    def open(self, *args: object, **kwargs: object) -> None:
+        self._returns_focus_to = find_focused_widget()
+        super().open(*args, **kwargs)
+        self.focus = True
+
+    def confirm(self) -> None:
+        self._returns_focus_to = None
+        self.dispatch("on_confirm")
+        self.dismiss()
+
+    def on_dismiss(self) -> None:
+        self.focus = False
+        if self._returns_focus_to is not None:
+            self._returns_focus_to.focus = True
+            self._returns_focus_to = None
+
+    def keyboard_on_key_down(
+        self,
+        _window: object,
+        keycode: tuple[int, str],
+        _text: str,
+        _modifiers: list[str],
+    ) -> bool:
+        if keycode[1] in _CONFIRM_KEYS:
+            self.confirm()
+            return True
+        # Esc goes on to ModalView, which cancels.
+        return keycode[1] != "escape"
+
+    def keyboard_on_key_up(
+        self, _window: object, _keycode: tuple[int, str]
+    ) -> bool:
+        """Kivy lets go of the keyboard when Esc is released, but the Esc
+        that opened the prompt is released while it is open."""
+        return True
+
+    def on_touch_down(self, touch: object) -> bool:
+        FocusBehavior.ignored_touch.append(touch)
+        # Past FocusBehavior: a click outside the prompt must still reach
+        # ModalView, which cancels on it.
+        return bool(super(FocusBehavior, self).on_touch_down(touch))
+
+
+def ask_to_confirm(
+    message: str, confirm_text: str, action: Callable[[], None]
+) -> ConfirmPrompt:
+    """Opens a prompt that runs `action` only when confirmed. The prompt is
+    returned so the caller can follow its dismissal."""
+    prompt = ConfirmPrompt(message=message, confirm_text=confirm_text)
+    prompt.bind(on_confirm=lambda _prompt: action())
+    prompt.open()
+    return prompt
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))

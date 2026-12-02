@@ -31,6 +31,16 @@ def connect_window(navigator: Navigator) -> None:
     pointer = PointerTracker(Window, ThemedCursor(Window, palette, preferences))
     navigator.bind(current=lambda *_args: pointer.forget_hovered_widgets())
     Window.bind(on_keyboard=partial(esc_behaviour, navigator))
+    Window.bind(on_request_close=partial(_ask_before_closing, navigator))
+
+
+def _ask_before_closing(
+    navigator: Navigator, *_args: object, **_kwargs: object
+) -> bool:
+    """The window's close button: True keeps the window open, and the
+    program quits only once the player confirms."""
+    navigator.request_quit()
+    return True
 
 
 def disable_multitouch_simulation() -> None:

@@ -113,6 +113,16 @@ class CrosswordEditor(BoxLayout):
         self.bind(layout=self._apply_layout)
         self._apply_layout()
         self._refresh_word_list()
+        self._saved = self._take_snapshot()
+        self._saving = self._saved
+
+    def has_unsaved_changes(self) -> bool:
+        """The grid, clues or title differ from what was last saved; a new
+        crossword counts as saved until something is written."""
+        return self._take_snapshot() != self._saved
+
+    def _take_snapshot(self) -> tuple[CrosswordDraft, str]:
+        return self.draft, self.assignment_title.strip()
 
     def press_cell(self, cell: Cell, *, ctrl: bool) -> None:
         if not self.draft.size.contains(cell) or not self._stop_writing():
@@ -291,6 +301,8 @@ class CrosswordEditor(BoxLayout):
             return
         content = crossword.model_dump(mode="json")
         self.saving = True
+        # What is saved is what was there now, whatever changes meanwhile.
+        self._saving = self._take_snapshot()
         run_in_background(
             partial(_find_existing_export, title),
             on_done=lambda found: self._confirm_and_export(
@@ -332,6 +344,7 @@ class CrosswordEditor(BoxLayout):
 
     def _report_saved(self, path: Path) -> None:
         self.saving = False
+        self._saved = self._saving
         self.hint = " ".join(
             (f"Saved to {path}.", *collect_warnings(self.draft))
         )

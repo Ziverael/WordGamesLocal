@@ -98,7 +98,11 @@ def test_other_games_explain_why_they_cannot_be_played(
     ],
 )
 def test_score_is_recorded_only_where_progress_is_kept(
-    run_in_background, freeform_puzzle, records_progress, expected
+    run_in_background,
+    confirm_prompts,
+    freeform_puzzle,
+    records_progress,
+    expected,
 ):
     # given
     screen = open_game(
@@ -133,3 +137,33 @@ def test_game_takes_the_room_of_the_loading_message(
 
     # then
     assert screen.ids.message.height == 0
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        pytest.param(False, None, id="nothing-typed"),
+        pytest.param(
+            True,
+            "Your answers are not submitted and will be lost.",
+            id="typed",
+        ),
+    ],
+)
+def test_leaving_a_game_in_progress_is_unsaved_work(
+    run_in_background, freeform_puzzle, typed, expected
+):
+    # given
+    screen = open_game(
+        assignment(GameType.crossword, freeform_puzzle.model_dump())
+    )
+    player = screen.ids.game.children[0]
+    if typed:
+        player.press_cell((0, 0))
+        player.write("c")
+
+    # when
+    unsaved = screen.describe_unsaved_work()
+
+    # then
+    assert unsaved == expected
