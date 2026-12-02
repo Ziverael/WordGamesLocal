@@ -147,7 +147,9 @@ exclude_lines = [# list of regexes
 [tool.coverage.run]
 branch = true
 source = ["word_games"]
-omit = [  # Kivy entry points need a display
+omit = [  # Kivy entry points and apps need a display
     "word_games/teacher/main.py",
     "word_games/student/main.py",
+    "word_games/teacher/app.py",
+    "word_games/student/app.py",
 ]

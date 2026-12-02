@@ -3,41 +3,6 @@
 #:import icons word_games.ui.icons
 #:import Direction word_games.game.crossword.Direction
 
-<SectionLabel@Label>:
-    size_hint_y: None
-    height: self.texture_size[1]
-    font_size: "15sp"
-    bold: True
-    color: palette.text_muted
-    halign: "left"
-    text_size: self.width, None
-
-<LegendLine@BoxLayout>:
-    keys: ""
-    action: ""
-    size_hint_y: None
-    height: max(keys_label.texture_size[1], action_label.texture_size[1]) + dp(6)
-    spacing: dp(8)
-    Label:
-        id: keys_label
-        text: root.keys
-        bold: True
-        color: palette.text
-        font_size: "13sp"
-        size_hint_x: None
-        width: dp(118)
-        halign: "left"
-        valign: "top"
-        text_size: self.width, None
-    Label:
-        id: action_label
-        text: root.action
-        color: palette.text_muted
-        font_size: "13sp"
-        halign: "left"
-        valign: "top"
-        text_size: self.width, None
-
 <WordRow>:
     size_hint_y: None
     height: dp(44)
@@ -101,34 +66,6 @@
         pos_hint: {"center_y": 0.5}
         on_release: root.dispatch("on_given_toggled")
     Widget:
-
-<OverwritePrompt>:
-    size_hint: None, None
-    size: dp(440), dp(190)
-    background: ""
-    background_color: palette.surface
-    overlay_color: (0, 0, 0, 0.4)
-    BoxLayout:
-        orientation: "vertical"
-        padding: dp(20)
-        spacing: dp(16)
-        Label:
-            text: root.message
-            color: palette.text
-            text_size: self.width, None
-            halign: "left"
-        BoxLayout:
-            size_hint_y: None
-            height: dp(40)
-            spacing: dp(12)
-            Widget:
-            PillButton:
-                text: "Cancel"
-                on_release: root.dismiss()
-            PillButton:
-                text: "Replace"
-                primary: True
-                on_release: root.dispatch("on_confirm"); root.dismiss()
 
 <CrosswordEditor>:
     orientation: "vertical"

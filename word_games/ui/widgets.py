@@ -5,6 +5,7 @@ them: PyInstaller bundles what Python imports and cannot see a `.kv`
 import.
 """
 
+from collections.abc import Callable
 from functools import partial
 from math import cos, pi, sin
 from pathlib import Path
@@ -19,16 +20,20 @@ from kivy.properties import (
     NumericProperty,
     StringProperty,
 )
-from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.behaviors import ButtonBehavior, FocusBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
+from kivy.uix.modalview import ModalView
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.splitter import Splitter
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
+from word_games.ui.keyboard import find_focused_widget, is_ctrl_held
 from word_games.ui.tooltip import TooltipBehavior
 
 
@@ -36,6 +41,10 @@ _POP_UP_SCALE: Final = 1.2
 _POP_UP_TILT_DEGREES: Final = 20
 _SETTLE_SECONDS: Final = 0.15
 _GEAR_TEETH: Final = 8
+# Kivy names the wheel after the content's movement: "scrolldown" is the
+# wheel turned away from the user, which zooms in.
+_ZOOM_WHEEL: Final[dict[str, int]] = {"scrolldown": 1, "scrollup": -1}
+_CONFIRM_KEYS: Final = frozenset({"enter", "numpadenter"})
 
 
 def build_pop_up_animation() -> Animation:
@@ -149,6 +158,155 @@ class IconButton(HoverBehavior, ButtonBehavior, Image):
 
 class ScreenHeader(BoxLayout):
     title = StringProperty()
+
+
+class PanelDivider(HoverBehavior, ButtonBehavior, Widget):
+    """The strip of a `SidePanel` the player drags; drawn in `widgets.kv`."""
+
+    cursor_shape = CursorShape.pointer
+
+
+class SidePanel(Splitter):
+    """A panel beside the main content, resized by dragging its divider.
+
+    A double click on the divider folds the panel away, and another brings
+    it back at the width it had.
+    """
+
+    # The width a fold returns to. Set it in kv: the kv rule's width is
+    # applied after __init__, so it cannot be read there.
+    unfolded_width = NumericProperty(0)
+
+    def __init__(self, **kwargs: object) -> None:
+        kwargs.setdefault("strip_cls", PanelDivider)
+        super().__init__(**kwargs)
+
+    @property
+    def is_folded(self) -> bool:
+        return self.width <= self.strip_size
+
+    def strip_down(self, instance: Widget, touch: object) -> bool:
+        if not instance.collide_point(*touch.pos):  # type: ignore[attr-defined]
+            return False
+        if touch.is_double_tap:  # type: ignore[attr-defined]
+            self.toggle()
+            return True
+        return bool(super().strip_down(instance, touch))
+
+    def toggle(self) -> None:
+        if self.is_folded:
+            self.width = self.unfolded_width or self.max_size
+        else:
+            self.unfolded_width = self.width
+            self.width = self.strip_size
+
+
+class FramedScrollView(ScrollView):
+    """Scrolls content larger than itself, with bars wide enough to grab,
+    and a frame shown only while the content does not fit, so the player
+    sees that more lies beyond its edges.
+
+    Ctrl with the mouse wheel does not scroll: it fires `on_zoom` with +1
+    or -1, for the content to grow or shrink. The wheel reaches the
+    ScrollView before its content, so it is caught here.
+    """
+
+    overflowing = BooleanProperty(defaultvalue=False)
+
+    __events__ = ("on_zoom",)
+
+    def on_zoom(self, steps: int) -> None: ...
+
+    def on_scroll_start(
+        self,
+        touch: object,
+        check_children: bool = True,  # noqa: FBT001, FBT002  Kivy signature
+    ) -> bool:
+        steps = _ZOOM_WHEEL.get(getattr(touch, "button", ""), 0)
+        if steps and is_ctrl_held() and self.collide_point(*touch.pos):  # type: ignore[attr-defined]
+            self.dispatch("on_zoom", steps)
+            return True
+        return bool(super().on_scroll_start(touch, check_children))
+
+
+class ConfirmPrompt(FocusBehavior, ModalView):
+    """Asks before something that cannot be undone; `on_confirm` fires only
+    when the teacher or student confirms.
+
+    While open, the prompt holds the keyboard, so no key reaches the screen
+    beneath: Enter confirms and Esc cancels. Cancelling gives the keyboard
+    back to the widget that had it, so typing carries on where it was. Its
+    clicks are its own and do not take the keyboard from that widget.
+    """
+
+    message = StringProperty()
+    confirm_text = StringProperty("OK")
+
+    __events__ = ("on_confirm",)
+
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self._returns_focus_to: FocusBehavior | None = None
+
+    def on_confirm(self) -> None: ...
+
+    def open(self, *args: object, **kwargs: object) -> None:
+        self._returns_focus_to = find_focused_widget()
+        super().open(*args, **kwargs)
+
+    def on_open(self) -> None:
+        """The keyboard is taken once open, not in `open`: a prompt opened
+        by a click opens while that click is released, and Kivy then takes
+        the keyboard from whatever holds it."""
+        self.focus = True
+
+    def confirm(self) -> None:
+        self._returns_focus_to = None
+        self.dispatch("on_confirm")
+        self.dismiss()
+
+    def on_dismiss(self) -> None:
+        self.focus = False
+        if self._returns_focus_to is not None:
+            self._returns_focus_to.focus = True
+            self._returns_focus_to = None
+
+    def keyboard_on_key_down(
+        self,
+        _window: object,
+        keycode: tuple[int, str],
+        _text: str,
+        _modifiers: list[str],
+    ) -> bool:
+        if keycode[1] in _CONFIRM_KEYS:
+            self.confirm()
+            return True
+        # Esc goes on to ModalView, which cancels.
+        return keycode[1] != "escape"
+
+    def keyboard_on_key_up(
+        self, _window: object, _keycode: tuple[int, str]
+    ) -> bool:
+        """Kivy lets go of the keyboard when Esc is released, but the Esc
+        that opened the prompt is released while it is open."""
+        return True
+
+    def on_touch_down(self, touch: object) -> bool:
+        FocusBehavior.ignored_touch.append(touch)
+        # Past FocusBehavior: a click outside the prompt must still reach
+        # ModalView, which cancels on it.
+        return bool(super(FocusBehavior, self).on_touch_down(touch))
+
+
+def ask_to_confirm(
+    message: str, confirm_text: str, action: Callable[[], None]
+) -> ConfirmPrompt:
+    """Opens a prompt that runs `action` only when confirmed. The prompt is
+    returned so the caller can follow its dismissal."""
+    prompt = ConfirmPrompt(message=message, confirm_text=confirm_text)
+    prompt.bind(on_confirm=lambda _prompt: action())
+    prompt.open()
+    return prompt
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))

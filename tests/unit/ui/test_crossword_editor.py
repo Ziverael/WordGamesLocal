@@ -153,7 +153,7 @@ def test_save_with_title_and_clues_checks_the_target_in_the_background(
 
 @pytest.fixture
 def open_prompt(mocker: MockerFixture) -> Mock:
-    return mocker.patch.object(_editor.OverwritePrompt, "open", autospec=True)
+    return mocker.patch.object(_editor.ConfirmPrompt, "open", autospec=True)
 
 
 def test_existing_file_asks_before_exporting(
@@ -298,3 +298,46 @@ def test_given_button_on_a_letter_row_gives_its_letter(codeword_editor):
 
     # then
     assert codeword_editor.draft.starters == {"A"}
+
+
+def test_new_crossword_has_no_unsaved_changes(editor):
+    # then
+    assert editor.has_unsaved_changes() is False
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(
+            lambda editor: write_word(editor, (0, 0), "cat"), id="grid"
+        ),
+        pytest.param(
+            lambda editor: setattr(editor, "assignment_title", "Animals"),
+            id="title",
+        ),
+    ],
+)
+def test_changes_are_unsaved_until_saved(editor, change):
+    # when
+    change(editor)
+
+    # then
+    assert editor.has_unsaved_changes() is True
+
+
+def test_saved_crossword_has_no_unsaved_changes(
+    editor, run_in_background, tmp_path
+):
+    # given
+    write_word(editor, (0, 0), "cat")
+    editor.change_clue(((0, 0), Direction.horizontal), "Pet")
+    editor.assignment_title = "Animals"
+    editor.save()
+    path = tmp_path / "Animals.json"
+    run_in_background.call_args.kwargs["on_done"]((path, False))
+
+    # when
+    run_in_background.call_args.kwargs["on_done"](path)
+
+    # then
+    assert editor.has_unsaved_changes() is False

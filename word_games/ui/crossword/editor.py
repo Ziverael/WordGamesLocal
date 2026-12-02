@@ -19,7 +19,6 @@ from kivy.properties import (
     StringProperty,
 )
 from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.modalview import ModalView
 
 from word_games.assignment.controller import export_assignment, require_title
 from word_games.error import CrosswordEditError, MissingTitleError
@@ -53,6 +52,7 @@ from word_games.io_ import locate_export_file
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
+from word_games.ui.widgets import ConfirmPrompt
 
 
 _EDIT_ERRORS: Final = (CrosswordEditError, MissingTitleError)
@@ -89,15 +89,6 @@ class LetterRow(BoxLayout):
     def on_given_toggled(self) -> None: ...
 
 
-class OverwritePrompt(ModalView):
-    message = StringProperty()
-
-    __events__ = ("on_confirm",)
-
-    def on_confirm(self) -> None:
-        pass
-
-
 class CrosswordEditor(BoxLayout):
     draft = ObjectProperty(CrosswordDraft())
     layout = OptionProperty(
@@ -122,6 +113,16 @@ class CrosswordEditor(BoxLayout):
         self.bind(layout=self._apply_layout)
         self._apply_layout()
         self._refresh_word_list()
+        self._saved = self._take_snapshot()
+        self._saving = self._saved
+
+    def has_unsaved_changes(self) -> bool:
+        """The grid, clues or title differ from what was last saved; a new
+        crossword counts as saved until something is written."""
+        return self._take_snapshot() != self._saved
+
+    def _take_snapshot(self) -> tuple[CrosswordDraft, str]:
+        return self.draft, self.assignment_title.strip()
 
     def press_cell(self, cell: Cell, *, ctrl: bool) -> None:
         if not self.draft.size.contains(cell) or not self._stop_writing():
@@ -300,6 +301,8 @@ class CrosswordEditor(BoxLayout):
             return
         content = crossword.model_dump(mode="json")
         self.saving = True
+        # What is saved is what was there now, whatever changes meanwhile.
+        self._saving = self._take_snapshot()
         run_in_background(
             partial(_find_existing_export, title),
             on_done=lambda found: self._confirm_and_export(
@@ -320,8 +323,9 @@ class CrosswordEditor(BoxLayout):
             export()
             return
         self.saving = False
-        prompt = OverwritePrompt(
-            message=f"{path.name} already exists in {path.parent}. Replace it?"
+        prompt = ConfirmPrompt(
+            message=f"{path.name} already exists in {path.parent}. Replace it?",
+            confirm_text="Replace",
         )
         prompt.bind(on_confirm=lambda _prompt: export())
         prompt.open()
@@ -340,6 +344,7 @@ class CrosswordEditor(BoxLayout):
 
     def _report_saved(self, path: Path) -> None:
         self.saving = False
+        self._saved = self._saving
         self.hint = " ".join(
             (f"Saved to {path}.", *collect_warnings(self.draft))
         )

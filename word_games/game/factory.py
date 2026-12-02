@@ -11,11 +11,11 @@ from typing import Final
 from pydantic import ValidationError
 
 from word_games.error import InvalidGameContentError
-from word_games.game.crossword import Crossword
+from word_games.game.crossword import Crossword, CrosswordLayout
 from word_games.game.fill_gaps import FillGaps
 from word_games.game.matching import Matching
 from word_games.game.memory import Memory
-from word_games.game.model import GameType
+from word_games.game.model import GameType, PublicContent
 from word_games.game.protocol import Game
 from word_games.game.quiz import Quiz
 
@@ -40,3 +40,14 @@ def create_game(game_type: GameType, authored_content: object) -> Game:
     except ValidationError as error:
         msg = f"Invalid content for game {game_type}."
         raise InvalidGameContentError(msg) from error
+
+
+def find_subtype(game_type: GameType, content: PublicContent) -> str | None:
+    """A crossword names its layout in its public content. The content of
+    an imported file is untrusted, so an unknown layout counts as none."""
+    if game_type is not GameType.crossword:
+        return None
+    layout = content.get("layout")
+    if isinstance(layout, str) and layout in set(CrosswordLayout):
+        return layout
+    return None

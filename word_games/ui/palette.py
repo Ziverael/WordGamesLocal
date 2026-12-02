@@ -23,6 +23,8 @@ class ActivePalette(EventDispatcher):
     block = ColorProperty()
     highlight = ColorProperty()
     placeholder = ColorProperty()
+    correct = ColorProperty()
+    wrong = ColorProperty()
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)

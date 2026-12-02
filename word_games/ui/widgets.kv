@@ -2,6 +2,42 @@
 #:import palette word_games.ui.palette.palette
 #:import icons word_games.ui.icons
 
+# A heading and a key-and-action line, for the legends beside a game.
+<SectionLabel@Label>:
+    size_hint_y: None
+    height: self.texture_size[1]
+    font_size: "15sp"
+    bold: True
+    color: palette.text_muted
+    halign: "left"
+    text_size: self.width, None
+
+<LegendLine@BoxLayout>:
+    keys: ""
+    action: ""
+    size_hint_y: None
+    height: max(keys_label.texture_size[1], action_label.texture_size[1]) + dp(6)
+    spacing: dp(8)
+    Label:
+        id: keys_label
+        text: root.keys
+        bold: True
+        color: palette.text
+        font_size: "13sp"
+        size_hint_x: None
+        width: dp(118)
+        halign: "left"
+        valign: "top"
+        text_size: self.width, None
+    Label:
+        id: action_label
+        text: root.action
+        color: palette.text_muted
+        font_size: "13sp"
+        halign: "left"
+        valign: "top"
+        text_size: self.width, None
+
 <Tile>:
     orientation: "vertical"
     size_hint: None, None
@@ -148,3 +184,73 @@
         Line:
             rectangle: (*self.pos, *self.size)
             width: dp(1.5) if self.focus else dp(1)
+
+<ConfirmPrompt>:
+    size_hint: None, None
+    size: dp(440), dp(200)
+    background: ""
+    background_color: palette.surface
+    overlay_color: (0, 0, 0, 0.4)
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(20)
+        spacing: dp(16)
+        Label:
+            text: root.message
+            color: palette.text
+            text_size: self.width, None
+            halign: "left"
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(12)
+            Widget:
+            PillButton:
+                text: "Cancel"
+                on_release: root.dismiss()
+            PillButton:
+                text: root.confirm_text
+                primary: True
+                on_release: root.confirm()
+
+<PanelDivider>:
+    canvas:
+        Color:
+            rgba: palette.surface_pressed if self.hovered or self.state == "down" else palette.background
+        Rectangle:
+            pos: self.pos
+            size: self.size
+        Color:
+            rgba: palette.accent if self.hovered or self.state == "down" else palette.border
+        Line:
+            points: [self.center_x, self.y, self.center_x, self.top]
+            width: dp(1)
+        # A grip in the middle, so the divider reads as something to drag.
+        Line:
+            points: [self.center_x - dp(2), self.center_y - dp(12), self.center_x - dp(2), self.center_y + dp(12)]
+            width: dp(1.2)
+        Line:
+            points: [self.center_x + dp(2), self.center_y - dp(12), self.center_x + dp(2), self.center_y + dp(12)]
+            width: dp(1.2)
+
+<SidePanel>:
+    strip_size: dp(14)
+    min_size: self.strip_size
+    # Never below the panel's own width: Splitter clamps its width to
+    # max_size whenever max_size changes, and while laid out the first time
+    # the parent is still Kivy's default 100 px wide.
+    max_size: max(dp(400), self.parent.width * 0.6) if self.parent else dp(600)
+    keep_within_parent: True
+
+<FramedScrollView>:
+    bar_width: dp(12)
+    bar_margin: dp(2)
+    bar_color: palette.accent
+    bar_inactive_color: (*palette.accent[:3], 0.55)
+    scroll_type: ["bars", "content"]
+    canvas.after:
+        Color:
+            rgba: palette.border if self.overflowing else (0, 0, 0, 0)
+        Line:
+            rectangle: (*self.pos, *self.size)
+            width: dp(1.5)

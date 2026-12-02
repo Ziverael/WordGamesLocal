@@ -32,6 +32,8 @@ class ThemeColours(NamedTuple):
     block: HexColour
     highlight: HexColour
     placeholder: HexColour
+    correct: HexColour
+    wrong: HexColour
 
 
 class Theme(NamedTuple):
@@ -55,6 +57,8 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 block="#023047",
                 highlight="#FB8500",
                 placeholder="#8ECAE6",
+                correct="#CDEFD7",
+                wrong="#F9D2D2",
             ),
         ),
         ThemeName.sunny_beach: Theme(
@@ -71,6 +75,8 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 block="#264653",
                 highlight="#E76F51",
                 placeholder="#E9C46A",
+                correct="#D2EDD5",
+                wrong="#F7D3CA",
             ),
         ),
         ThemeName.cherry_blossom: Theme(
@@ -87,6 +93,8 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 block="#800F2F",
                 highlight="#FF4D6D",
                 placeholder="#FFB3C1",
+                correct="#D4EED8",
+                wrong="#FFD0B0",
             ),
         ),
         ThemeName.vibrant_tones: Theme(
@@ -103,6 +111,8 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 block="#0A0F14",
                 highlight="#F8961E",
                 placeholder="#F9C74F",
+                correct="#1F5C3A",
+                wrong="#7D2633",
             ),
         ),
     }

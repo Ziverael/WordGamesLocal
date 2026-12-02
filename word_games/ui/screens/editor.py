@@ -27,6 +27,19 @@ class EditorScreen(Screen):
     heading = StringProperty()
     selection = ObjectProperty(None, allownone=True)
 
+    def describe_unsaved_work(self) -> str | None:
+        editor = next(
+            (
+                child
+                for child in self.ids.content.children
+                if isinstance(child, CrosswordEditor)
+            ),
+            None,
+        )
+        if editor is None or not editor.has_unsaved_changes():
+            return None
+        return "This game has changes that are not saved."
+
     def edit_new_game(self, selection: GameSelection) -> None:
         self.selection = selection
         self.heading = f"New {describe_selection(selection)}"

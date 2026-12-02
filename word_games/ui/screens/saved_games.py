@@ -1,0 +1,161 @@
+"""Saved games: every game file in Documents/Word Games, in both clients.
+
+An entry shows its title and best score; pressing it unfolds the game type,
+the subtype with its icon, and the date the file appeared on this computer.
+The bar on its left tells not played, completed and perfect games apart.
+Reading the folder and deleting files run in the background.
+"""
+
+from functools import partial
+from pathlib import Path
+from typing import Final
+
+from kivy.lang import Builder
+from kivy.properties import (
+    BooleanProperty,
+    ObjectProperty,
+    StringProperty,
+)
+from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.screenmanager import Screen
+
+from word_games.assignment.controller import list_saved_games, remove_saved_game
+from word_games.assignment.model import (
+    PlayStatus,
+    SavedGame,
+    SavedGames,
+    SavedGameWithChecksum,
+)
+from word_games.io_ import locate_saved_games_folder
+from word_games.ui import widgets  # noqa: F401  registers the kv widgets
+from word_games.ui.background import run_in_background
+from word_games.ui.game_labels import (
+    GAME_LABELS,
+    SUBTYPE_LABELS,
+    find_game_icon,
+)
+from word_games.ui.hover import HoverBehavior
+from word_games.ui.shared_route import SharedRoute
+from word_games.ui.widgets import ConfirmPrompt
+
+
+# Shown in place of the best score before the first play.
+_NO_SCORE: Final = "\N{EN DASH}"
+_STATUS_NAMES: Final = {
+    PlayStatus.not_played: "Not played yet",
+    PlayStatus.completed: "Completed",
+    PlayStatus.perfect: "Full score",
+}
+
+
+class EntryToggle(HoverBehavior, ButtonBehavior, BoxLayout):
+    """The title row of an entry: pressing it unfolds the details."""
+
+
+class SavedGameEntry(BoxLayout):
+    path = ObjectProperty()
+    title = StringProperty()
+    score = StringProperty()
+    status = StringProperty(PlayStatus.not_played)
+    status_name = StringProperty()
+    game_name = StringProperty()
+    subtype_name = StringProperty()
+    icon = StringProperty()
+    saved_on = StringProperty()
+    expanded = BooleanProperty(defaultvalue=False)
+
+    __events__ = ("on_play", "on_remove")
+
+    def on_play(self) -> None: ...
+
+    def on_remove(self) -> None: ...
+
+
+class SavedGamesScreen(Screen):
+    message = StringProperty()
+    loading = BooleanProperty(defaultvalue=False)
+
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self._cache: dict[Path, SavedGameWithChecksum] = {}
+
+    def on_pre_enter(self, *_args: object) -> None:
+        self.refresh()
+
+    def refresh(self) -> None:
+        self.loading = True
+        run_in_background(
+            partial(list_saved_games, locate_saved_games_folder(), self._cache),
+            on_done=self._show_games,
+            on_error=self._report_failure,
+        )
+
+    def play(self, entry: SavedGameEntry) -> None:
+        player = self.manager.get_screen(SharedRoute.player)
+        player.open_game(entry.path)
+        self.manager.show(SharedRoute.player)
+
+    def confirm_removal(self, entry: SavedGameEntry) -> None:
+        prompt = ConfirmPrompt(
+            message=(
+                f"Remove “{entry.title}”? This deletes {entry.path.name}"
+                f" from {entry.path.parent} and cannot be undone."
+            ),
+            confirm_text="Remove",
+        )
+        prompt.bind(on_confirm=lambda _prompt: self._remove(entry.path))
+        prompt.open()
+
+    def _remove(self, path: Path) -> None:
+        run_in_background(
+            partial(remove_saved_game, path, locate_saved_games_folder()),
+            on_done=lambda _result: self.refresh(),
+            on_error=self._report_failure,
+        )
+
+    def _show_games(self, saved: SavedGames) -> None:
+        self.loading = False
+        container = self.ids.games
+        container.clear_widgets()
+        for game in saved.games:
+            entry = build_entry(game)
+            entry.bind(
+                on_play=self.play,
+                on_remove=self.confirm_removal,
+            )
+            container.add_widget(entry)
+        self.message = describe_listing(saved, locate_saved_games_folder())
+
+    def _report_failure(self, error: Exception) -> None:
+        self.loading = False
+        self.message = f"Something went wrong: {error}"
+
+
+def build_entry(game: SavedGame) -> SavedGameEntry:
+    subtype = SUBTYPE_LABELS.get(game.subtype) if game.subtype else None
+    best = _NO_SCORE if game.best is None else str(game.best)
+    return SavedGameEntry(
+        path=game.path,
+        title=game.title,
+        score=f"{best} / {game.total}",
+        status=game.status,
+        status_name=_STATUS_NAMES[game.status],
+        game_name=GAME_LABELS[game.game_type].title,
+        subtype_name=subtype.title if subtype else "",
+        icon=find_game_icon(game.game_type, game.subtype),
+        saved_on=game.saved_at.astimezone().strftime("%d %b %Y, %H:%M"),
+    )
+
+
+def describe_listing(saved: SavedGames, folder: Path) -> str:
+    parts = []
+    if not saved.games:
+        parts.append(f"No saved games yet. Game files in {folder} appear here.")
+    if saved.unreadable:
+        names = ", ".join(path.name for path in saved.unreadable)
+        parts.append(f"These files are not valid games: {names}.")
+    return " ".join(parts)
+
+
+Builder.load_file(str(Path(__file__).with_suffix(".kv")))

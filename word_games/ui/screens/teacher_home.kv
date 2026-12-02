@@ -8,7 +8,15 @@
             title: "Word Games"
             on_settings_pressed: root.open_settings()
         AnchorLayout:
-            Tile:
-                title: "New Game"
-                icon: icons.NEW_GAME
-                on_release: root.start_new_game()
+            BoxLayout:
+                size_hint: None, None
+                size: self.minimum_width, dp(200)
+                spacing: dp(32)
+                Tile:
+                    title: "New Game"
+                    icon: icons.NEW_GAME
+                    on_release: root.start_new_game()
+                Tile:
+                    title: "Play"
+                    icon: icons.PLAY
+                    on_release: root.open_saved_games()
