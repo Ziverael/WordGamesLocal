@@ -1,4 +1,3 @@
-from enum import StrEnum, auto
 from pathlib import Path
 from typing import Final
 
@@ -10,15 +9,12 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
+from word_games.i18n import Language
 from word_games.ui.theme import DEFAULT_THEME, ThemeName
 
 
 APP_DIRECTORY_NAME: Final = "word-games"
 SETTINGS_FILE_NAME: Final = "settings.toml"
-
-
-class Language(StrEnum):
-    en = auto()
 
 
 class AppSettings(BaseSettings):
@@ -27,7 +23,9 @@ class AppSettings(BaseSettings):
     )
 
     theme: ThemeName = DEFAULT_THEME
-    language: Language = Language.en
+    # None until the user picks one: the program then follows the
+    # computer's language, also when that changes later.
+    language: Language | None = None
     use_system_cursor: bool = False
 
     @classmethod

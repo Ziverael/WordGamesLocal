@@ -8,23 +8,41 @@ from kivy.lang import Builder
 from kivy.properties import StringProperty
 from kivy.uix.screenmanager import Screen
 
+from word_games.i18n import gettext as _
 from word_games.ui.game_catalog import GameTile
 from word_games.ui.teacher_route import TeacherRoute
+from word_games.ui.translator import translator
 from word_games.ui.widgets import Tile
 
 
 class GamePickerScreen(Screen):
+    """Built once, so it lays its tiles out again in a new language."""
+
     heading = StringProperty()
 
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self._heading = ""
+        self._tiles: Sequence[GameTile] = ()
+        translator.bind(language=self._show_tiles)
+
     def list_tiles(self, heading: str, tiles: Sequence[GameTile]) -> None:
-        self.heading = heading
+        """`heading` is untranslated, like the tiles' titles."""
+        self._heading = heading
+        self._tiles = tiles
+        self._show_tiles()
+
+    def _show_tiles(self, *_args: object) -> None:
+        self.heading = _(self._heading)
         self.ids.grid.clear_widgets()
-        for tile in tiles:
+        for tile in self._tiles:
             self.ids.grid.add_widget(self._build_tile(tile))
 
     def _build_tile(self, tile: GameTile) -> Tile:
         widget = Tile(
-            title=tile.title, icon=tile.icon, tooltip=tile.description
+            title=_(tile.title),
+            icon=tile.icon,
+            tooltip=_(tile.description),
         )
         widget.bind(on_release=partial(self._select_tile, tile))
         return widget

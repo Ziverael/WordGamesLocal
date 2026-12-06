@@ -1,9 +1,19 @@
+from collections.abc import Iterator
+
 import pytest
 
 from word_games.assignment.model import _MIN_SCRYPT_COST, ScryptParams
 from word_games.game import crossword_play
 from word_games.game.crossword import Crossword
 from word_games.game.model import PublicContent
+from word_games.i18n import SOURCE_LANGUAGE, activate
+
+
+@pytest.fixture(autouse=True)
+def english() -> Iterator[None]:
+    """Tests read English text; one that switches language switches back."""
+    yield
+    activate(SOURCE_LANGUAGE)
 
 
 @pytest.fixture

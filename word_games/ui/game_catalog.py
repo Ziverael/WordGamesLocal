@@ -9,6 +9,8 @@ from typing import Final, NamedTuple
 
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
+from word_games.i18n import gettext as _
+from word_games.i18n import gettext_noop as N_
 from word_games.ui import icons
 from word_games.ui.game_labels import GAME_LABELS, SUBTYPE_LABELS
 
@@ -22,6 +24,8 @@ class GameSelection(NamedTuple):
 
 
 class GameTile(NamedTuple):
+    """`title` and `description` are untranslated; translated where shown."""
+
     title: str
     icon: icons.IconName
     selection: GameSelection
@@ -53,22 +57,28 @@ GAME_TILES: Final[tuple[GameTile, ...]] = (
         subtypes=(
             _build_crossword_tile(
                 CrosswordLayout.freeform,
-                "Words cross wherever they share a letter, and unused cells"
-                " stay hidden. Every word has its own clue, and you choose"
-                " the order of the numbers.",
+                N_(
+                    "Words cross wherever they share a letter, and unused cells"
+                    " stay hidden. Every word has its own clue, and you choose"
+                    " the order of the numbers."
+                ),
             ),
             _build_crossword_tile(
                 CrosswordLayout.codeword,
-                "No clues: every letter is replaced by a number, and the same"
-                " letter always gets the same number. You give away a few"
-                " letters to start with; the student works out the rest.",
+                N_(
+                    "No clues: every letter is replaced by a number, and the same"
+                    " letter always gets the same number. You give away a few"
+                    " letters to start with; the student works out the rest."
+                ),
             ),
             _build_crossword_tile(
                 CrosswordLayout.blocked_grid,
-                "A classic printed crossword: every empty cell is a black"
-                " block. Numbers follow the grid in reading order, and a word"
-                " across and a word down that start in the same cell share"
-                " a number. Every word needs a clue.",
+                N_(
+                    "A classic printed crossword: every empty cell is a black"
+                    " block. Numbers follow the grid in reading order, and a word"
+                    " across and a word down that start in the same cell share"
+                    " a number. Every word needs a clue."
+                ),
             ),
         ),
     ),
@@ -80,15 +90,16 @@ GAME_TILES: Final[tuple[GameTile, ...]] = (
 
 
 def describe_selection(selection: GameSelection) -> str:
+    """Translated: "Crossword: Codeword"."""
     game = next(
         tile
         for tile in GAME_TILES
         if tile.selection.game_type == selection.game_type
     )
     subtype_titles = [
-        tile.title for tile in game.subtypes if tile.selection == selection
+        _(tile.title) for tile in game.subtypes if tile.selection == selection
     ]
-    return ": ".join([game.title, *subtype_titles])
+    return ": ".join([_(game.title), *subtype_titles])
 
 
 def find_description(selection: GameSelection) -> str:

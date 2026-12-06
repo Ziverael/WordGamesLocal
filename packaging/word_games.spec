@@ -23,6 +23,7 @@ from kivy.tools.packaging.pyinstaller_hooks import (
 
 PROJECT_ROOT = Path(SPECPATH).parent
 UI_DIR = "word_games/ui"
+LOCALE_DIR = "word_games/locale"
 
 # A core module left to its default is imported to find its provider, and
 # importing the window module opens a window: on a build machine without a
@@ -104,11 +105,27 @@ def collect_ui_files(client: Client) -> list[tuple[str, str]]:
     ]
 
 
+def collect_translations() -> list[tuple[str, str]]:
+    """The compiled catalogs, which both clients read (see
+    `word_games/i18n.py`). `just package` compiles them first; a missing
+    one would leave that language in English, so it stops the build."""
+    locale_dir = PROJECT_ROOT / LOCALE_DIR
+    catalogs = sorted(locale_dir.glob("*/LC_MESSAGES/*.mo"))
+    sources = sorted(locale_dir.glob("*/LC_MESSAGES/*.po"))
+    if len(catalogs) != len(sources):
+        msg = "Translations are not compiled: run `just translations`."
+        raise SystemExit(msg)
+    return [
+        (str(file), str(file.parent.relative_to(PROJECT_ROOT)))
+        for file in catalogs
+    ]
+
+
 def build_client(client: Client) -> None:
     analysis = Analysis(
         [str(PROJECT_ROOT / client.entry_point)],
         pathex=[str(PROJECT_ROOT)],
-        datas=collect_ui_files(client),
+        datas=collect_ui_files(client) + collect_translations(),
         hookspath=hookspath(),
         runtime_hooks=runtime_hooks(),
         **KIVY_DEPENDENCIES,

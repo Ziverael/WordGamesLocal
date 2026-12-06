@@ -48,6 +48,7 @@ from word_games.game.crossword_draft import (
     uses_grid_numbering,
 )
 from word_games.game.model import GameType
+from word_games.i18n import gettext as _
 from word_games.io_ import locate_export_file
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
@@ -200,7 +201,7 @@ class CrosswordEditor(BoxLayout):
 
     def apply_size(self, rows: str, columns: str) -> None:
         if not (rows.isdigit() and columns.isdigit()):
-            self.hint = "Rows and columns must be whole numbers."
+            self.hint = _("Rows and columns must be whole numbers.")
             return
         size = GridSize(int(rows), int(columns))
         if self._attempt(lambda: resize(self.draft, size)) and (
@@ -215,7 +216,7 @@ class CrosswordEditor(BoxLayout):
 
     def change_number(self, key: WordKey, number: str) -> None:
         if not number.isdigit():
-            self.hint = "A word number must be a whole number."
+            self.hint = _("A word number must be a whole number.")
         else:
             self._attempt(lambda: renumber(self.draft, key, int(number)))
         self._refresh_word_list(force=True)
@@ -240,7 +241,7 @@ class CrosswordEditor(BoxLayout):
             row.number = str(item.number)
             row.number_editable = not grouped
             row.direction = (
-                "" if grouped else DIRECTION_NAMES[item.word.direction]
+                "" if grouped else _(DIRECTION_NAMES[item.word.direction])
             )
             row.answer = item.word.text
 
@@ -277,7 +278,7 @@ class CrosswordEditor(BoxLayout):
             if grouped and item.word.direction != heading:
                 heading = item.word.direction
                 container.add_widget(
-                    Factory.SectionLabel(text=DIRECTION_NAMES[heading])
+                    Factory.SectionLabel(text=_(DIRECTION_NAMES[heading]))
                 )
             row = WordRow(key=item.word.key, clue=item.clue)
             row.bind(
@@ -324,8 +325,10 @@ class CrosswordEditor(BoxLayout):
             return
         self.saving = False
         prompt = ConfirmPrompt(
-            message=f"{path.name} already exists in {path.parent}. Replace it?",
-            confirm_text="Replace",
+            message=_("{file} already exists in {folder}. Replace it?").format(
+                file=path.name, folder=path.parent
+            ),
+            confirm_text=_("Replace"),
         )
         prompt.bind(on_confirm=lambda _prompt: export())
         prompt.open()
@@ -346,12 +349,15 @@ class CrosswordEditor(BoxLayout):
         self.saving = False
         self._saved = self._saving
         self.hint = " ".join(
-            (f"Saved to {path}.", *collect_warnings(self.draft))
+            (
+                _("Saved to {path}.").format(path=path),
+                *collect_warnings(self.draft),
+            )
         )
 
     def _report_save_failure(self, error: Exception) -> None:
         self.saving = False
-        self.hint = f"Could not save: {error}"
+        self.hint = _("Could not save: {error}").format(error=error)
 
     # Helpers
 

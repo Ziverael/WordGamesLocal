@@ -26,6 +26,7 @@ def load_settings() -> AppSettings:
 
 def save_settings(settings: AppSettings, path: Path) -> None:
     write_text_atomically(
-        tomli_w.dumps(settings.model_dump(mode="json")),
+        # TOML has no null: a setting left unset is left out.
+        tomli_w.dumps(settings.model_dump(mode="json", exclude_none=True)),
         path,
     )

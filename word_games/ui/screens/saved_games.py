@@ -27,6 +27,8 @@ from word_games.assignment.model import (
     SavedGames,
     SavedGameWithChecksum,
 )
+from word_games.i18n import gettext as _
+from word_games.i18n import gettext_noop as N_
 from word_games.io_ import locate_saved_games_folder
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
@@ -43,9 +45,9 @@ from word_games.ui.widgets import ConfirmPrompt
 # Shown in place of the best score before the first play.
 _NO_SCORE: Final = "\N{EN DASH}"
 _STATUS_NAMES: Final = {
-    PlayStatus.not_played: "Not played yet",
-    PlayStatus.completed: "Completed",
-    PlayStatus.perfect: "Full score",
+    PlayStatus.not_played: N_("Not played yet"),
+    PlayStatus.completed: N_("Completed"),
+    PlayStatus.perfect: N_("Full score"),
 }
 
 
@@ -98,11 +100,15 @@ class SavedGamesScreen(Screen):
 
     def confirm_removal(self, entry: SavedGameEntry) -> None:
         prompt = ConfirmPrompt(
-            message=(
-                f"Remove “{entry.title}”? This deletes {entry.path.name}"
-                f" from {entry.path.parent} and cannot be undone."
+            message=_(
+                "Remove “{title}”? This deletes {file} from {folder} and"
+                " cannot be undone."
+            ).format(
+                title=entry.title,
+                file=entry.path.name,
+                folder=entry.path.parent,
             ),
-            confirm_text="Remove",
+            confirm_text=_("Remove"),
         )
         prompt.bind(on_confirm=lambda _prompt: self._remove(entry.path))
         prompt.open()
@@ -129,7 +135,7 @@ class SavedGamesScreen(Screen):
 
     def _report_failure(self, error: Exception) -> None:
         self.loading = False
-        self.message = f"Something went wrong: {error}"
+        self.message = _("Something went wrong: {error}").format(error=error)
 
 
 def build_entry(game: SavedGame) -> SavedGameEntry:
@@ -140,21 +146,31 @@ def build_entry(game: SavedGame) -> SavedGameEntry:
         title=game.title,
         score=f"{best} / {game.total}",
         status=game.status,
-        status_name=_STATUS_NAMES[game.status],
-        game_name=GAME_LABELS[game.game_type].title,
-        subtype_name=subtype.title if subtype else "",
+        status_name=_(_STATUS_NAMES[game.status]),
+        game_name=_(GAME_LABELS[game.game_type].title),
+        subtype_name=_(subtype.title) if subtype else "",
         icon=find_game_icon(game.game_type, game.subtype),
-        saved_on=game.saved_at.astimezone().strftime("%d %b %Y, %H:%M"),
+        saved_on=game.saved_at.astimezone().strftime(
+            # Translators: a strftime date format. The month name (%b) is
+            # always English, so prefer the month's number (%m).
+            _("%d %b %Y, %H:%M")
+        ),
     )
 
 
 def describe_listing(saved: SavedGames, folder: Path) -> str:
     parts = []
     if not saved.games:
-        parts.append(f"No saved games yet. Game files in {folder} appear here.")
+        parts.append(
+            _("No saved games yet. Game files in {folder} appear here.").format(
+                folder=folder
+            )
+        )
     if saved.unreadable:
         names = ", ".join(path.name for path in saved.unreadable)
-        parts.append(f"These files are not valid games: {names}.")
+        parts.append(
+            _("These files are not valid games: {files}.").format(files=names)
+        )
     return " ".join(parts)
 
 

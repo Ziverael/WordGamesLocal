@@ -47,6 +47,7 @@ from word_games.game.model import (
     PublicContent,
     raise_if_duplicated_item_ids,
 )
+from word_games.i18n import gettext as _
 
 
 # Every cell can start at most one word per direction.
@@ -174,7 +175,7 @@ def load_puzzle(content: PublicContent) -> CrosswordPuzzle:
     try:
         return CrosswordPuzzle.model_validate(content)
     except ValidationError as error:
-        msg = "This crossword cannot be played: its grid is not valid."
+        msg = _("This crossword cannot be played: its grid is not valid.")
         raise InvalidGameContentError(msg) from error
 
 

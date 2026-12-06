@@ -18,6 +18,7 @@ from word_games.game.memory import Memory
 from word_games.game.model import GameType, PublicContent
 from word_games.game.protocol import Game
 from word_games.game.quiz import Quiz
+from word_games.i18n import gettext as _
 
 
 type GameBuilder = Callable[[object], Game]
@@ -38,7 +39,9 @@ def create_game(game_type: GameType, authored_content: object) -> Game:
     try:
         return build(authored_content)
     except ValidationError as error:
-        msg = f"Invalid content for game {game_type}."
+        msg = _("Invalid content for game {game_type}.").format(
+            game_type=game_type
+        )
         raise InvalidGameContentError(msg) from error
 
 

@@ -11,63 +11,65 @@ from typing import Final
 
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
+from word_games.i18n import gettext_noop as N_
 
 
-_CHECKED_WORDS: Final = (
-    " Submit when you are done: every word is checked, and a word left"
-    " unfinished counts as wrong."
-)
-_CHECKED_ANSWERS: Final = (
-    " Submit when you are done: every answer is checked, and one left out"
-    " counts as wrong."
-)
-
+# Untranslated; translated where shown. Each is one whole message, as
+# a translator needs the sentences together.
 GAME_RULES: Final[Mapping[GameType, str]] = MappingProxyType(
     {
-        GameType.crossword: (
-            "Write the words into the grid. A number marks the cell where"
-            " a word starts." + _CHECKED_WORDS
+        GameType.crossword: N_(
+            "Write the words into the grid. A number marks the cell where a "
+            "word starts. Submit when you are done: every word is checked, "
+            "and a word left unfinished counts as wrong."
         ),
-        GameType.matching: (
-            "Match every item on the left with the one on the right that"
-            " belongs to it. Each item has exactly one partner."
-            + _CHECKED_ANSWERS
+        GameType.matching: N_(
+            "Match every item on the left with the one on the right that "
+            "belongs to it. Each item has exactly one partner. Submit when "
+            "you are done: every answer is checked, and one left out counts "
+            "as wrong."
         ),
-        GameType.quiz: (
-            "Answer every question by choosing one of its options; only one"
-            " is right." + _CHECKED_ANSWERS
+        GameType.quiz: N_(
+            "Answer every question by choosing one of its options; only one "
+            "is right. Submit when you are done: every answer is checked, and"
+            " one left out counts as wrong."
         ),
-        GameType.fill_gaps: (
-            "Write the missing word into every gap of the sentences. Each"
-            " gap is checked on its own." + _CHECKED_ANSWERS
+        GameType.fill_gaps: N_(
+            "Write the missing word into every gap of the sentences. Each gap"
+            " is checked on its own. Submit when you are done: every answer "
+            "is checked, and one left out counts as wrong."
         ),
-        GameType.memory: (
-            "All cards lie face down. Turn over two at a time to find the"
-            " pairs that belong together: a pair found stays face up, and"
-            " two cards that do not match turn back."
+        GameType.memory: N_(
+            "All cards lie face down. Turn over two at a time to find the "
+            "pairs that belong together: a pair found stays face up, and two "
+            "cards that do not match turn back."
         ),
     }
 )
 
 SUBTYPE_RULES: Final[Mapping[str, str]] = MappingProxyType(
     {
-        CrosswordLayout.freeform: (
-            "Write the word each clue describes. A number marks the cell"
-            " where its word starts, and the clue says how many letters it"
-            " has. Words cross where they share a letter." + _CHECKED_WORDS
+        CrosswordLayout.freeform: N_(
+            "Write the word each clue describes. A number marks the cell "
+            "where its word starts, and the clue says how many letters it "
+            "has. Words cross where they share a letter. Submit when you are "
+            "done: every word is checked, and a word left unfinished counts "
+            "as wrong."
         ),
-        CrosswordLayout.codeword: (
-            "There are no clues: every letter is replaced by a number, and"
-            " the same number is always the same letter. A few letters are"
-            " given to start with. A letter written in one cell fills every"
-            " cell with its number, and the letter key shows what you have"
-            " worked out." + _CHECKED_WORDS
+        CrosswordLayout.codeword: N_(
+            "There are no clues: every letter is replaced by a number, and "
+            "the same number is always the same letter. A few letters are "
+            "given to start with. A letter written in one cell fills every "
+            "cell with its number, and the letter key shows what you have "
+            "worked out. Submit when you are done: every word is checked, and"
+            " a word left unfinished counts as wrong."
         ),
-        CrosswordLayout.blocked_grid: (
-            "A classic crossword: fill in every white cell. A number marks"
-            " the cell where a word starts, and a word across and a word"
-            " down starting in the same cell share it. The clues are"
-            " listed under Across and Down." + _CHECKED_WORDS
+        CrosswordLayout.blocked_grid: N_(
+            "A classic crossword: fill in every white cell. A number marks "
+            "the cell where a word starts, and a word across and a word down "
+            "starting in the same cell share it. The clues are listed under "
+            "Across and Down. Submit when you are done: every word is "
+            "checked, and a word left unfinished counts as wrong."
         ),
     }
 )
@@ -75,7 +77,7 @@ SUBTYPE_RULES: Final[Mapping[str, str]] = MappingProxyType(
 
 def find_game_rules(game_type: GameType, subtype: str | None) -> str:
     """The subtype's own rules when it has them, as `find_game_icon`
-    does for icons."""
+    does for icons. Untranslated, like the tables."""
     if subtype is not None and subtype in SUBTYPE_RULES:
         return SUBTYPE_RULES[subtype]
     return GAME_RULES[game_type]

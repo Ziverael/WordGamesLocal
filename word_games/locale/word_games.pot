@@ -1,0 +1,703 @@
+# Translations template for Word Games.
+# Copyright (C) 2026 Ziverael
+# This file is distributed under the same license as the Word Games project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Word Games 1.0.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-06 21:36+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: word_games/assignment/controller.py
+msgid "Add a title before saving."
+msgstr ""
+
+#: word_games/assignment/storage.py
+#, python-brace-format
+msgid "{file} is not a valid assignment file."
+msgstr ""
+
+#: word_games/assignment/storage.py
+#, python-brace-format
+msgid "{file} exceeds {limit} bytes."
+msgstr ""
+
+#: word_games/assignment/storage.py
+#, python-brace-format
+msgid "{file} is not a saved game."
+msgstr ""
+
+#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+msgid "Across"
+msgstr ""
+
+#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+msgid "Down"
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "{number} {direction}"
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "word {number}"
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "That cell is outside the grid."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "Only letters can be written in the grid."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid ""
+"That would leave a single letter, and a word needs at least two. Select the "
+"whole word to remove it."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "Letters can only be removed from the end of a word ({word})."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "A word needs at least two letters. Add a letter or delete the single one."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "In this crossword the numbers follow the grid."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "Word numbers go from 1 to {last}."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "That letter is not in the grid."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "The grid can be from {smallest} to {largest} cells on each side."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "Some letters would fall outside the smaller grid."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "The black blocks are not symmetric; printed crosswords usually are."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid ""
+"{share:.0%} of the letters are given at the start, which makes the codeword "
+"easy to solve."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "Write at least one word before saving."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+#, python-brace-format
+msgid "Add a clue for {words}."
+msgstr ""
+
+#: word_games/game/crossword_draft.py
+msgid "Give the student at least one letter: mark it as given in the letter key."
+msgstr ""
+
+#: word_games/game/crossword_play.py
+msgid "This crossword cannot be played: its grid is not valid."
+msgstr ""
+
+#: word_games/game/factory.py
+#, python-brace-format
+msgid "Invalid content for game {game_type}."
+msgstr ""
+
+#: word_games/student/app.py
+msgid "Word Games - Student"
+msgstr ""
+
+#: word_games/teacher/app.py word_games/ui/screens/teacher_home.kv
+msgid "New Game"
+msgstr ""
+
+#: word_games/teacher/app.py
+msgid "Word Games - Teacher"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Clue"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Given"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Not given"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Grid"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Resize"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Writing: Across"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Writing: Down"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Select cells"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Saving…"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Save"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Words"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.py
+msgid "Letter key"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Shuffle numbers"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid ""
+"Letters and their numbers appear here as you write words. Mark a few as "
+"given to start the student off."
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Words appear here as you write them."
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "About this crossword"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+msgid "Shortcuts"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "LMB on a cell"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Start writing there"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+msgid "Space"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Switch writting direction"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Backspace"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Delete the last letter of a word"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+msgid "Enter"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Stop writing"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "←↑↓→"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+msgid "Move the cursor"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Ctrl + LMB"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Select several cells"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+msgid "Backspace, Delete"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "With cells selected: delete their letters"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Word number"
+msgstr ""
+
+#: word_games/ui/crossword/editor.kv
+msgid "Type a new number and press Enter to reorder the words"
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+msgid "Rows and columns must be whole numbers."
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+msgid "A word number must be a whole number."
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+#, python-brace-format
+msgid "{file} already exists in {folder}. Replace it?"
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+msgid "Replace"
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+#, python-brace-format
+msgid "Saved to {path}."
+msgstr ""
+
+#: word_games/ui/crossword/editor.py
+#, python-brace-format
+msgid "Could not save: {error}"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Click a cell"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Start writing there; click it again to switch between across and down"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Type"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Write a letter; the cursor moves on"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Switch between across and down"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Erase the letter, or the one before when the cell is empty"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Arrow keys"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Tab"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Go to the next word"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Shift + Tab"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Go to the previous word"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Submit your answers; once they are checked, close the game"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Ctrl + plus, minus"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Zoom the grid in or out (or Ctrl + mouse wheel)"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Ctrl + 0"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Reset the zoom"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Divider"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Drag to resize this panel; double-click to fold it"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Esc"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Leave the game"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Checking your answers…"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv word_games/ui/crossword_play/player.py
+msgid "Submit"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Retake"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.kv
+msgid "Close"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.py
+msgid "Answers cannot be changed once they are checked."
+msgstr ""
+
+#: word_games/ui/crossword_play/player.py
+#, python-brace-format
+msgid "Submit your answers? {checked}"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.py
+#, python-brace-format
+msgid "{count} word is not complete. Submit anyway? {checked}"
+msgid_plural "{count} words are not complete. Submit anyway? {checked}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/crossword_play/player.py
+msgid "Full score!"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} word correct"
+msgid_plural "{correct} of {total} words correct"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/crossword_play/player.py
+#, python-brace-format
+msgid "Your answers could not be checked: {error}"
+msgstr ""
+
+#: word_games/ui/game_catalog.py
+msgid ""
+"Words cross wherever they share a letter, and unused cells stay hidden. "
+"Every word has its own clue, and you choose the order of the numbers."
+msgstr ""
+
+#: word_games/ui/game_catalog.py
+msgid ""
+"No clues: every letter is replaced by a number, and the same letter always "
+"gets the same number. You give away a few letters to start with; the student"
+" works out the rest."
+msgstr ""
+
+#: word_games/ui/game_catalog.py
+msgid ""
+"A classic printed crossword: every empty cell is a black block. Numbers "
+"follow the grid in reading order, and a word across and a word down that "
+"start in the same cell share a number. Every word needs a clue."
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Crossword"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Matching"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Quiz"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Fill the Gaps"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Memory"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Freeform"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Codeword"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Blocked Grid"
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Write the words into the grid. A number marks the cell where a word starts. "
+"Submit when you are done: every word is checked, and a word left unfinished "
+"counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Match every item on the left with the one on the right that belongs to it. "
+"Each item has exactly one partner. Submit when you are done: every answer is"
+" checked, and one left out counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Answer every question by choosing one of its options; only one is right. "
+"Submit when you are done: every answer is checked, and one left out counts "
+"as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Write the missing word into every gap of the sentences. Each gap is checked "
+"on its own. Submit when you are done: every answer is checked, and one left "
+"out counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"All cards lie face down. Turn over two at a time to find the pairs that "
+"belong together: a pair found stays face up, and two cards that do not match"
+" turn back."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Write the word each clue describes. A number marks the cell where its word "
+"starts, and the clue says how many letters it has. Words cross where they "
+"share a letter. Submit when you are done: every word is checked, and a word "
+"left unfinished counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"There are no clues: every letter is replaced by a number, and the same "
+"number is always the same letter. A few letters are given to start with. A "
+"letter written in one cell fills every cell with its number, and the letter "
+"key shows what you have worked out. Submit when you are done: every word is "
+"checked, and a word left unfinished counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"A classic crossword: fill in every white cell. A number marks the cell where"
+" a word starts, and a word across and a word down starting in the same cell "
+"share it. The clues are listed under Across and Down. Submit when you are "
+"done: every word is checked, and a word left unfinished counts as wrong."
+msgstr ""
+
+#: word_games/ui/navigation.py
+#, python-brace-format
+msgid "{unsaved} Leave anyway?"
+msgstr ""
+
+#: word_games/ui/navigation.py
+msgid "Leave"
+msgstr ""
+
+#: word_games/ui/navigation.py
+msgid "Quit Word Games?"
+msgstr ""
+
+#: word_games/ui/navigation.py
+#, python-brace-format
+msgid "{unsaved} Quit Word Games anyway?"
+msgstr ""
+
+#: word_games/ui/navigation.py
+msgid "Quit"
+msgstr ""
+
+#: word_games/ui/screens/editor.kv
+msgid "Title"
+msgstr ""
+
+#: word_games/ui/screens/editor.kv
+msgid "Assignment title"
+msgstr ""
+
+#: word_games/ui/screens/editor.py
+msgid "This game has changes that are not saved."
+msgstr ""
+
+#: word_games/ui/screens/editor.py
+#, python-brace-format
+msgid "New game: {game}"
+msgstr ""
+
+#: word_games/ui/screens/editor.py
+msgid "The content editor for this game is not available yet."
+msgstr ""
+
+#: word_games/ui/screens/player.py
+msgid "Your answers are not submitted and will be lost."
+msgstr ""
+
+#: word_games/ui/screens/player.py
+msgid "Loading…"
+msgstr ""
+
+#: word_games/ui/screens/player.py
+msgid "Playing this game is not available yet."
+msgstr ""
+
+#: word_games/ui/screens/player.py
+#, python-brace-format
+msgid "This game cannot be opened: {error}"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/student_home.kv
+#: word_games/ui/screens/teacher_home.kv
+msgid "Play"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+msgid "Remove"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Game"
+msgstr ""
+
+#. Translators: label of the date the game file was saved.
+#: word_games/ui/screens/saved_games.kv
+msgid "Saved"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Status"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+msgid "Not played yet"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+msgid "Completed"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+msgid "Full score"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Looking for saved games…"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "Remove “{title}”? This deletes {file} from {folder} and cannot be undone."
+msgstr ""
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "Something went wrong: {error}"
+msgstr ""
+
+#. Translators: a strftime date format. The month name (%b) is
+#. always English, so prefer the month's number (%m).
+#: word_games/ui/screens/saved_games.py
+#, python-format
+msgid "%d %b %Y, %H:%M"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "No saved games yet. Game files in {folder} appear here."
+msgstr ""
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "These files are not valid games: {files}."
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Settings"
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Language"
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Theme"
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Cursor"
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Use system cursor"
+msgstr ""
+
+#: word_games/ui/screens/settings.kv
+msgid "Follows your computer's cursor size and colour settings."
+msgstr ""
+
+#: word_games/ui/screens/student_home.kv word_games/ui/screens/teacher_home.kv
+msgid "Word Games"
+msgstr ""
+
+#: word_games/ui/widgets.kv
+msgid "Cancel"
+msgstr ""

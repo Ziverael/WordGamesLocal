@@ -1,5 +1,6 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
 #:import icons word_games.ui.icons
 
 <StatusKey@BoxLayout>:
@@ -106,12 +107,12 @@
                 size_hint_x: None
                 width: dp(80)
         PillButton:
-            text: "Play"
+            text: tr._("Play")
             primary: True
             pos_hint: {"center_y": 0.5}
             on_release: root.dispatch("on_play")
         PillButton:
-            text: "Remove"
+            text: tr._("Remove")
             pos_hint: {"center_y": 0.5}
             on_release: root.dispatch("on_remove")
     BoxLayout:
@@ -133,20 +134,21 @@
         BoxLayout:
             orientation: "vertical"
             DetailLine:
-                name: "Game"
+                name: tr._("Game")
                 value: root.game_name + ((": " + root.subtype_name) if root.subtype_name else "")
             DetailLine:
-                name: "Saved"
+                # Translators: label of the date the game file was saved.
+                name: tr._("Saved")
                 value: root.saved_on
             DetailLine:
-                name: "Status"
+                name: tr._("Status")
                 value: root.status_name
 
 <SavedGamesScreen>:
     BoxLayout:
         orientation: "vertical"
         ScreenHeader:
-            title: "Play"
+            title: tr._("Play")
         BoxLayout:
             size_hint_y: None
             height: dp(28)
@@ -154,16 +156,16 @@
             spacing: dp(20)
             StatusKey:
                 rgba: palette.border
-                text: "Not played yet"
+                text: tr._("Not played yet")
             StatusKey:
                 rgba: palette.highlight
-                text: "Completed"
+                text: tr._("Completed")
             StatusKey:
                 rgba: palette.block
-                text: "Full score"
+                text: tr._("Full score")
             Widget:
         Label:
-            text: "Looking for saved games…" if root.loading else root.message
+            text: tr._("Looking for saved games…") if root.loading else root.message
             color: palette.text_muted
             font_size: "14sp"
             size_hint_y: None

@@ -27,6 +27,8 @@ SHARED_MODULES: tuple[str, ...] = (
     "word_games.ui.screens.player",
     "word_games.ui.crossword_play.player",
     "word_games.ui.game_rules",
+    "word_games.ui.translator",
+    "word_games.i18n",
     "word_games.ui.cell_grid",
     "word_games.ui.score_gauge",
     "word_games.ui.confetti",
