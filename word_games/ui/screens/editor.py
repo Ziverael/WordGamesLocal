@@ -9,6 +9,7 @@ from kivy.uix.widget import Widget
 
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
+from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.crossword.editor import CrosswordEditor
 from word_games.ui.game_catalog import (
@@ -38,11 +39,13 @@ class EditorScreen(Screen):
         )
         if editor is None or not editor.has_unsaved_changes():
             return None
-        return "This game has changes that are not saved."
+        return _("This game has changes that are not saved.")
 
     def edit_new_game(self, selection: GameSelection) -> None:
         self.selection = selection
-        self.heading = f"New {describe_selection(selection)}"
+        self.heading = _("New game: {game}").format(
+            game=describe_selection(selection)
+        )
         self.ids.title.text = ""
         self.ids.content.clear_widgets()
         self.ids.content.add_widget(self._build_game_editor(selection))
@@ -53,13 +56,15 @@ class EditorScreen(Screen):
             case GameType.crossword:
                 editor = CrosswordEditor(
                     layout=selection.subtype or CrosswordLayout.freeform,
-                    description=find_description(selection),
+                    description=_(find_description(selection)),
                 )
             case _:
                 ...
         if editor is None:
             return Label(
-                text="The content editor for this game is not available yet.",
+                text=_(
+                    "The content editor for this game is not available yet."
+                ),
                 color=palette.text_muted,
             )
         self.ids.title.bind(text=editor.setter("assignment_title"))

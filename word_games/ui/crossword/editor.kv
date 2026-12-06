@@ -1,5 +1,6 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
 #:import icons word_games.ui.icons
 #:import Direction word_games.game.crossword.Direction
 
@@ -37,7 +38,7 @@
         shorten: True
     TextField:
         text: root.clue
-        hint_text: "Clue"
+        hint_text: tr._("Clue")
         multiline: False
         font_size: "15sp"
         on_text: root.dispatch("on_clue_edited", self.text)
@@ -61,7 +62,7 @@
         size_hint_x: None
         width: dp(36)
     PillButton:
-        text: "Given" if root.given else "Not given"
+        text: tr._("Given") if root.given else tr._("Not given")
         selected: root.given
         pos_hint: {"center_y": 0.5}
         on_release: root.dispatch("on_given_toggled")
@@ -75,7 +76,7 @@
         height: dp(44)
         spacing: dp(8)
         Label:
-            text: "Grid"
+            text: tr._("Grid")
             color: palette.text_muted
             size_hint_x: None
             width: self.texture_size[0]
@@ -105,16 +106,16 @@
             halign: "center"
             on_text_validate: root.apply_size(rows.text, columns.text)
         PillButton:
-            text: "Resize"
+            text: tr._("Resize")
             pos_hint: {"center_y": 0.5}
             on_release: root.apply_size(rows.text, columns.text)
         Widget:
         PillButton:
-            text: "Writing: Across" if root.direction == Direction.horizontal else "Writing: Down"
+            text: tr._("Writing: Across") if root.direction == Direction.horizontal else tr._("Writing: Down")
             pos_hint: {"center_y": 0.5}
             on_release: root.toggle_direction()
         PillButton:
-            text: "Select cells"
+            text: tr._("Select cells")
             selected: root.select_mode
             pos_hint: {"center_y": 0.5}
             on_release: root.toggle_select_mode()
@@ -124,7 +125,7 @@
             pos_hint: {"center_y": 0.5}
             on_release: root.show_legend = not root.show_legend
         PillButton:
-            text: "Saving…" if root.saving else "Save"
+            text: tr._("Saving…") if root.saving else tr._("Save")
             primary: True
             disabled: root.saving
             pos_hint: {"center_y": 0.5}
@@ -140,15 +141,15 @@
                 size_hint_y: None
                 height: dp(40)
                 SectionLabel:
-                    text: "Letter key" if root.uses_codes else "Words"
+                    text: tr._("Letter key") if root.uses_codes else tr._("Words")
                     pos_hint: {"center_y": 0.5}
                 PillButton:
-                    text: "Shuffle numbers"
+                    text: tr._("Shuffle numbers")
                     opacity: 1 if root.uses_codes and root.has_words else 0
                     disabled: not (root.uses_codes and root.has_words)
                     on_release: root.shuffle()
             Label:
-                text: "" if root.has_words else ("Letters and their numbers appear here as you write words. Mark a few as given to start the student off." if root.uses_codes else "Words appear here as you write them.")
+                text: "" if root.has_words else (tr._("Letters and their numbers appear here as you write words. Mark a few as given to start the student off.") if root.uses_codes else tr._("Words appear here as you write them."))
                 color: palette.text_muted
                 size_hint_y: None
                 height: 0 if root.has_words else self.texture_size[1]
@@ -197,7 +198,7 @@
                 padding: dp(12), 0
                 spacing: dp(2)
                 SectionLabel:
-                    text: "About this crossword"
+                    text: tr._("About this crossword")
                     height: self.texture_size[1] if root.description else 0
                     opacity: 1 if root.description else 0
                 Label:
@@ -211,34 +212,31 @@
                     size_hint_y: None
                     height: self.texture_size[1] + (dp(12) if self.text else 0)
                 SectionLabel:
-                    text: "Shortcuts"
+                    text: tr._("Shortcuts")
                 LegendLine:
-                    keys: "Click a cell"
-                    action: "Start writing there"
+                    keys: tr._("LMB on a cell")
+                    action: tr._("Start writing there")
                 LegendLine:
-                    keys: "Type"
-                    action: "Write a letter; the cursor moves on"
+                    keys: tr._("Space")
+                    action: tr._("Switch writting direction")
                 LegendLine:
-                    keys: "Space"
-                    action: "Switch between across and down (or the Writing button)"
+                    keys: tr._("Backspace")
+                    action: tr._("Delete the last letter of a word")
                 LegendLine:
-                    keys: "Backspace"
-                    action: "Delete the last letter of a word"
+                    keys: tr._("Enter")
+                    action: tr._("Stop writing")
                 LegendLine:
-                    keys: "Enter"
-                    action: "Stop writing"
+                    keys: tr._("←↑↓→")
+                    action: tr._("Move the cursor")
                 LegendLine:
-                    keys: "Arrow keys"
-                    action: "Move the cursor"
+                    keys: tr._("Ctrl + LMB")
+                    action: tr._("Select several cells")
                 LegendLine:
-                    keys: "Ctrl + click"
-                    action: "Select several cells (or the Select cells button)"
+                    keys: tr._("Backspace, Delete")
+                    action: tr._("With cells selected: delete their letters")
                 LegendLine:
-                    keys: "Backspace, Delete"
-                    action: "With cells selected: delete their letters"
-                LegendLine:
-                    keys: "Word number"
-                    action: "Type a new number and press Enter to reorder the words"
+                    keys: tr._("Word number")
+                    action: tr._("Type a new number and press Enter to reorder the words")
                 Widget:
     Label:
         text: root.hint

@@ -1,11 +1,12 @@
 #:import dp kivy.metrics.dp
 #:import icons word_games.ui.icons
+#:import tr word_games.ui.translator.translator
 
 <TeacherHomeScreen>:
     BoxLayout:
         orientation: "vertical"
         HomeHeader:
-            title: "Word Games"
+            title: tr._("Word Games")
             on_settings_pressed: root.open_settings()
         AnchorLayout:
             BoxLayout:
@@ -13,10 +14,10 @@
                 size: self.minimum_width, dp(200)
                 spacing: dp(32)
                 Tile:
-                    title: "New Game"
+                    title: tr._("New Game")
                     icon: icons.NEW_GAME
                     on_release: root.start_new_game()
                 Tile:
-                    title: "Play"
+                    title: tr._("Play")
                     icon: icons.PLAY
                     on_release: root.open_saved_games()

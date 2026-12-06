@@ -30,6 +30,7 @@ from word_games.assignment.storage import (
 from word_games.error import InvalidAssignmentFileError, MissingTitleError
 from word_games.game.factory import create_game, find_subtype
 from word_games.game.model import GameType, ItemId
+from word_games.i18n import gettext as _
 
 
 def create_assignment(
@@ -95,7 +96,7 @@ def improves_best(progress: Progress | None, correct: int) -> bool:
 
 def require_title(title: str) -> str:
     if not (stripped := title.strip()):
-        msg = "Add a title before saving."
+        msg = _("Add a title before saving.")
         raise MissingTitleError(msg)
     return stripped
 

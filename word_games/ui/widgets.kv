@@ -1,5 +1,6 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
 #:import icons word_games.ui.icons
 
 # A heading and a key-and-action line, for the legends beside a game.
@@ -206,7 +207,7 @@
             spacing: dp(12)
             Widget:
             PillButton:
-                text: "Cancel"
+                text: tr._("Cancel")
                 on_release: root.dismiss()
             PillButton:
                 text: root.confirm_text

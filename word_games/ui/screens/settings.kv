@@ -1,6 +1,7 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
 #:import preferences word_games.ui.preferences.preferences
+#:import tr word_games.ui.translator.translator
 
 <Swatch>:
     size_hint: None, None
@@ -18,7 +19,7 @@
             circle: self.center_x, self.center_y, self.width / 2
             width: dp(1)
 
-<ThemeOption>:
+<ChoiceOption>:
     size_hint_y: None
     height: dp(64)
     padding: dp(20), dp(8)
@@ -36,7 +37,9 @@
             rounded_rectangle: (*self.pos, *self.size, dp(12))
             width: dp(2) if self.selected else dp(1)
     Label:
-        text: root.title
+        # A theme's title is translated; a language's own name has no
+        # translation and stays as it is.
+        text: tr._(root.title)
         font_size: "18sp"
         bold: root.selected
         color: palette.text
@@ -75,50 +78,60 @@
             valign: "top"
             text_size: self.size
 
+<SettingsHeading@Label>:
+    size_hint_y: None
+    # Width only: a height-bound text_size would grow with the padding on
+    # every layout pass.
+    height: self.texture_size[1]
+    padding: 0, dp(12), 0, 0
+    font_size: "16sp"
+    bold: True
+    color: palette.text_muted
+    halign: "left"
+    text_size: self.width, None
+
 <SettingsScreen>:
     BoxLayout:
         orientation: "vertical"
         ScreenHeader:
-            title: "Settings"
-        BoxLayout:
-            orientation: "vertical"
-            padding: dp(24), dp(8)
-            spacing: dp(12)
-            Label:
-                text: "Theme"
-                size_hint_y: None
-                height: self.texture_size[1]
-                font_size: "16sp"
-                bold: True
-                color: palette.text_muted
-                halign: "left"
-                text_size: self.width, None
+            title: tr._("Settings")
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(6)
+            bar_color: palette.accent
             BoxLayout:
-                id: themes
                 orientation: "vertical"
-                size_hint: None, None
-                width: min(dp(520), self.parent.width - dp(48))
-                height: self.minimum_height
-                spacing: dp(12)
-            Label:
-                text: "Cursor"
                 size_hint_y: None
-                # Width only: a height-bound text_size would grow with the
-                # padding on every layout pass.
-                height: self.texture_size[1]
-                padding: 0, dp(12), 0, 0
-                font_size: "16sp"
-                bold: True
-                color: palette.text_muted
-                halign: "left"
-                text_size: self.width, None
-            CheckOption:
-                id: system_cursor
-                size_hint: None, None
-                width: themes.width
-                height: dp(56)
-                title: "Use system cursor"
-                description: "Follows your computer's cursor size and colour settings."
-                active: preferences.use_system_cursor
-                on_active: root.apply_cursor_choice(active=self.active)
-            Widget:
+                height: self.minimum_height
+                padding: dp(24), dp(8)
+                spacing: dp(12)
+                SettingsHeading:
+                    text: tr._("Language")
+                    padding: 0
+                BoxLayout:
+                    id: languages
+                    orientation: "vertical"
+                    size_hint: None, None
+                    width: themes.width
+                    height: self.minimum_height
+                    spacing: dp(12)
+                SettingsHeading:
+                    text: tr._("Theme")
+                BoxLayout:
+                    id: themes
+                    orientation: "vertical"
+                    size_hint: None, None
+                    width: min(dp(520), self.parent.width - dp(48))
+                    height: self.minimum_height
+                    spacing: dp(12)
+                SettingsHeading:
+                    text: tr._("Cursor")
+                CheckOption:
+                    id: system_cursor
+                    size_hint: None, None
+                    width: themes.width
+                    height: dp(56)
+                    title: tr._("Use system cursor")
+                    description: tr._("Follows your computer's cursor size and colour settings.")
+                    active: preferences.use_system_cursor
+                    on_active: root.apply_cursor_choice(active=self.active)

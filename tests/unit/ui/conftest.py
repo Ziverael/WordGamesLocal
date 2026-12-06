@@ -5,7 +5,15 @@ from kivy.uix.behaviors import FocusBehavior
 from kivy.uix.widget import Widget
 from pytest_mock import MockerFixture
 
+from word_games.i18n import SOURCE_LANGUAGE
+from word_games.ui.translator import translator
 from word_games.ui.widgets import ConfirmPrompt
+
+
+@pytest.fixture(autouse=True)
+def english_interface() -> Iterator[None]:
+    yield
+    translator.language = SOURCE_LANGUAGE
 
 
 @pytest.fixture

@@ -11,34 +11,35 @@ from typing import Final, NamedTuple
 
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
+from word_games.i18n import gettext_noop as N_
 from word_games.ui import icons
 
 
 class GameLabel(NamedTuple):
-    title: str
+    title: str  # untranslated; translated where shown
     icon: icons.IconName
 
 
 GAME_LABELS: Final[Mapping[GameType, GameLabel]] = MappingProxyType(
     {
-        GameType.crossword: GameLabel("Crossword", icons.CROSSWORD),
-        GameType.matching: GameLabel("Matching", icons.MATCHING),
-        GameType.quiz: GameLabel("Quiz", icons.QUIZ),
-        GameType.fill_gaps: GameLabel("Fill the Gaps", icons.FILL_GAPS),
-        GameType.memory: GameLabel("Memory", icons.MEMORY),
+        GameType.crossword: GameLabel(N_("Crossword"), icons.CROSSWORD),
+        GameType.matching: GameLabel(N_("Matching"), icons.MATCHING),
+        GameType.quiz: GameLabel(N_("Quiz"), icons.QUIZ),
+        GameType.fill_gaps: GameLabel(N_("Fill the Gaps"), icons.FILL_GAPS),
+        GameType.memory: GameLabel(N_("Memory"), icons.MEMORY),
     }
 )
 
 SUBTYPE_LABELS: Final[Mapping[str, GameLabel]] = MappingProxyType(
     {
         CrosswordLayout.freeform: GameLabel(
-            "Freeform", icons.CROSSWORD_FREEFORM
+            N_("Freeform"), icons.CROSSWORD_FREEFORM
         ),
         CrosswordLayout.codeword: GameLabel(
-            "Codeword", icons.CROSSWORD_CODEWORD
+            N_("Codeword"), icons.CROSSWORD_CODEWORD
         ),
         CrosswordLayout.blocked_grid: GameLabel(
-            "Blocked Grid", icons.CROSSWORD_BLOCKED_GRID
+            N_("Blocked Grid"), icons.CROSSWORD_BLOCKED_GRID
         ),
     }
 )

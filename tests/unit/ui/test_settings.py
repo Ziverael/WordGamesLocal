@@ -4,10 +4,12 @@ from unittest.mock import Mock
 import pytest
 from pytest_mock import MockerFixture
 
+from word_games.i18n import LANGUAGE_NAMES, Language
 from word_games.ui.palette import palette
 from word_games.ui.preferences import preferences
 from word_games.ui.screens import settings as _settings
 from word_games.ui.theme import DEFAULT_THEME, THEMES, ThemeName
+from word_games.ui.translator import translator
 
 
 pytestmark = pytest.mark.atomic
@@ -27,7 +29,7 @@ def screen(run_in_background) -> Iterator[_settings.SettingsScreen]:
 
 def _find_option(
     screen: _settings.SettingsScreen, theme_name: ThemeName
-) -> _settings.ThemeOption:
+) -> _settings.ChoiceOption:
     return next(
         option
         for option in screen.ids.themes.children
@@ -113,3 +115,48 @@ def test_preference_changed_elsewhere_is_not_saved_again(
 
     # then
     assert run_in_background.called is False
+
+
+def _find_language_option(
+    screen: _settings.SettingsScreen, language: Language
+) -> _settings.ChoiceOption:
+    return next(
+        option
+        for option in screen.ids.languages.children
+        if option.title == LANGUAGE_NAMES[language]
+    )
+
+
+def test_settings_lists_every_language_by_its_own_name(screen):
+    # when
+    titles = [
+        option.title for option in reversed(screen.ids.languages.children)
+    ]
+
+    # then
+    assert titles == ["English", "Polski"]
+
+
+def test_pressing_a_language_switches_and_saves_it(screen, run_in_background):
+    # given
+    option = _find_language_option(screen, Language.pl)
+
+    # when
+    option.dispatch("on_release")
+    task = run_in_background.call_args.args[0]
+
+    # then
+    assert (translator.language, option.selected, task.func, task.args) == (
+        Language.pl,
+        True,
+        _settings.remember_language,
+        (Language.pl,),
+    )
+
+
+def test_settings_switch_language_at_once(screen):
+    # when
+    translator.language = Language.pl
+
+    # then
+    assert screen.ids.system_cursor.title == "Użyj kursora systemowego"

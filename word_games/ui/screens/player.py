@@ -29,6 +29,7 @@ from word_games.error import InvalidGameContentError
 from word_games.game.crossword_play import load_puzzle
 from word_games.game.factory import find_subtype
 from word_games.game.model import GameType
+from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.crossword_play.player import CrosswordPlayer
@@ -52,7 +53,7 @@ class PlayerScreen(Screen):
     def describe_unsaved_work(self) -> str | None:
         if self.player is None or not self.player.is_in_progress():
             return None
-        return "Your answers are not submitted and will be lost."
+        return _("Your answers are not submitted and will be lost.")
 
     def open_game(self, path: Path) -> None:
         self._path = path
@@ -62,7 +63,7 @@ class PlayerScreen(Screen):
         self.rules = ""
         self.ids.game.clear_widgets()
         self.heading = path.stem
-        self.message = "Loading…"
+        self.message = _("Loading…")
         run_in_background(
             partial(load_assignment, path),
             on_done=self._show_game,
@@ -77,7 +78,7 @@ class PlayerScreen(Screen):
             find_subtype(assignment.game_type, assignment.content),
         )
         if assignment.game_type is not GameType.crossword:
-            self.message = "Playing this game is not available yet."
+            self.message = _("Playing this game is not available yet.")
             return
         try:
             puzzle = load_puzzle(assignment.content)
@@ -115,7 +116,9 @@ class PlayerScreen(Screen):
         self.manager.go_back()
 
     def _report_failure(self, error: Exception) -> None:
-        self.message = f"This game cannot be opened: {error}"
+        self.message = _("This game cannot be opened: {error}").format(
+            error=error
+        )
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))

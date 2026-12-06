@@ -1,5 +1,6 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
 
 <EditorScreen>:
     BoxLayout:
@@ -15,13 +16,13 @@
                 height: dp(44)
                 spacing: dp(12)
                 Label:
-                    text: "Title"
+                    text: tr._("Title")
                     color: palette.text_muted
                     size_hint_x: None
                     width: self.texture_size[0]
                 TextField:
                     id: title
-                    hint_text: "Assignment title"
+                    hint_text: tr._("Assignment title")
                     multiline: False
                     font_size: "18sp"
             BoxLayout:

@@ -44,6 +44,8 @@ from word_games.game.crossword import (
     numbers_follow_grid,
     step,
 )
+from word_games.i18n import gettext as _
+from word_games.i18n import gettext_noop as N_
 
 
 DIRECTIONS: Final[tuple[Direction, ...]] = (
@@ -52,9 +54,10 @@ DIRECTIONS: Final[tuple[Direction, ...]] = (
 )
 MIN_WORD_LENGTH: Final = 2
 MAX_GIVEN_SHARE: Final = 0.3
+# Untranslated; translated where shown.
 DIRECTION_NAMES: Final = {
-    Direction.horizontal: "Across",
-    Direction.vertical: "Down",
+    Direction.horizontal: N_("Across"),
+    Direction.vertical: N_("Down"),
 }
 
 type WordKey = tuple[Cell, Direction]
@@ -163,8 +166,11 @@ def _number_in_reading_order(draft: CrosswordDraft) -> tuple[DraftEntry, ...]:
 
 def describe_entry(draft: CrosswordDraft, entry: DraftEntry) -> str:
     if uses_grid_numbering(draft):
-        return f"{entry.number} {DIRECTION_NAMES[entry.word.direction]}"
-    return f"word {entry.number}"
+        return _("{number} {direction}").format(
+            number=entry.number,
+            direction=_(DIRECTION_NAMES[entry.word.direction]),
+        )
+    return _("word {number}").format(number=entry.number)
 
 
 def next_cell(size: GridSize, cell: Cell, direction: Direction) -> Cell:
@@ -186,10 +192,10 @@ def place_letter(
     draft: CrosswordDraft, cell: Cell, letter: str
 ) -> CrosswordDraft:
     if not draft.size.contains(cell):
-        msg = "That cell is outside the grid."
+        msg = _("That cell is outside the grid.")
         raise CrosswordEditError(msg)
     if len(letter) != 1 or not letter.isalpha():
-        msg = "Only letters can be written in the grid."
+        msg = _("Only letters can be written in the grid.")
         raise CrosswordEditError(msg)
     upper = letter.upper()
     return _replace_letters(
@@ -212,7 +218,7 @@ def delete_letters(
         if cell not in targets
     }
     if find_lone_letters(remaining) - find_lone_letters(draft.letters):
-        msg = (
+        msg = _(
             "That would leave a single letter, and a word needs at least two."
             " Select the whole word to remove it."
         )
@@ -247,7 +253,9 @@ def _raise_if_not_removable(
         or _is_word_covered_beside_shared_cells(hit, word, words)
     ):
         return
-    msg = f"Letters can only be removed from the end of a word ({word.text})."
+    msg = _(
+        "Letters can only be removed from the end of a word ({word})."
+    ).format(word=word.text)
     raise CrosswordEditError(msg)
 
 
@@ -270,7 +278,7 @@ def _is_word_covered_beside_shared_cells(
 
 def ensure_can_stop_writing(draft: CrosswordDraft) -> None:
     if find_lone_letters(draft.letters):
-        msg = (
+        msg = _(
             "A word needs at least two letters."
             " Add a letter or delete the single one."
         )
@@ -281,10 +289,12 @@ def renumber(
     draft: CrosswordDraft, key: WordKey, number: int
 ) -> CrosswordDraft:
     if uses_grid_numbering(draft):
-        msg = "In this crossword the numbers follow the grid."
+        msg = _("In this crossword the numbers follow the grid.")
         raise CrosswordEditError(msg)
     if not 1 <= number <= len(draft.order):
-        msg = f"Word numbers go from 1 to {len(draft.order)}."
+        msg = _("Word numbers go from 1 to {last}.").format(
+            last=len(draft.order)
+        )
         raise CrosswordEditError(msg)
     others = [other for other in draft.order if other != key]
     others.insert(number - 1, key)
@@ -303,7 +313,7 @@ def set_layout(
 
 def toggle_starter(draft: CrosswordDraft, letter: Letter) -> CrosswordDraft:
     if letter not in draft.codes:
-        msg = "That letter is not in the grid."
+        msg = _("That letter is not in the grid.")
         raise CrosswordEditError(msg)
     return replace(draft, starters=draft.starters ^ {letter})
 
@@ -325,13 +335,12 @@ def _refresh_letter_key(draft: CrosswordDraft) -> CrosswordDraft:
 
 def resize(draft: CrosswordDraft, size: GridSize) -> CrosswordDraft:
     if not all(MIN_GRID_SIDE <= side <= MAX_GRID_SIDE for side in size):
-        msg = (
-            f"The grid can be from {MIN_GRID_SIDE} to {MAX_GRID_SIDE}"
-            " cells on each side."
-        )
+        msg = _(
+            "The grid can be from {smallest} to {largest} cells on each side."
+        ).format(smallest=MIN_GRID_SIDE, largest=MAX_GRID_SIDE)
         raise CrosswordEditError(msg)
     if not all(size.contains(cell) for cell in draft.letters):
-        msg = "Some letters would fall outside the smaller grid."
+        msg = _("Some letters would fall outside the smaller grid.")
         raise CrosswordEditError(msg)
     return replace(draft, size=size)
 
@@ -395,16 +404,20 @@ def collect_warnings(draft: CrosswordDraft) -> tuple[str, ...]:
     warnings: list[str] = []
     if uses_grid_numbering(draft) and not _has_symmetric_blocks(draft):
         warnings.append(
-            "The black blocks are not symmetric;"
-            " printed crosswords usually are."
+            _(
+                "The black blocks are not symmetric;"
+                " printed crosswords usually are."
+            )
         )
     if (
         uses_codes(draft)
         and (share := _compute_given_share(draft)) >= MAX_GIVEN_SHARE
     ):
         warnings.append(
-            f"{share:.0%} of the letters are given at the start,"
-            " which makes the codeword easy to solve."
+            _(
+                "{share:.0%} of the letters are given at the start,"
+                " which makes the codeword easy to solve."
+            ).format(share=share)
         )
     return tuple(warnings)
 
@@ -433,7 +446,7 @@ def build_crossword(draft: CrosswordDraft) -> Crossword:
     ensure_can_stop_writing(draft)
     numbered = number_words(draft)
     if not numbered:
-        msg = "Write at least one word before saving."
+        msg = _("Write at least one word before saving.")
         raise CrosswordEditError(msg)
     if uses_codes(draft):
         _raise_if_no_starters(draft)
@@ -457,13 +470,13 @@ def _raise_if_clues_missing(
         for item in numbered
         if not item.clue.strip()
     ]:
-        msg = f"Add a clue for {', '.join(missing)}."
+        msg = _("Add a clue for {words}.").format(words=", ".join(missing))
         raise CrosswordEditError(msg)
 
 
 def _raise_if_no_starters(draft: CrosswordDraft) -> None:
     if not draft.starters:
-        msg = (
+        msg = _(
             "Give the student at least one letter:"
             " mark it as given in the letter key."
         )

@@ -37,6 +37,9 @@ from word_games.game.crossword_play import (
     step_in_word,
     step_word,
 )
+from word_games.i18n import gettext as _
+from word_games.i18n import gettext_noop as N_
+from word_games.i18n import ngettext
 from word_games.ui import score_gauge, widgets  # noqa: F401  registers kv rules
 from word_games.ui.confetti import celebrate
 from word_games.ui.crossword_play.board import (
@@ -45,15 +48,21 @@ from word_games.ui.crossword_play.board import (
 from word_games.ui.widgets import ask_to_confirm
 
 
-_CLUE_HEADINGS = {Direction.horizontal: "Across", Direction.vertical: "Down"}
+_CLUE_HEADINGS = {
+    Direction.horizontal: N_("Across"),
+    Direction.vertical: N_("Down"),
+}
 
 
 def describe_submission(unfinished: int) -> str:
-    checked = "Answers cannot be changed once they are checked."
+    checked = _("Answers cannot be changed once they are checked.")
     if unfinished == 0:
-        return f"Submit your answers? {checked}"
-    words = "word is" if unfinished == 1 else "words are"
-    return f"{unfinished} {words} not complete. Submit anyway? {checked}"
+        return _("Submit your answers? {checked}").format(checked=checked)
+    return ngettext(
+        "{count} word is not complete. Submit anyway? {checked}",
+        "{count} words are not complete. Submit anyway? {checked}",
+        unfinished,
+    ).format(count=unfinished, checked=checked)
 
 
 class CrosswordPlayer(BoxLayout):
@@ -142,7 +151,7 @@ class CrosswordPlayer(BoxLayout):
             describe_submission(
                 count_unfinished_words(self.puzzle, self.attempt)
             ),
-            "Submit",
+            _("Submit"),
             self._send_answers,
         )
         prompt.bind(on_dismiss=self._stop_asking_to_submit)
@@ -179,9 +188,13 @@ class CrosswordPlayer(BoxLayout):
         self.marks = mark_cells(self.puzzle, grading.correct)
         correct, total = grading.score
         self.verdict = (
-            "Full score!"
+            _("Full score!")
             if correct == total
-            else f"{correct} of {total} words correct"
+            else ngettext(
+                "{correct} of {total} word correct",
+                "{correct} of {total} words correct",
+                total,
+            ).format(correct=correct, total=total)
         )
         self.ids.gauge.fill_to(correct, total)
         if correct == total:
@@ -189,7 +202,9 @@ class CrosswordPlayer(BoxLayout):
 
     def show_failure(self, error: Exception) -> None:
         self.checking = False
-        self.verdict = f"Your answers could not be checked: {error}"
+        self.verdict = _("Your answers could not be checked: {error}").format(
+            error=error
+        )
 
     def retake(self) -> None:
         self.attempt = start_attempt(self.puzzle)
@@ -221,7 +236,7 @@ class CrosswordPlayer(BoxLayout):
         container = self.ids.clues
         container.clear_widgets()
         if self.puzzle.layout is CrosswordLayout.codeword:
-            container.add_widget(Factory.ClueHeading(text="Letter key"))
+            container.add_widget(Factory.ClueHeading(text=_("Letter key")))
             for code, letter in read_letter_key(
                 self.puzzle, self.attempt
             ).items():
@@ -233,7 +248,7 @@ class CrosswordPlayer(BoxLayout):
             clues = list_clues(self.puzzle, direction)
             if not clues:
                 continue
-            container.add_widget(Factory.ClueHeading(text=heading))
+            container.add_widget(Factory.ClueHeading(text=_(heading)))
             for entry in clues:
                 container.add_widget(
                     Factory.ClueLine(

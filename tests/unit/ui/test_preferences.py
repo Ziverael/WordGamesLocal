@@ -4,9 +4,11 @@ from unittest.mock import MagicMock, call
 import pytest
 from pytest_mock import MockerFixture
 
+from word_games.i18n import Language
 from word_games.ui import preferences as _preferences
 from word_games.ui.preferences import AppSettings
 from word_games.ui.theme import ThemeName
+from word_games.ui.translator import translator
 
 
 pytestmark = pytest.mark.atomic
@@ -38,3 +40,25 @@ def test_apply_saved_settings(palette, use_system_cursor):
         palette.apply_theme.call_args_list,
         _preferences.preferences.use_system_cursor,
     ) == ([call(ThemeName.cherry_blossom)], use_system_cursor)
+
+
+@pytest.mark.parametrize(
+    ("saved", "expected"),
+    [
+        pytest.param(Language.en, Language.en, id="chosen-wins-over-computer"),
+        pytest.param(None, Language.pl, id="never-chosen-follows-computer"),
+    ],
+)
+def test_saved_language_or_the_computers_is_applied(
+    palette, mocker: MockerFixture, saved, expected
+):
+    # given
+    mocker.patch.object(
+        _preferences, "detect_language", return_value=Language.pl
+    )
+
+    # when
+    _preferences.apply_saved_settings(AppSettings(language=saved))
+
+    # then
+    assert translator.language == expected

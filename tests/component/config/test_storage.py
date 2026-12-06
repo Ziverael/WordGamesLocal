@@ -6,7 +6,8 @@ from pytest_mock import MockerFixture
 from word_games.config import app as _app
 from word_games.config import controller as _controller
 from word_games.config import storage as _storage
-from word_games.config.app import AppSettings, Language
+from word_games.config.app import AppSettings
+from word_games.i18n import Language
 from word_games.ui.theme import DEFAULT_THEME, ThemeName
 
 
@@ -34,7 +35,7 @@ def test_missing_file_gives_defaults(settings_file):
     settings = _storage.load_settings()
 
     # then
-    assert settings == AppSettings(theme=DEFAULT_THEME, language=Language.en)
+    assert settings == AppSettings(theme=DEFAULT_THEME, language=None)
 
 
 def test_saved_settings_load_back(settings_file):
@@ -59,9 +60,18 @@ def test_saved_file_is_readable_toml(settings_file):
     content = settings_file.read_text()
 
     # then
-    assert content == (
-        'theme = "cherry_blossom"\nlanguage = "en"\nuse_system_cursor = false\n'
-    )
+    assert content == ('theme = "cherry_blossom"\nuse_system_cursor = false\n')
+
+
+def test_chosen_language_is_saved(settings_file):
+    # given
+    _storage.save_settings(AppSettings(language=Language.pl), settings_file)
+
+    # when
+    loaded = _storage.load_settings()
+
+    # then
+    assert loaded.language == Language.pl
 
 
 def test_environment_variable_overrides_the_file(
@@ -141,4 +151,4 @@ def test_invalid_file(
         settings.language,
         settings.use_system_cursor,
         "Ignoring unreadable settings" in caplog.text,
-    ) == (DEFAULT_THEME, Language.en, False, True)
+    ) == (DEFAULT_THEME, None, False, True)

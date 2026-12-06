@@ -1,6 +1,7 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
 #:import icons word_games.ui.icons
+#:import tr word_games.ui.translator.translator
 
 <PlayerScreen>:
     BoxLayout:
@@ -16,7 +17,7 @@
             spacing: dp(12)
             Label:
                 id: rules_label
-                text: root.rules
+                text: tr._(root.rules)
                 color: palette.text_muted
                 font_size: "14sp"
                 halign: "left"

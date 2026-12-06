@@ -13,6 +13,7 @@ from typing import Protocol, runtime_checkable
 from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager
 
+from word_games.i18n import gettext as _
 from word_games.ui.keyboard import release_focus
 from word_games.ui.widgets import ask_to_confirm
 
@@ -50,7 +51,11 @@ class Navigator(ScreenManager):
         if unsaved is None:
             self._return()
             return
-        ask_to_confirm(f"{unsaved} Leave anyway?", "Leave", self._return)
+        ask_to_confirm(
+            _("{unsaved} Leave anyway?").format(unsaved=unsaved),
+            _("Leave"),
+            self._return,
+        )
 
     def request_quit(self) -> None:
         """Always asks; a second request while it asks is ignored."""
@@ -58,12 +63,12 @@ class Navigator(ScreenManager):
             return
         unsaved = self._find_unsaved_work()
         message = (
-            "Quit Word Games?"
+            _("Quit Word Games?")
             if unsaved is None
-            else f"{unsaved} Quit Word Games anyway?"
+            else _("{unsaved} Quit Word Games anyway?").format(unsaved=unsaved)
         )
         self._asking_to_quit = True
-        prompt = ask_to_confirm(message, "Quit", App.get_running_app().stop)
+        prompt = ask_to_confirm(message, _("Quit"), App.get_running_app().stop)
         prompt.bind(on_dismiss=self._stop_asking_to_quit)
 
     def is_main_menu(self) -> bool:
