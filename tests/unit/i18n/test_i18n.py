@@ -94,7 +94,7 @@ def test_empty_message_stays_empty():
 @pytest.mark.parametrize(
     ("total", "expected"),
     [
-        pytest.param(1, "Poprawne: 1 z 1 słowa", id="one"),
+        pytest.param(1, "Poprawne: 1 na 1 słowo", id="one"),
         pytest.param(3, "Poprawne: 1 z 3 słów", id="few"),
         pytest.param(5, "Poprawne: 1 z 5 słów", id="many"),
     ],

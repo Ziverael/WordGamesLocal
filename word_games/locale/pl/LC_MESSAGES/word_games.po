@@ -440,7 +440,7 @@ msgstr "Perfekcyjnie!"
 #, python-brace-format
 msgid "{correct} of {total} word correct"
 msgid_plural "{correct} of {total} words correct"
-msgstr[0] "Poprawne: {correct} na  {total} słowo"
+msgstr[0] "Poprawne: {correct} na {total} słowo"
 msgstr[1] "Poprawne: {correct} z {total} słów"
 msgstr[2] "Poprawne: {correct} z {total} słów"
 
