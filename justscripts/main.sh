@@ -55,7 +55,7 @@ update_translations(){
         --mapping-file babel.cfg \
         --project "Word Games" \
         --version "$(uv version --short)" \
-        --copyright-holder "the Word Games authors" \
+        --copyright-holder "Ziverael" \
         --msgid-bugs-address "" \
         --add-location file \
         --add-comments "Translators:" \
