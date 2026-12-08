@@ -1377,7 +1377,11 @@ dev = [
     { name = "scalene" },
 ]
 package = [
+    { name = "babel" },
     { name = "pyinstaller" },
+]
+translations = [
+    { name = "babel" },
 ]
 
 [package.metadata]
@@ -1404,4 +1408,8 @@ dev = [
     { name = "ruff", specifier = "==0.15.17" },
     { name = "scalene", specifier = "==2.3.0" },
 ]
-package = [{ name = "pyinstaller", specifier = "==6.22.3" }]
+package = [
+    { name = "babel", specifier = "==2.19.0" },
+    { name = "pyinstaller", specifier = "==6.22.3" },
+]
+translations = [{ name = "babel", specifier = "==2.19.0" }]

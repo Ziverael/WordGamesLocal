@@ -30,8 +30,13 @@ package = true
 
 
 [dependency-groups]
-dev = [
+# Compiles the translations: before the tests and before every build, which
+# leaves the dev group out (UV_NO_DEV in cd.yml).
+translations = [
     "babel==2.19.0",
+]
+dev = [
+    {include-group = "translations"},
     "ipykernel==6.31.0", # Vs-code extension bug https://stackoverflow.com/questions/79788502/jupyter-notebook-extension-visual-studio-code-stuck-connecting-to-kernel in 7.1.0
     "mypy==2.1.0",
     "pdbpp==0.12.1",
@@ -44,6 +49,7 @@ dev = [
     "scalene==2.3.0",
 ]
 package = [
+    {include-group = "translations"},
     "pyinstaller==6.22.3",
 ]
 
