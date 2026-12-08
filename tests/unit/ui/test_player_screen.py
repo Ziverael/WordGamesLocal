@@ -7,6 +7,8 @@ from pytest_mock import MockerFixture
 
 from word_games.assignment.model import (
     Assignment,
+    Effort,
+    Progress,
     ScryptParams,
     SealedAnswerKey,
 )
@@ -14,6 +16,7 @@ from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
 from word_games.ui.crossword_play.player import CrosswordPlayer
 from word_games.ui.game_rules import GAME_RULES, SUBTYPE_RULES
+from word_games.ui.memory_play.player import MemoryPlayer
 from word_games.ui.screens import player as _player_screen
 
 
@@ -244,3 +247,94 @@ def test_info_button_follows_the_shortcuts(run_in_background, freeform_puzzle):
 
     # then
     assert screen.shows_shortcuts is True
+
+
+@pytest.fixture
+def memory_game(memory_board) -> Assignment:
+    return assignment(
+        GameType.memory, memory_board.model_dump(mode="json", exclude_none=True)
+    )
+
+
+def test_memory_opens_in_the_memory_player(run_in_background, memory_game):
+    # when
+    screen = open_game(memory_game)
+
+    # then
+    assert (type(screen.player), screen.message) == (MemoryPlayer, "")
+
+
+def test_memory_pictures_are_unpacked_before_playing(run_in_background):
+    # given
+    cards = [
+        {"item_id": f"c{number}", "picture": f"{number:064}.jpg"}
+        for number in range(4)
+    ]
+    game = assignment(
+        GameType.memory, {"variant": "word_and_picture", "cards": cards}
+    )
+
+    # when
+    screen = open_game(game)
+    task = run_in_background.call_args.args[0]
+
+    # then
+    assert (screen.player, task.func) == (None, _player_screen.unpack_pictures)
+
+
+def test_memory_compares_cards_in_the_background(
+    run_in_background, memory_game
+):
+    # given
+    screen = open_game(memory_game)
+
+    # when
+    screen.player.dispatch("on_compare", "go", "went")
+    call = run_in_background.call_args
+
+    # then
+    assert (call.args[0].func, call.args[0].args[1:]) == (
+        _player_screen.check_pair,
+        ("go", "went"),
+    )
+
+
+def test_students_effort_is_recorded(run_in_background, memory_game):
+    # given
+    screen = open_game(memory_game, records_progress=True)
+    effort = Effort(tries=3, seconds=20)
+
+    # when
+    screen.player.dispatch("on_submit", {}, effort)
+
+    # then
+    assert run_in_background.call_args.args[0].args[-1] == effort
+
+
+def test_slow_file_does_not_replace_the_game_opened_after_it(
+    run_in_background, memory_game
+):
+    # given
+    screen = _player_screen.PlayerScreen()
+    screen.open_game(Path("/games/Slow.json"))
+    show_slow = run_in_background.call_args.kwargs["on_done"]
+    screen.open_game(Path("/games/Other.json"))
+
+    # when
+    show_slow(memory_game)
+
+    # then
+    assert (screen.player, screen.heading) == (None, "Other")
+
+
+def test_memory_is_played_against_the_saved_record(
+    run_in_background, memory_game
+):
+    # given
+    progress = Progress(best=1, effort=Effort(tries=4, seconds=33))
+
+    # when
+    screen = open_game(memory_game.model_copy(update={"progress": progress}))
+
+    # then
+    assert screen.player.record == 33

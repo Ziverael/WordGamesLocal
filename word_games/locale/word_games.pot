@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 21:36+0100\n"
+"POT-Creation-Date: 2026-12-07 20:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,13 @@ msgstr ""
 
 #: word_games/assignment/controller.py
 msgid "Add a title before saving."
+msgstr ""
+
+#: word_games/assignment/storage.py
+#, python-brace-format
+msgid ""
+"The game takes {size} MB and the limit is {limit} MB. Use fewer or smaller "
+"pictures."
 msgstr ""
 
 #: word_games/assignment/storage.py
@@ -132,6 +139,69 @@ msgstr ""
 msgid "Invalid content for game {game_type}."
 msgstr ""
 
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "A memory game can have at most {count} pairs."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "Write at least {count} pair before saving."
+msgid_plural "Write at least {count} pairs before saving."
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "Pair {number} needs a word."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "Pair {number} needs a matching word."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "Pair {number} needs a picture."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "Pair {number} is too long: a card holds {count} characters."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+msgid "The same picture is used twice. Every card must differ."
+msgstr ""
+
+#: word_games/game/memory_draft.py
+#, python-brace-format
+msgid "“{word}” is used twice. Every card must differ."
+msgstr ""
+
+#: word_games/game/memory_play.py
+msgid "This memory game cannot be played: its cards are not valid."
+msgstr ""
+
+#: word_games/picture.py
+#, python-brace-format
+msgid "{file} is not a PNG or JPG picture."
+msgstr ""
+
+#: word_games/picture.py
+msgid "A picture in this game is too large."
+msgstr ""
+
+#: word_games/picture.py
+#, python-brace-format
+msgid "{file} is too large for a card."
+msgstr ""
+
+#: word_games/picture.py
+msgid "A picture in this game cannot be read."
+msgstr ""
+
 #: word_games/student/app.py
 msgid "Word Games - Student"
 msgstr ""
@@ -176,11 +246,11 @@ msgstr ""
 msgid "Select cells"
 msgstr ""
 
-#: word_games/ui/crossword/editor.kv
+#: word_games/ui/crossword/editor.kv word_games/ui/memory/editor.kv
 msgid "Saving…"
 msgstr ""
 
-#: word_games/ui/crossword/editor.kv
+#: word_games/ui/crossword/editor.kv word_games/ui/memory/editor.kv
 msgid "Save"
 msgstr ""
 
@@ -211,6 +281,7 @@ msgid "About this crossword"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+#: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
 msgid "Shortcuts"
 msgstr ""
 
@@ -223,6 +294,7 @@ msgid "Start writing there"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+#: word_games/ui/memory_play/player.kv
 msgid "Space"
 msgstr ""
 
@@ -239,6 +311,7 @@ msgid "Delete the last letter of a word"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+#: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
 msgid "Enter"
 msgstr ""
 
@@ -286,21 +359,21 @@ msgstr ""
 msgid "A word number must be a whole number."
 msgstr ""
 
-#: word_games/ui/crossword/editor.py
+#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
 #, python-brace-format
 msgid "{file} already exists in {folder}. Replace it?"
 msgstr ""
 
-#: word_games/ui/crossword/editor.py
+#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
 msgid "Replace"
 msgstr ""
 
-#: word_games/ui/crossword/editor.py
+#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
 #, python-brace-format
 msgid "Saved to {path}."
 msgstr ""
 
-#: word_games/ui/crossword/editor.py
+#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
 #, python-brace-format
 msgid "Could not save: {error}"
 msgstr ""
@@ -329,11 +402,12 @@ msgstr ""
 msgid "Erase the letter, or the one before when the cell is empty"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
 msgid "Arrow keys"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/memory/editor.kv
+#: word_games/ui/memory_play/player.kv
 msgid "Tab"
 msgstr ""
 
@@ -377,28 +451,12 @@ msgstr ""
 msgid "Drag to resize this panel; double-click to fold it"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
 msgid "Esc"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
 msgid "Leave the game"
-msgstr ""
-
-#: word_games/ui/crossword_play/player.kv
-msgid "Checking your answers…"
-msgstr ""
-
-#: word_games/ui/crossword_play/player.kv word_games/ui/crossword_play/player.py
-msgid "Submit"
-msgstr ""
-
-#: word_games/ui/crossword_play/player.kv
-msgid "Retake"
-msgstr ""
-
-#: word_games/ui/crossword_play/player.kv
-msgid "Close"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py
@@ -428,9 +486,21 @@ msgid_plural "{correct} of {total} words correct"
 msgstr[0] ""
 msgstr[1] ""
 
-#: word_games/ui/crossword_play/player.py
+#: word_games/ui/crossword_play/player.py word_games/ui/memory_play/player.py
 #, python-brace-format
 msgid "Your answers could not be checked: {error}"
+msgstr ""
+
+#: word_games/ui/effort.py
+#, python-brace-format
+msgid "{count} try"
+msgid_plural "{count} tries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/effort.py
+#, python-brace-format
+msgid "{tries}, {time}"
 msgstr ""
 
 #: word_games/ui/game_catalog.py
@@ -517,7 +587,8 @@ msgstr ""
 msgid ""
 "All cards lie face down. Turn over two at a time to find the pairs that "
 "belong together: a pair found stays face up, and two cards that do not match"
-" turn back."
+" turn back. Find every pair as fast as you can: your best time is your "
+"record."
 msgstr ""
 
 #: word_games/ui/game_rules.py
@@ -545,6 +616,195 @@ msgid ""
 "done: every word is checked, and a word left unfinished counts as wrong."
 msgstr ""
 
+#: word_games/ui/memory/editor.kv
+msgid "Word"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Matching word"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Change"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Picture…"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Pairs"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Same word"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Two words"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Word and picture"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Order"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Random"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Random every time"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Manual"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Shuffle"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Add pair"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Go to the next pair, adding one after the last"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Go to the next field"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Drag a card"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "With manual order: swap it with the card you drop it on"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "Click two cards"
+msgstr ""
+
+#: word_games/ui/memory/editor.kv
+msgid "With manual order: swap them"
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid "Both cards of a pair show the same word. Write each word once."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid ""
+"The cards of a pair show two words that belong together: for example a word "
+"and its synonym (big, large) or a verb and its other form (go, went)."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid ""
+"One card of a pair shows a word, the other a PNG or JPG picture of it. Large"
+" pictures are shrunk and compressed."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid ""
+"The cards are shuffled once, when you save. Every play has them in the same "
+"places."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid "The cards are shuffled anew for every play."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid ""
+"The cards stay where you put them. Drag a card onto another to swap them, or"
+" click one and then the other."
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+#, python-brace-format
+msgid "Adding {file}…"
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+#, python-brace-format
+msgid ""
+"This game takes {size} MB because of its pictures, which makes it hard to "
+"send. Smaller pictures are better. Save it anyway?"
+msgstr ""
+
+#: word_games/ui/memory/editor.py
+msgid "Save anyway"
+msgstr ""
+
+#: word_games/ui/memory/picture_chooser.kv
+msgid "Choose a picture (PNG or JPG)"
+msgstr ""
+
+#: word_games/ui/memory/picture_chooser.kv
+msgid "Choose"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Click a card"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Turn it over"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Mark the first card, to play from the keyboard"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Move between the cards"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Turn the marked card over"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+msgid "Submit the pairs found so far; after the result, close the game"
+msgstr ""
+
+#: word_games/ui/memory_play/player.kv
+#, python-brace-format
+msgid "Time: {time}     Tries: {tries}     Pairs: {found} of {pairs}"
+msgstr ""
+
+#: word_games/ui/memory_play/player.py
+#, python-brace-format
+msgid "{count} pair is not found yet. Submit anyway?"
+msgid_plural "{count} pairs are not found yet. Submit anyway?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/memory_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} pair found: {effort}"
+msgid_plural "{correct} of {total} pairs found: {effort}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/memory_play/player.py
+#, python-brace-format
+msgid "New record: {effort}"
+msgstr ""
+
+#: word_games/ui/memory_play/player.py
+#, python-brace-format
+msgid "All pairs found: {effort}. Your record: {record}"
+msgstr ""
+
 #: word_games/ui/navigation.py
 #, python-brace-format
 msgid "{unsaved} Leave anyway?"
@@ -565,6 +825,23 @@ msgstr ""
 
 #: word_games/ui/navigation.py
 msgid "Quit"
+msgstr ""
+
+#: word_games/ui/result_bar.kv
+msgid "Checking your answers…"
+msgstr ""
+
+#: word_games/ui/crossword_play/player.py word_games/ui/memory_play/player.py
+#: word_games/ui/result_bar.kv
+msgid "Submit"
+msgstr ""
+
+#: word_games/ui/result_bar.kv
+msgid "Retake"
+msgstr ""
+
+#: word_games/ui/result_bar.kv
+msgid "Close"
 msgstr ""
 
 #: word_games/ui/screens/editor.kv
@@ -698,6 +975,6 @@ msgstr ""
 msgid "Word Games"
 msgstr ""
 
-#: word_games/ui/widgets.kv
+#: word_games/ui/memory/picture_chooser.kv word_games/ui/widgets.kv
 msgid "Cancel"
 msgstr ""

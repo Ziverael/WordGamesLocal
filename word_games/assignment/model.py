@@ -8,6 +8,12 @@ Schema version 2 adds `progress`: the player's best score so far, written
 into the file itself when a game is played to the end. Version 1 files have
 none and load as not played yet. A game is completed once it has progress,
 and perfect when the best score is every point the game gives.
+
+Schema version 3 adds `effort` to the progress: how many tries and seconds
+the best attempt took, for a game that measures them. It also adds
+`pictures`, written into the file as Base64 text. One plain text file holds
+the whole game: nothing to unpack, no path to follow and nothing a student
+could start by mistake.
 """
 
 from datetime import datetime
@@ -24,10 +30,12 @@ from pydantic import (
 )
 
 from word_games.game.model import GameType, ItemId, PublicContent
+from word_games.picture import EncodedPicture, PictureName
 
 
 _MIN_SCRYPT_COST: Final = 2**10
 _MAX_SCRYPT_COST: Final = 2**15
+_MAX_PICTURES: Final = 100
 
 type HexBytes = Annotated[str, Field(pattern=r"^([0-9a-f]{2})+$")]
 type ScryptCost = Annotated[
@@ -59,20 +67,33 @@ class SealedAnswerKey(BaseModel):
     digests: dict[ItemId, HexBytes] = Field(min_length=1)
 
 
+class Effort(BaseModel):
+    """What an attempt took, in a game where less is better."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    tries: NonNegativeInt
+    seconds: NonNegativeInt
+
+
 class Progress(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     best: NonNegativeInt
+    effort: Effort | None = None
 
 
 class Assignment(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1, 2] = 2
+    schema_version: Literal[1, 2, 3] = 3
     title: str = Field(min_length=1, max_length=200)
     game_type: GameType
     content: PublicContent
     answer_key: SealedAnswerKey
+    pictures: dict[PictureName, EncodedPicture] = Field(
+        default_factory=dict, max_length=_MAX_PICTURES
+    )
     progress: Progress | None = None
     created_at: datetime | None = None
 
@@ -114,6 +135,7 @@ class SavedGame(NamedTuple):
     best: int | None
     total: int
     status: PlayStatus
+    effort: Effort | None = None
 
 
 class SavedGameWithChecksum(NamedTuple):

@@ -1,4 +1,5 @@
 import pytest
+from pytest_mock import MockerFixture
 
 from word_games.assignment import controller as _controller
 from word_games.assignment import storage as _storage
@@ -53,10 +54,11 @@ def test_invalid_file_is_rejected(tmp_path, payload):
     assert error.type is InvalidAssignmentFileError
 
 
-def test_oversized_file_is_rejected(tmp_path):
+def test_oversized_file_is_rejected(tmp_path, mocker: MockerFixture):
     # given
+    mocker.patch.object(_storage, "_MAX_ASSIGNMENT_FILE_BYTES", 100)
     path = tmp_path / "big.json"
-    path.write_bytes(b" " * (_storage._MAX_ASSIGNMENT_FILE_BYTES + 1))
+    path.write_bytes(b" " * 101)
 
     # when
     with pytest.raises(InvalidAssignmentFileError) as error:
@@ -71,7 +73,7 @@ def test_version_1_file_loads_as_not_played(tmp_path, assignment):
     path = tmp_path / "geo.json"
     path.write_text(
         assignment.model_dump_json(exclude={"progress"}).replace(
-            '"schema_version":2', '"schema_version":1'
+            '"schema_version":3', '"schema_version":1'
         )
     )
 
@@ -132,3 +134,37 @@ def test_only_json_files_in_the_folder_are_listed(tmp_path):
 
     # then
     assert [path.name for path in files] == ["a.json", "b.json"]
+
+
+def test_file_that_would_fill_the_memory_is_not_parsed(
+    tmp_path, mocker: MockerFixture
+):
+    # given
+    parse = mocker.spy(_storage.Assignment, "model_validate_json")
+    path = tmp_path / "bomb.json"
+    path.write_bytes(b"[" + b"[]," * _storage._MAX_VALUES + b"[]]")
+
+    # when
+    with pytest.raises(InvalidAssignmentFileError):
+        _storage.load_assignment(path)
+
+    # then
+    assert parse.call_count == 0
+
+
+def test_game_too_large_to_open_again_is_not_saved(
+    tmp_path, assignment, mocker: MockerFixture
+):
+    # given
+    mocker.patch.object(_storage, "_MAX_ASSIGNMENT_FILE_BYTES", 100)
+    path = tmp_path / "geo.json"
+
+    # when
+    with pytest.raises(InvalidAssignmentFileError) as error:
+        _storage.save_assignment(assignment, path)
+
+    # then
+    assert (error.match("fewer or smaller pictures"), path.exists()) == (
+        True,
+        False,
+    )

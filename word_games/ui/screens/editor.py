@@ -17,6 +17,7 @@ from word_games.ui.game_catalog import (
     describe_selection,
     find_description,
 )
+from word_games.ui.memory.editor import MemoryEditor
 from word_games.ui.palette import palette
 
 
@@ -33,7 +34,7 @@ class EditorScreen(Screen):
             (
                 child
                 for child in self.ids.content.children
-                if isinstance(child, CrosswordEditor)
+                if isinstance(child, CrosswordEditor | MemoryEditor)
             ),
             None,
         )
@@ -58,6 +59,8 @@ class EditorScreen(Screen):
                     layout=selection.subtype or CrosswordLayout.freeform,
                     description=_(find_description(selection)),
                 )
+            case GameType.memory:
+                editor = MemoryEditor()
             case _:
                 ...
         if editor is None:

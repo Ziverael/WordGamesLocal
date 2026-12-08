@@ -1,0 +1,61 @@
+#:import dp kivy.metrics.dp
+#:import tr word_games.ui.translator.translator
+#:import format_duration word_games.ui.effort.format_duration
+
+<MemoryPlayer>:
+    orientation: "vertical"
+    padding: dp(16), dp(0), dp(16), dp(12)
+    spacing: dp(12)
+    BoxLayout:
+        spacing: dp(12) if root.show_shortcuts else 0
+        MemoryCards:
+            id: cards
+            attempt: root.attempt
+            active: root.active
+            locked: root.checking or root.submitted
+            on_card_pressed: root.press_card(args[1])
+            on_turn: root.turn_active()
+            on_move: root.move(args[1])
+            on_finish: root.finish()
+            on_tab: root.take_keyboard()
+        ScrollView:
+            # Nothing but the shortcuts stands beside the cards, so without
+            # them the cards take all the room.
+            size_hint_x: None
+            width: dp(280) if root.show_shortcuts else 0
+            opacity: 1 if root.show_shortcuts else 0
+            do_scroll_x: False
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(2)
+                SectionLabel:
+                    text: tr._("Shortcuts")
+                LegendLine:
+                    keys: tr._("Click a card")
+                    action: tr._("Turn it over")
+                LegendLine:
+                    keys: tr._("Tab")
+                    action: tr._("Mark the first card, to play from the keyboard")
+                LegendLine:
+                    keys: tr._("Arrow keys")
+                    action: tr._("Move between the cards")
+                LegendLine:
+                    keys: tr._("Space")
+                    action: tr._("Turn the marked card over")
+                LegendLine:
+                    keys: tr._("Enter")
+                    action: tr._("Submit the pairs found so far; after the result, close the game")
+                LegendLine:
+                    keys: tr._("Esc")
+                    action: tr._("Leave the game")
+    ResultBar:
+        id: result
+        checking: root.checking
+        submitted: root.submitted
+        verdict: root.verdict
+        status: tr._("Time: {time}     Tries: {tries}     Pairs: {found} of {pairs}").format(time=format_duration(root.seconds), tries=root.tries, found=root.found, pairs=root.pairs)
+        on_submit: root.submit()
+        on_retake: root.retake()
+        on_close: root.close()

@@ -3,7 +3,7 @@ from pytest_mock import MockFixture
 
 from word_games.assignment import controller as _controller
 from word_games.assignment import protection as _protection
-from word_games.assignment.model import Progress
+from word_games.assignment.model import Effort, Progress
 from word_games.game.model import GameType
 
 
@@ -72,7 +72,50 @@ def test_grade_attempt_names_the_correct_items(assignment):
 )
 def test_improves_best(progress, correct, expected):
     # when
-    improves = _controller.improves_best(progress, correct)
+    improves = _controller.improves_best(progress, Progress(best=correct))
 
     # then
     assert improves == expected
+
+
+def finish(best: int, tries: int, seconds: int) -> Progress:
+    return Progress(best=best, effort=Effort(tries=tries, seconds=seconds))
+
+
+@pytest.mark.parametrize(
+    ("attempt", "expected"),
+    [
+        pytest.param(finish(6, 11, 50), True, id="faster-though-more-tries"),
+        pytest.param(finish(6, 9, 60), True, id="same-time-but-fewer-tries"),
+        pytest.param(finish(6, 10, 60), False, id="the-same"),
+        pytest.param(finish(6, 6, 61), False, id="slower-though-fewer-tries"),
+        pytest.param(finish(5, 5, 5), False, id="fewer-pairs-never-win"),
+        pytest.param(Progress(best=6), False, id="not-measured"),
+    ],
+)
+def test_less_time_improves_an_equal_score(attempt, expected):
+    # when
+    improves = _controller.improves_best(finish(6, 10, 60), attempt)
+
+    # then
+    assert improves == expected
+
+
+@pytest.mark.parametrize(
+    ("progress", "expected"),
+    [
+        pytest.param(None, None, id="never-played"),
+        pytest.param(finish(2, 5, 40), 40, id="every-point"),
+        pytest.param(finish(1, 1, 2), None, id="given-up-early"),
+        pytest.param(Progress(best=2), None, id="time-not-measured"),
+    ],
+)
+def test_record_is_the_time_of_a_full_score(assignment, progress, expected):
+    # given
+    played = assignment.model_copy(update={"progress": progress})
+
+    # when
+    record = _controller.find_record(played)
+
+    # then
+    assert record == expected

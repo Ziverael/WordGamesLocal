@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Final
+from collections.abc import Collection
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from kivy.base import EventLoop
 from kivy.uix.behaviors import FocusBehavior
@@ -12,6 +13,15 @@ if TYPE_CHECKING:
 
 
 _ESCAPE: Final[int] = 27  # Also Back on Android
+_TAB: Final[int] = 9
+_COMMAND_MODIFIERS: Final = frozenset({"ctrl", "alt", "meta"})
+
+
+@runtime_checkable
+class TakesKeyboard(Protocol):
+    """A screen that can be used from the keyboard without a click first."""
+
+    def take_keyboard(self) -> None: ...
 
 
 def esc_behaviour(navigator: "Navigator", _window, key: int, *_args):
@@ -21,6 +31,26 @@ def esc_behaviour(navigator: "Navigator", _window, key: int, *_args):
         navigator.request_quit()
         return True
     navigator.go_back()
+    return True
+
+
+def tab_behaviour(
+    navigator: "Navigator",
+    _window: object,
+    key: int,
+    _scancode: object = None,
+    _text: object = None,
+    modifiers: Collection[str] = (),
+    **_kwargs: object,
+) -> bool:
+    """Kivy sends keys to the focused widget, and until something is clicked
+    there is none. Only then does Tab get here: it enters the screen."""
+    if key != _TAB or _COMMAND_MODIFIERS & set(modifiers):
+        return False
+    screen = navigator.current_screen
+    if not isinstance(screen, TakesKeyboard):
+        return False
+    screen.take_keyboard()
     return True
 
 

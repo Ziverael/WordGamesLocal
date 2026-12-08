@@ -1,7 +1,7 @@
 """Player: loads a saved game and plays it.
 
-The game file is loaded and checked in the background. Crosswords can be
-played; other games are not built yet. Answers are compared with the sealed
+The game file is loaded and checked in the background. Crosswords and
+memory can be played; other games are not built yet. Answers are compared with the sealed
 key in the background too, as scrypt is slow on purpose.
 
 Only the student client keeps the best score in the game file
@@ -12,6 +12,7 @@ Under the title are the game's rules, for every game; the "I" button
 beside them shows the shortcuts of a game that can be played.
 """
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -20,20 +21,39 @@ from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 from kivy.uix.screenmanager import Screen
 
 from word_games.assignment.controller import (
+    check_pair,
+    find_record,
     grade_and_record_attempt,
     grade_attempt,
+    unpack_pictures,
 )
-from word_games.assignment.model import Assignment, Grading, StudentAnswers
+from word_games.assignment.model import (
+    Assignment,
+    Effort,
+    Grading,
+    StudentAnswers,
+)
 from word_games.assignment.storage import load_assignment
 from word_games.error import InvalidGameContentError
 from word_games.game.crossword_play import load_puzzle
 from word_games.game.factory import find_subtype
-from word_games.game.model import GameType
+from word_games.game.memory_play import (
+    MemoryBoard,
+    list_board_pictures,
+    load_board,
+)
+from word_games.game.model import GameType, ItemId
 from word_games.i18n import gettext as _
+from word_games.picture import PictureName, PixelData
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
+from word_games.ui.card_grid import MAX_CARD_PIXELS, build_texture
 from word_games.ui.crossword_play.player import CrosswordPlayer
 from word_games.ui.game_rules import find_game_rules
+from word_games.ui.memory_play.player import MemoryPlayer
+
+
+type GamePlayer = CrosswordPlayer | MemoryPlayer
 
 
 class PlayerScreen(Screen):
@@ -55,6 +75,10 @@ class PlayerScreen(Screen):
             return None
         return _("Your answers are not submitted and will be lost.")
 
+    def take_keyboard(self) -> None:
+        if self.player is not None:
+            self.player.take_keyboard()
+
     def open_game(self, path: Path) -> None:
         self._path = path
         self.assignment = None
@@ -66,9 +90,21 @@ class PlayerScreen(Screen):
         self.message = _("Loading…")
         run_in_background(
             partial(load_assignment, path),
-            on_done=self._show_game,
-            on_error=self._report_failure,
+            on_done=self._unless_replaced(self._show_game),
+            on_error=self._unless_replaced(self._report_failure),
         )
+
+    def _unless_replaced[T](
+        self, show: Callable[[T], None]
+    ) -> Callable[[T], None]:
+        """Drops what a slow file brings after another game was opened."""
+        path = self._path
+
+        def show_if_current(result: T) -> None:
+            if self._path == path:
+                show(result)
+
+        return show_if_current
 
     def _show_game(self, assignment: Assignment) -> None:
         self.assignment = assignment
@@ -77,28 +113,80 @@ class PlayerScreen(Screen):
             assignment.game_type,
             find_subtype(assignment.game_type, assignment.content),
         )
-        if assignment.game_type is not GameType.crossword:
-            self.message = _("Playing this game is not available yet.")
-            return
         try:
-            puzzle = load_puzzle(assignment.content)
+            match assignment.game_type:
+                case GameType.crossword:
+                    puzzle = load_puzzle(assignment.content)
+                    self._show_player(CrosswordPlayer(puzzle=puzzle))
+                case GameType.memory:
+                    self._open_memory(load_board(assignment.content))
+                case _:
+                    self.message = _("Playing this game is not available yet.")
         except InvalidGameContentError as error:
             self._report_failure(error)
+
+    def _open_memory(self, board: MemoryBoard) -> None:
+        names = list_board_pictures(board)
+        if not names:
+            self._show_memory(board, {})
             return
+        run_in_background(
+            partial(
+                unpack_pictures,
+                self.assignment,
+                names,
+                MAX_CARD_PIXELS,
+            ),
+            on_done=self._unless_replaced(partial(self._show_memory, board)),
+            on_error=self._unless_replaced(self._report_failure),
+        )
+
+    def _show_memory(
+        self, board: MemoryBoard, pictures: dict[PictureName, PixelData]
+    ) -> None:
+        player = MemoryPlayer(
+            board=board,
+            record=find_record(self.assignment),
+            pictures={
+                name: build_texture(pixels) for name, pixels in pictures.items()
+            },
+        )
+        player.bind(on_compare=self._compare)
+        self._show_player(player)
+
+    def _show_player(self, player: GamePlayer) -> None:
         self.message = ""
-        player = CrosswordPlayer(puzzle=puzzle)
         player.bind(
             on_submit=self._check,
             on_close=self._close,
             show_shortcuts=self.setter("shows_shortcuts"),
         )
+        self.ids.game.clear_widgets()
         self.ids.game.add_widget(player)
         self.player = player
 
-    def _check(self, player: CrosswordPlayer, answers: StudentAnswers) -> None:
+    def _compare(
+        self, player: MemoryPlayer, first: ItemId, second: ItemId
+    ) -> None:
+        run_in_background(
+            partial(check_pair, self.assignment, first, second),
+            on_done=player.show_comparison,
+            on_error=player.show_comparison_failure,
+        )
+
+    def _check(
+        self,
+        player: GamePlayer,
+        answers: StudentAnswers,
+        effort: Effort | None = None,
+    ) -> None:
         if self.records_progress and self._path is not None:
             task = partial(
-                grade_and_record_attempt, self.assignment, answers, self._path
+                grade_and_record_attempt,
+                self.assignment,
+                answers,
+                self._path,
+                effort,
             )
         else:
             task = partial(grade_attempt, self.assignment, answers)
@@ -108,11 +196,11 @@ class PlayerScreen(Screen):
             on_error=player.show_failure,
         )
 
-    def _show_grading(self, player: CrosswordPlayer, grading: Grading) -> None:
+    def _show_grading(self, player: GamePlayer, grading: Grading) -> None:
         self.assignment = grading.assignment
         player.show_result(grading)
 
-    def _close(self, _player: CrosswordPlayer) -> None:
+    def _close(self, _player: GamePlayer) -> None:
         self.manager.go_back()
 
     def _report_failure(self, error: Exception) -> None:
