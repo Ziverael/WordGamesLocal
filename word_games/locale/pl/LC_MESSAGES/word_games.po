@@ -7,18 +7,33 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 20:38+0100\n"
+"POT-Creation-Date: 2026-12-08 19:59+0100\n"
 "PO-Revision-Date: 2026-12-07 20:42+0100\n"
 "Last-Translator: machine draft, not yet reviewed\n"
-"Language-Team: Polish\n"
 "Language: pl\n"
+"Language-Team: Polish\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && "
+"(n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % "
-"100 < 12 || n % 100 > 14) ? 1 : 2;\n"
 "Generated-By: Babel 2.19.0\n"
-"X-Generator: Poedit 3.10\n"
+
+#: word_games/assignment/authoring.py
+#, python-brace-format
+msgid ""
+"“{title}” cannot be edited: it was made on another computer or with an older"
+" version of the program, and the answers in a game file cannot be read back."
+msgstr ""
+"Nie można edytować pliku „{title}”: ta gra powstała na innym komputerze albo w "
+"starszej wersji programu, a odpowiedzi z pliku gry nie da się odczytać."
+
+#: word_games/assignment/authoring.py
+#, python-brace-format
+msgid "“{title}” cannot be edited: the program's own copy of it is damaged."
+msgstr ""
+"Nie można edytować pliku „{title}”: kopia gry zachowana przez program jest "
+"uszkodzona."
 
 #: word_games/assignment/controller.py
 msgid "Add a title before saving."
@@ -27,9 +42,11 @@ msgstr "Dodaj tytuł przed zapisaniem."
 #: word_games/assignment/storage.py
 #, python-brace-format
 msgid ""
-"The game takes {size} MB and the limit is {limit} MB. Use fewer or smaller pictures."
+"The game takes {size} MB and the limit is {limit} MB. Use fewer or smaller "
+"pictures."
 msgstr ""
-"Gra zajmuje {size} MB, a limit to {limit} MB. Użyj mniej obrazków albo mniejszych."
+"Gra zajmuje {size} MB, a limit to {limit} MB. Użyj mniej obrazków albo "
+"o mniejszym rozmiarze."
 
 #: word_games/assignment/storage.py
 #, python-brace-format
@@ -74,11 +91,11 @@ msgstr "W polach można wpisywać tylko litery."
 
 #: word_games/game/crossword_draft.py
 msgid ""
-"That would leave a single letter, and a word needs at least two. Select the whole "
-"word to remove it."
+"That would leave a single letter, and a word needs at least two. Select the "
+"whole word to remove it."
 msgstr ""
-"Została by pojedyncza litera, a słowo musi mieć co najmniej dwie litery. Zaznacz "
-"całe słowo, aby je usunąć."
+"Została by pojedyncza litera, a słowo musi mieć co najmniej dwie litery. "
+"Zaznacz całe słowo, aby je usunąć."
 
 #: word_games/game/crossword_draft.py
 #, python-brace-format
@@ -88,7 +105,8 @@ msgstr "Litery można usuwać tylko z końca słowa ({word})."
 #: word_games/game/crossword_draft.py
 msgid "A word needs at least two letters. Add a letter or delete the single one."
 msgstr ""
-"Słowo musi mieć co najmniej dwie litery. Dodaj literę albo usuń właśnie wpisaną."
+"Słowo musi mieć co najmniej dwie litery. Dodaj literę albo usuń właśnie "
+"wpisaną."
 
 #: word_games/game/crossword_draft.py
 msgid "In this crossword the numbers follow the grid."
@@ -115,15 +133,17 @@ msgstr "Niektóre litery znalazłyby się poza mniejszą siatką."
 #: word_games/game/crossword_draft.py
 msgid "The black blocks are not symmetric; printed crosswords usually are."
 msgstr ""
-"Czarne kratki nie są ułożone symetrycznie, a w drukowanych krzyżówkach zwykle są."
+"Czarne kratki nie są ułożone symetrycznie, a w drukowanych krzyżówkach "
+"zwykle są."
 
 #: word_games/game/crossword_draft.py
 #, python-brace-format
 msgid ""
-"{share:.0%} of the letters are given at the start, which makes the codeword easy to "
-"solve."
+"{share:.0%} of the letters are given at the start, which makes the codeword "
+"easy to solve."
 msgstr ""
-"Na start podano {share:.0%} liter, przez co krzyżówkę szyfrową za łatwo rozwiązać."
+"Na start podano {share:.0%} liter, przez co krzyżówkę szyfrową za łatwo "
+"rozwiązać."
 
 #: word_games/game/crossword_draft.py
 msgid "Write at least one word before saving."
@@ -137,7 +157,8 @@ msgstr "Dodaj wskazówkę do: {words}."
 #: word_games/game/crossword_draft.py
 msgid "Give the student at least one letter: mark it as given in the letter key."
 msgstr ""
-"Podaj uczniowi co najmniej jedną literę: oznacz ją w kluczu liter jako podaną."
+"Podaj uczniowi co najmniej jedną literę: oznacz ją w kluczu liter jako "
+"podaną."
 
 #: word_games/game/crossword_play.py
 msgid "This crossword cannot be played: its grid is not valid."
@@ -278,11 +299,11 @@ msgstr "Wymieszaj numery"
 
 #: word_games/ui/crossword/editor.kv
 msgid ""
-"Letters and their numbers appear here as you write words. Mark a few as given to "
-"start the student off."
+"Letters and their numbers appear here as you write words. Mark a few as "
+"given to start the student off."
 msgstr ""
-"Gdy wpisujesz słowa, pojawiają się tu litery i ich numery. Oznacz kilka jako "
-"podane, aby uczeń miał od czego zacząć."
+"Gdy wpisujesz słowa, pojawiają się tu litery i ich numery. Oznacz kilka jako"
+" podane, aby uczeń miał od czego zacząć."
 
 #: word_games/ui/crossword/editor.kv
 msgid "Words appear here as you write them."
@@ -520,30 +541,33 @@ msgstr "{tries}, {time}"
 
 #: word_games/ui/game_catalog.py
 msgid ""
-"Words cross wherever they share a letter, and unused cells stay hidden. Every word "
-"has its own clue, and you choose the order of the numbers."
+"Words cross wherever they share a letter, and unused cells stay hidden. "
+"Every word has its own clue, and you choose the order of the numbers."
 msgstr ""
-"Słowa krzyżują się tam, gdzie mają wspólną literę, a nieużywane kratki pozostają "
-"ukryte. Każde słowo ma własną wskazówkę, a kolejność numerów ustalasz samodzielnie."
+"Słowa krzyżują się tam, gdzie mają wspólną literę, a nieużywane kratki "
+"pozostają ukryte. Każde słowo ma własną wskazówkę, a kolejność numerów "
+"ustalasz samodzielnie."
 
 #: word_games/ui/game_catalog.py
 msgid ""
-"No clues: every letter is replaced by a number, and the same letter always gets the "
-"same number. You give away a few letters to start with; the student works out the "
-"rest."
+"No clues: every letter is replaced by a number, and the same letter always "
+"gets the same number. You give away a few letters to start with; the student"
+" works out the rest."
 msgstr ""
-"Bez wskazówek: każdą literę zastępuje liczba, a ta sama litera zawsze ma tę samą "
-"liczbę. Na start podajesz kilka liter, a resztę uczeń odgaduje samodzielnie."
+"Bez wskazówek: każdą literę zastępuje liczba, a ta sama litera zawsze ma tę "
+"samą liczbę. Na start podajesz kilka liter, a resztę uczeń odgaduje "
+"samodzielnie."
 
 #: word_games/ui/game_catalog.py
 msgid ""
-"A classic printed crossword: every empty cell is a black block. Numbers follow the "
-"grid in reading order, and a word across and a word down that start in the same "
-"cell share a number. Every word needs a clue."
+"A classic printed crossword: every empty cell is a black block. Numbers "
+"follow the grid in reading order, and a word across and a word down that "
+"start in the same cell share a number. Every word needs a clue."
 msgstr ""
-"Klasyczna krzyżówka jak w gazecie: każda pusta kratka jest czarna. Numery biegną po "
-"siatce w kolejności czytania, a słowo poziome i pionowe zaczynające się w tej samej "
-"kratce mają wspólny numer. Każde słowo potrzebuje wskazówki."
+"Klasyczna krzyżówka jak w gazecie: każda pusta kratka jest czarna. Numery "
+"biegną po siatce w kolejności czytania, a słowo poziome i pionowe "
+"zaczynające się w tej samej kratce mają wspólny numer. Każde słowo "
+"potrzebuje wskazówki."
 
 #: word_games/ui/game_labels.py
 msgid "Crossword"
@@ -579,91 +603,94 @@ msgstr "Klasyczna"
 
 #: word_games/ui/game_rules.py
 msgid ""
-"Write the words into the grid. A number marks the cell where a word starts. Submit "
-"when you are done: every word is checked, and a word left unfinished counts as "
-"wrong."
+"Write the words into the grid. A number marks the cell where a word starts. "
+"Submit when you are done: every word is checked, and a word left unfinished "
+"counts as wrong."
 msgstr ""
-"Wpisz słowa do siatki. Numer oznacza kratkę, w której zaczyna się słowo. Gdy "
-"skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, a nieuzupełnione "
-"liczy się jako błędne."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"Match every item on the left with the one on the right that belongs to it. Each "
-"item has exactly one partner. Submit when you are done: every answer is checked, "
-"and one left out counts as wrong."
-msgstr ""
-"Połącz każdy element po lewej z pasującym elementem po prawej. Każdy ma dokładnie "
-"jedną parę. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a "
-"pominięta liczy się jako błędna."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"Answer every question by choosing one of its options; only one is right. Submit "
-"when you are done: every answer is checked, and one left out counts as wrong."
-msgstr ""
-"Odpowiedz na każde pytanie, wybierając jedną z odpowiedzi; tylko jedna jest "
-"poprawna. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a pominięta "
-"liczy się jako błędna."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"Write the missing word into every gap of the sentences. Each gap is checked on its "
-"own. Submit when you are done: every answer is checked, and one left out counts as "
-"wrong."
-msgstr ""
-"Wpisz brakujące słowo w każdą lukę w zdaniach. Każda luka jest sprawdzana osobno. "
-"Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a pominięta liczy się "
-"jako błędna."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"All cards lie face down. Turn over two at a time to find the pairs that belong "
-"together: a pair found stays face up, and two cards that do not match turn back. "
-"Find every pair as fast as you can: your best time is your record."
-msgstr ""
-"Wszystkie karty leżą zakryte. Odkrywaj po dwie, aby znaleźć pasujące pary: "
-"znaleziona para zostaje odkryta, a dwie niepasujące karty znów się zakrywają. "
-"Znajdź wszystkie pary jak najszybciej: najlepszy czas to twój rekord."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"Write the word each clue describes. A number marks the cell where its word starts, "
-"and the clue says how many letters it has. Words cross where they share a letter. "
-"Submit when you are done: every word is checked, and a word left unfinished counts "
-"as wrong."
-msgstr ""
-"Wpisz słowo, które opisuje każde określenie. Numer oznacza kratkę, w której zaczyna "
-"się słowo, a przy określeniu podano liczbę liter. Słowa krzyżują się tam, gdzie "
-"mają wspólną literę. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie "
-"sprawdzone, a nieuzupełnione liczy się jako błędne."
-
-#: word_games/ui/game_rules.py
-msgid ""
-"There are no clues: every letter is replaced by a number, and the same number is "
-"always the same letter. A few letters are given to start with. A letter written in "
-"one cell fills every cell with its number, and the letter key shows what you have "
-"worked out. Submit when you are done: every word is checked, and a word left "
-"unfinished counts as wrong."
-msgstr ""
-"Nie ma określeń: każdą literę zastąpiono liczbą, a ta sama liczba to zawsze ta sama "
-"litera. Kilka liter podano na start. Litera wpisana w jedną kratkę wypełnia "
-"wszystkie kratki z tą samą liczbą, a klucz liter pokazuje, co już udało się "
-"odgadnąć. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, a "
+"Wpisz słowa do siatki. Numer oznacza kratkę, w której zaczyna się słowo. Gdy"
+" skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, a "
 "nieuzupełnione liczy się jako błędne."
 
 #: word_games/ui/game_rules.py
 msgid ""
-"A classic crossword: fill in every white cell. A number marks the cell where a word "
-"starts, and a word across and a word down starting in the same cell share it. The "
-"clues are listed under Across and Down. Submit when you are done: every word is "
+"Match every item on the left with the one on the right that belongs to it. "
+"Each item has exactly one partner. Submit when you are done: every answer is"
+" checked, and one left out counts as wrong."
+msgstr ""
+"Połącz każdy element po lewej z pasującym elementem po prawej. Każdy ma "
+"dokładnie jedną parę. Gdy skończysz, wyślij odpowiedzi: każda zostanie "
+"sprawdzona, a pominięta liczy się jako błędna."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Answer every question by choosing one of its options; only one is right. "
+"Submit when you are done: every answer is checked, and one left out counts "
+"as wrong."
+msgstr ""
+"Odpowiedz na każde pytanie, wybierając jedną z odpowiedzi; tylko jedna jest "
+"poprawna. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a "
+"pominięta liczy się jako błędna."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Write the missing word into every gap of the sentences. Each gap is checked "
+"on its own. Submit when you are done: every answer is checked, and one left "
+"out counts as wrong."
+msgstr ""
+"Wpisz brakujące słowo w każdą lukę w zdaniach. Każda luka jest sprawdzana "
+"osobno. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a "
+"pominięta liczy się jako błędna."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"All cards lie face down. Turn over two at a time to find the pairs that "
+"belong together: a pair found stays face up, and two cards that do not match"
+" turn back. Find every pair as fast as you can: your best time is your "
+"record."
+msgstr ""
+"Wszystkie karty leżą zakryte. Odkrywaj po dwie, aby znaleźć pasujące pary: "
+"znaleziona para zostaje odkryta, a dwie niepasujące karty znów się "
+"zakrywają. Znajdź wszystkie pary jak najszybciej: najlepszy czas to twój "
+"rekord."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Write the word each clue describes. A number marks the cell where its word "
+"starts, and the clue says how many letters it has. Words cross where they "
+"share a letter. Submit when you are done: every word is checked, and a word "
+"left unfinished counts as wrong."
+msgstr ""
+"Wpisz słowo, które opisuje każde określenie. Numer oznacza kratkę, w której "
+"zaczyna się słowo, a przy określeniu podano liczbę liter. Słowa krzyżują się"
+" tam, gdzie mają wspólną literę. Gdy skończysz, wyślij odpowiedzi: każde "
+"słowo zostanie sprawdzone, a nieuzupełnione liczy się jako błędne."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"There are no clues: every letter is replaced by a number, and the same "
+"number is always the same letter. A few letters are given to start with. A "
+"letter written in one cell fills every cell with its number, and the letter "
+"key shows what you have worked out. Submit when you are done: every word is "
 "checked, and a word left unfinished counts as wrong."
 msgstr ""
-"Klasyczna krzyżówka: wypełnij każdą białą kratkę. Numer oznacza kratkę, w której "
-"zaczyna się słowo, a słowo poziome i pionowe zaczynające się w tej samej kratce "
-"mają wspólny numer. Określenia są podane w grupach Poziomo i Pionowo. Gdy "
-"skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, a nieuzupełnione "
-"liczy się jako błędne."
+"Nie ma określeń: każdą literę zastąpiono liczbą, a ta sama liczba to zawsze "
+"ta sama litera. Kilka liter podano na start. Litera wpisana w jedną kratkę "
+"wypełnia wszystkie kratki z tą samą liczbą, a klucz liter pokazuje, co już "
+"udało się odgadnąć. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie "
+"sprawdzone, a nieuzupełnione liczy się jako błędne."
+
+#: word_games/ui/game_rules.py
+msgid ""
+"A classic crossword: fill in every white cell. A number marks the cell where"
+" a word starts, and a word across and a word down starting in the same cell "
+"share it. The clues are listed under Across and Down. Submit when you are "
+"done: every word is checked, and a word left unfinished counts as wrong."
+msgstr ""
+"Klasyczna krzyżówka: wypełnij każdą białą kratkę. Numer oznacza kratkę, w "
+"której zaczyna się słowo, a słowo poziome i pionowe zaczynające się w tej "
+"samej kratce mają wspólny numer. Określenia są podane w grupach Poziomo i "
+"Pionowo. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, "
+"a nieuzupełnione liczy się jako błędne."
 
 #: word_games/ui/memory/editor.kv
 msgid "Word"
@@ -751,23 +778,24 @@ msgstr "Obie karty pary pokazują to samo słowo. Każde słowo wpisz raz."
 
 #: word_games/ui/memory/editor.py
 msgid ""
-"The cards of a pair show two words that belong together: for example a word and its "
-"synonym (big, large) or a verb and its other form (go, went)."
+"The cards of a pair show two words that belong together: for example a word "
+"and its synonym (big, large) or a verb and its other form (go, went)."
 msgstr ""
-"Karty pary pokazują dwa słowa, które do siebie pasują: na przykład słowo i jego "
-"synonim (big, large) albo czasownik i jego inną formę (go, went)."
+"Karty pary pokazują dwa słowa, które do siebie pasują: na przykład słowo i "
+"jego synonim (big, large) albo czasownik i jego inną formę (go, went)."
 
 #: word_games/ui/memory/editor.py
 msgid ""
-"One card of a pair shows a word, the other a PNG or JPG picture of it. Large "
-"pictures are shrunk and compressed."
+"One card of a pair shows a word, the other a PNG or JPG picture of it. Large"
+" pictures are shrunk and compressed."
 msgstr ""
-"Jedna karta pary pokazuje słowo, a druga obrazek PNG lub JPG. Duże obrazki są "
-"zmniejszane i kompresowane."
+"Jedna karta pary pokazuje słowo, a druga obrazek PNG lub JPG. Duże obrazki "
+"są zmniejszane i kompresowane."
 
 #: word_games/ui/memory/editor.py
 msgid ""
-"The cards are shuffled once, when you save. Every play has them in the same places."
+"The cards are shuffled once, when you save. Every play has them in the same "
+"places."
 msgstr ""
 "Karty są tasowane raz, przy zapisie. W każdej rozgrywce leżą w tych samych "
 "miejscach."
@@ -778,11 +806,11 @@ msgstr "Karty są tasowane od nowa przed każdą rozgrywką."
 
 #: word_games/ui/memory/editor.py
 msgid ""
-"The cards stay where you put them. Drag a card onto another to swap them, or click "
-"one and then the other."
+"The cards stay where you put them. Drag a card onto another to swap them, or"
+" click one and then the other."
 msgstr ""
-"Karty leżą tam, gdzie je położysz. Przeciągnij kartę na inną, aby je zamienić, albo "
-"kliknij jedną, a potem drugą."
+"Karty leżą tam, gdzie je położysz. Przeciągnij kartę na inną, aby je "
+"zamienić, albo kliknij jedną, a potem drugą."
 
 #: word_games/ui/memory/editor.py
 #, python-brace-format
@@ -792,11 +820,11 @@ msgstr "Dodawanie {file}…"
 #: word_games/ui/memory/editor.py
 #, python-brace-format
 msgid ""
-"This game takes {size} MB because of its pictures, which makes it hard to send. "
-"Smaller pictures are better. Save it anyway?"
+"This game takes {size} MB because of its pictures, which makes it hard to "
+"send. Smaller pictures are better. Save it anyway?"
 msgstr ""
-"Ta gra zajmuje przez obrazki {size} MB, więc trudno będzie ją wysłać. Lepiej użyć "
-"mniejszych obrazków. Zapisać mimo to?"
+"Ta gra zajmuje przez obrazki {size} MB, więc trudno będzie ją wysłać. Lepiej"
+" użyć mniejszych obrazków. Zapisać mimo to?"
 
 #: word_games/ui/memory/editor.py
 msgid "Save anyway"
@@ -922,6 +950,11 @@ msgid "New game: {game}"
 msgstr "Nowa gra: {game}"
 
 #: word_games/ui/screens/editor.py
+#, python-brace-format
+msgid "Edit game: {game}"
+msgstr "Edycja gry: {game}"
+
+#: word_games/ui/screens/editor.py
 msgid "The content editor for this game is not available yet."
 msgstr "Edytor treści tej gry nie jest jeszcze dostępny."
 
@@ -942,10 +975,14 @@ msgstr "Ta gra nie jest jeszcze dostępna."
 msgid "This game cannot be opened: {error}"
 msgstr "Nie można otworzyć tej gry: {error}"
 
-#: word_games/ui/screens/saved_games.kv word_games/ui/screens/student_home.kv
-#: word_games/ui/screens/teacher_home.kv
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+#: word_games/ui/screens/student_home.kv
 msgid "Play"
 msgstr "Graj"
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Edit"
+msgstr "Edytuj"
 
 #: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
 msgid "Remove"
@@ -963,6 +1000,10 @@ msgstr "Zapisano"
 #: word_games/ui/screens/saved_games.kv
 msgid "Status"
 msgstr "Status"
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Filter by title"
+msgstr "Filtruj po tytule"
 
 #: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
 msgid "Not played yet"
@@ -984,8 +1025,13 @@ msgstr "Szukanie zapisanych gier…"
 #, python-brace-format
 msgid "Remove “{title}”? This deletes {file} from {folder} and cannot be undone."
 msgstr ""
-"Usunąć „{title}”? Plik {file} zostanie usunięty z folderu {folder} i nie da się "
-"tego cofnąć."
+"Usunąć „{title}”? Plik {file} zostanie usunięty z folderu {folder} i nie da "
+"się tego cofnąć."
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "No game has “{phrase}” in its title."
+msgstr "Żadna gra nie ma w tytule „{phrase}”."
 
 #: word_games/ui/screens/saved_games.py
 #, python-brace-format
@@ -1036,6 +1082,10 @@ msgstr "Stosuje rozmiar i kolor kursora z ustawień komputera."
 #: word_games/ui/screens/student_home.kv word_games/ui/screens/teacher_home.kv
 msgid "Word Games"
 msgstr "Gry słowne"
+
+#: word_games/ui/screens/teacher_games.py word_games/ui/screens/teacher_home.kv
+msgid "Play & Edit"
+msgstr "Graj i edytuj"
 
 #: word_games/ui/memory/picture_chooser.kv word_games/ui/widgets.kv
 msgid "Cancel"

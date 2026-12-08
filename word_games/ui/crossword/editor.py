@@ -20,9 +20,20 @@ from kivy.properties import (
 )
 from kivy.uix.boxlayout import BoxLayout
 
-from word_games.assignment.controller import export_assignment, require_title
+from word_games.assignment.authoring import (
+    EditableGame,
+    OpenedGame,
+    export_assignment,
+    find_export_target,
+)
+from word_games.assignment.controller import require_title
 from word_games.error import CrosswordEditError, MissingTitleError
-from word_games.game.crossword import Cell, CrosswordLayout, Direction
+from word_games.game.crossword import (
+    Cell,
+    Crossword,
+    CrosswordLayout,
+    Direction,
+)
 from word_games.game.crossword_draft import (
     DIRECTION_NAMES,
     DIRECTIONS,
@@ -39,6 +50,7 @@ from word_games.game.crossword_draft import (
     number_words,
     place_letter,
     renumber,
+    reopen_crossword,
     resize,
     set_clue,
     set_layout,
@@ -49,7 +61,6 @@ from word_games.game.crossword_draft import (
 )
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
-from word_games.io_ import locate_export_file
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
@@ -111,11 +122,19 @@ class CrosswordEditor(BoxLayout):
         super().__init__(**kwargs)
         self._listed: object = None
         self._rows: list[WordRow] = []
+        self._opened: OpenedGame | None = None
         self.bind(layout=self._apply_layout)
         self._apply_layout()
         self._refresh_word_list()
         self._saved = self._take_snapshot()
         self._saving = self._saved
+
+    def open_game(self, saved: EditableGame, crossword: Crossword) -> None:
+        self._opened = saved.source
+        self.layout = crossword.layout
+        self.draft = reopen_crossword(crossword)
+        self.assignment_title = saved.source.title
+        self._saved = self._take_snapshot()
 
     def has_unsaved_changes(self) -> bool:
         """The grid, clues or title differ from what was last saved; a new
@@ -305,9 +324,9 @@ class CrosswordEditor(BoxLayout):
         # What is saved is what was there now, whatever changes meanwhile.
         self._saving = self._take_snapshot()
         run_in_background(
-            partial(_find_existing_export, title),
-            on_done=lambda found: self._confirm_and_export(
-                title, content, *found
+            partial(find_export_target, title, self._opened),
+            on_done=lambda target: self._confirm_and_export(
+                title, content, *target
             ),
             on_error=self._report_save_failure,
         )
@@ -317,10 +336,10 @@ class CrosswordEditor(BoxLayout):
         title: str,
         content: dict[str, object],
         path: Path,
-        exists: bool,  # noqa: FBT001
+        replaces_another: bool,  # noqa: FBT001
     ) -> None:
         export = partial(self._export, title, content, path)
-        if not exists:
+        if not replaces_another:
             export()
             return
         self.saving = False
@@ -348,6 +367,8 @@ class CrosswordEditor(BoxLayout):
     def _report_saved(self, path: Path) -> None:
         self.saving = False
         self._saved = self._saving
+        if self._opened is not None:
+            self._opened = OpenedGame(path, self._saving[1])
         self.hint = " ".join(
             (
                 _("Saved to {path}.").format(path=path),
@@ -379,11 +400,6 @@ class CrosswordEditor(BoxLayout):
             return False
         self.hint = ""
         return True
-
-
-def _find_existing_export(title: str) -> tuple[Path, bool]:
-    path = locate_export_file(title)
-    return path, path.exists()
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))

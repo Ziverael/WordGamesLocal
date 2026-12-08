@@ -180,7 +180,7 @@ def test_large_game_is_saved_when_confirmed(
     editor.save()
 
     # then
-    assert run_in_background.call_args.args[0].args == ("Pets",)
+    assert run_in_background.call_args.args[0].args == ("Pets", None)
 
 
 def test_existing_file_asks_before_replacing(
@@ -188,7 +188,7 @@ def test_existing_file_asks_before_replacing(
 ):
     # when
     editor._confirm_and_export(
-        "Pets", {}, [], Path("/g/Pets.json"), exists=True
+        "Pets", {}, [], Path("/g/Pets.json"), replaces_another=True
     )
 
     # then

@@ -186,6 +186,24 @@
             rectangle: (*self.pos, *self.size)
             width: dp(1.5) if self.focus else dp(1)
 
+<SearchField>:
+    multiline: False
+    write_tab: False
+    font_size: "16sp"
+    # Room for the magnifying glass on the left.
+    padding: dp(40), dp(10), dp(10), dp(10)
+    # Handmade magnifier glass
+    canvas.after:
+        Color:
+            rgba: palette.accent if self.focus else palette.text_muted
+        Line:
+            circle: self.x + dp(18), self.center_y + dp(2), dp(6)
+            width: dp(1.4)
+        Line:
+            points: [self.x + dp(22.5), self.center_y - dp(2.5), self.x + dp(28), self.center_y - dp(8)]
+            width: dp(1.8)
+            cap: "round"
+
 <ConfirmPrompt>:
     size_hint: None, None
     size: dp(440), dp(200)

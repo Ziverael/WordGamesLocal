@@ -1,9 +1,11 @@
+from unittest.mock import Mock
+
 import pytest
 from pytest_mock import MockFixture
 
 from word_games.assignment import controller as _controller
 from word_games.assignment import protection as _protection
-from word_games.assignment.model import Effort, Progress
+from word_games.assignment.model import Effort, Progress, SavedGame
 from word_games.game.model import GameType
 
 
@@ -119,3 +121,30 @@ def test_record_is_the_time_of_a_full_score(assignment, progress, expected):
 
     # then
     assert record == expected
+
+
+@pytest.mark.parametrize(
+    ("phrase", "expected"),
+    [
+        pytest.param("", ["Big cats", "Żywność", "The Cat"], id="nothing"),
+        pytest.param("cat", ["Big cats", "The Cat"], id="any-part"),
+        pytest.param("BIG C", ["Big cats"], id="phrase-in-any-case"),
+        pytest.param("cats big", [], id="words-in-another-order"),
+        pytest.param("  the ", ["The Cat"], id="spaces-around"),
+        pytest.param("żYWN", ["Żywność"], id="polish"),
+        pytest.param("z\u0307yw", ["Żywność"], id="letter-in-two-characters"),
+        pytest.param(".*", [], id="not-a-pattern"),
+    ],
+)
+def test_games_are_filtered_by_a_phrase_in_the_title(phrase, expected):
+    # given
+    games = [
+        Mock(spec=SavedGame, title=title)
+        for title in ("Big cats", "Żywność", "The Cat")
+    ]
+
+    # when
+    matching = _controller.filter_by_title(games, phrase)
+
+    # then
+    assert [game.title for game in matching] == expected

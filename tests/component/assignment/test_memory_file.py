@@ -4,6 +4,7 @@ import pytest
 from PIL import Image
 from pytest_mock import MockerFixture
 
+from word_games.assignment import authoring as _authoring
 from word_games.assignment import controller as _controller
 from word_games.assignment.model import Effort, Progress
 from word_games.assignment.protection import seal_answer_key
@@ -43,7 +44,7 @@ def game_file(
             for word, picture in zip(("sun", "sea"), pictures, strict=True)
         ],
     }
-    return _controller.export_assignment(
+    return _authoring.export_assignment(
         "Nature", GameType.memory, content, tmp_path / "Nature.json", pictures
     )
 

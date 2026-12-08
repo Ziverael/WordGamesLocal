@@ -4,6 +4,10 @@ An entry shows its title and best score; pressing it unfolds the game type,
 the subtype with its icon, and the date the file appeared on this computer.
 The bar on its left tells not played, completed and perfect games apart.
 Reading the folder and deleting files run in the background.
+
+Typing in the search field leaves only the games with that phrase in their
+title. The teacher client adds editing (see
+`word_games.ui.screens.teacher_games`).
 """
 
 from functools import partial
@@ -20,7 +24,11 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.screenmanager import Screen
 
-from word_games.assignment.controller import list_saved_games, remove_saved_game
+from word_games.assignment.controller import (
+    filter_by_title,
+    list_saved_games,
+    remove_saved_game,
+)
 from word_games.assignment.model import (
     PlayStatus,
     SavedGame,
@@ -69,21 +77,29 @@ class SavedGameEntry(BoxLayout):
     icon = StringProperty()
     saved_on = StringProperty()
     expanded = BooleanProperty(defaultvalue=False)
+    editable = BooleanProperty(defaultvalue=False)
 
-    __events__ = ("on_play", "on_remove")
+    __events__ = ("on_play", "on_edit", "on_remove")
 
     def on_play(self) -> None: ...
+
+    def on_edit(self) -> None: ...
 
     def on_remove(self) -> None: ...
 
 
 class SavedGamesScreen(Screen):
+    heading = StringProperty(N_("Play"))
+    editable = BooleanProperty(defaultvalue=False)
+    phrase = StringProperty()
     message = StringProperty()
     loading = BooleanProperty(defaultvalue=False)
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
         self._cache: dict[Path, SavedGameWithChecksum] = {}
+        self._listed = SavedGames([], [])
+        self._entries: dict[Path, SavedGameEntry] = {}
 
     def on_pre_enter(self, *_args: object) -> None:
         self.refresh()
@@ -100,6 +116,9 @@ class SavedGamesScreen(Screen):
         player = self.manager.get_screen(SharedRoute.player)
         player.open_game(entry.path)
         self.manager.show(SharedRoute.player)
+
+    def edit(self, entry: SavedGameEntry) -> None:
+        """Only for a screen that is `editable`."""
 
     def confirm_removal(self, entry: SavedGameEntry) -> None:
         prompt = ConfirmPrompt(
@@ -125,16 +144,39 @@ class SavedGamesScreen(Screen):
 
     def _show_games(self, saved: SavedGames) -> None:
         self.loading = False
-        container = self.ids.games
-        container.clear_widgets()
-        for game in saved.games:
-            entry = build_entry(game)
-            entry.bind(
-                on_play=self.play,
-                on_remove=self.confirm_removal,
+        self._listed = saved
+        self._entries = {
+            game.path: self._build_entry(game) for game in saved.games
+        }
+        self._show_matching()
+
+    def _build_entry(self, game: SavedGame) -> SavedGameEntry:
+        entry = build_entry(game)
+        entry.editable = self.editable
+        entry.bind(
+            on_play=self.play,
+            on_edit=self.edit,
+            on_remove=self.confirm_removal,
+        )
+        return entry
+
+    def on_phrase(self, *_args: object) -> None:
+        self._show_matching()
+
+    def _show_matching(self) -> None:
+        """Entries are kept, so one that was unfolded stays so."""
+        matching = filter_by_title(self._listed.games, self.phrase)
+        self.ids.games.clear_widgets()
+        for game in matching:
+            self.ids.games.add_widget(self._entries[game.path])
+        if self._listed.games and not matching:
+            self.message = _("No game has “{phrase}” in its title.").format(
+                phrase=self.phrase.strip()
             )
-            container.add_widget(entry)
-        self.message = describe_listing(saved, locate_saved_games_folder())
+        else:
+            self.message = describe_listing(
+                self._listed, locate_saved_games_folder()
+            )
 
     def _report_failure(self, error: Exception) -> None:
         self.loading = False

@@ -146,8 +146,8 @@ def test_save_with_title_and_clues_checks_the_target_in_the_background(
     # then
     assert (editor.saving, task.func, task.args) == (
         True,
-        _editor._find_existing_export,
-        ("Animals",),
+        _editor.find_export_target,
+        ("Animals", None),
     )
 
 
@@ -161,7 +161,7 @@ def test_existing_file_asks_before_exporting(
 ):
     # when
     editor._confirm_and_export(
-        "Animals", {}, tmp_path / "Animals.json", exists=True
+        "Animals", {}, tmp_path / "Animals.json", replaces_another=True
     )
 
     # then
@@ -173,7 +173,7 @@ def test_confirming_the_prompt_exports(
 ):
     # given
     editor._confirm_and_export(
-        "Animals", {}, tmp_path / "Animals.json", exists=True
+        "Animals", {}, tmp_path / "Animals.json", replaces_another=True
     )
     prompt = open_prompt.call_args.args[0]
 

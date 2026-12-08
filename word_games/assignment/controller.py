@@ -4,6 +4,7 @@ Teachers test an assignment through the same sealed path students use,
 so "run locally" exercises exactly what will be exported.
 """
 
+import unicodedata
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -169,20 +170,6 @@ def require_title(title: str) -> str:
     return stripped
 
 
-def export_assignment(
-    title: str,
-    game_type: GameType,
-    authored_content: object,
-    path: Path,
-    pictures: Iterable[Picture] = (),
-) -> Path:
-    assignment = create_assignment(
-        require_title(title), game_type, authored_content, pictures
-    )
-    save_assignment(assignment, path)
-    return path
-
-
 def list_saved_games(
     folder: Path, cache: dict[Path, SavedGameWithChecksum]
 ) -> SavedGames:
@@ -228,6 +215,17 @@ def find_play_status(assignment: Assignment) -> PlayStatus:
     if assignment.progress.best == assignment.total:
         return PlayStatus.perfect
     return PlayStatus.completed
+
+
+def filter_by_title(games: Iterable[SavedGame], phrase: str) -> list[SavedGame]:
+    """Games with the phrase anywhere in the title, upper or lower case."""
+    wanted = _fold_text(phrase.strip())
+    return [game for game in games if wanted in _fold_text(game.title)]
+
+
+def _fold_text(text: str) -> str:
+    """An accented letter can be written as one character or as two."""
+    return unicodedata.normalize("NFC", text).casefold()
 
 
 def sort_saved_games(games: list[SavedGame]) -> list[SavedGame]:

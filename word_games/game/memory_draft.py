@@ -196,6 +196,30 @@ def build_memory(draft: MemoryDraft) -> Memory:
     )
 
 
+def reopen_memory(game: Memory) -> MemoryDraft:
+    """The draft `build_memory` made the game from, without what the
+    variant did not use."""
+    return MemoryDraft(
+        variant=game.variant,
+        order=game.order,
+        pairs=tuple(
+            DraftPair(
+                key,
+                word=pair.first.text or "",
+                match=(pair.second.text or "")
+                if game.variant is MemoryVariant.two_words
+                else "",
+                picture=pair.second.picture,
+            )
+            for key, pair in enumerate(game.pairs)
+        ),
+        layout=tuple(
+            CardKey(position // 2, is_second=bool(position % 2))
+            for position in game.positions
+        ),
+    )
+
+
 def _is_empty(pair: DraftPair, variant: MemoryVariant) -> bool:
     match variant:
         case MemoryVariant.same_word:

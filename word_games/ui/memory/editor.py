@@ -22,13 +22,18 @@ from kivy.properties import (
 )
 from kivy.uix.boxlayout import BoxLayout
 
+from word_games.assignment.authoring import (
+    EditableGame,
+    OpenedGame,
+    export_assignment,
+    find_export_target,
+)
 from word_games.assignment.controller import (
     LARGE_GAME_BYTES,
-    export_assignment,
     require_title,
 )
 from word_games.error import GameEditorError
-from word_games.game.memory import CardOrder, MemoryVariant
+from word_games.game.memory import CardOrder, Memory, MemoryVariant
 from word_games.game.memory_draft import (
     CardKey,
     MemoryDraft,
@@ -39,6 +44,7 @@ from word_games.game.memory_draft import (
     list_pictures,
     read_face,
     remove_pair,
+    reopen_memory,
     set_match,
     set_order,
     set_picture,
@@ -50,7 +56,6 @@ from word_games.game.memory_draft import (
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.i18n import gettext_noop as N_
-from word_games.io_ import locate_export_file
 from word_games.picture import (
     Picture,
     PictureName,
@@ -151,10 +156,22 @@ class MemoryEditor(BoxLayout):
         self._textures: dict[PictureName, Texture] = {}
         self._rows: dict[PairKey, PairRow] = {}
         self._folder: Path | None = None
+        self._opened: OpenedGame | None = None
         super().__init__(**kwargs)
         self._show_draft()
         self._saved = self._take_snapshot()
         self._saving = self._saved
+
+    def open_game(self, saved: EditableGame, game: Memory) -> None:
+        self._opened = saved.source
+        self._pictures = dict(saved.pictures)
+        self._textures = {
+            name: build_texture(pixels)
+            for name, pixels in saved.previews.items()
+        }
+        self.draft = reopen_memory(game)
+        self.assignment_title = saved.source.title
+        self._saved = self._take_snapshot()
 
     def has_unsaved_changes(self) -> bool:
         return self._take_snapshot() != self._saved
@@ -320,9 +337,9 @@ class MemoryEditor(BoxLayout):
     ) -> None:
         self.saving = True
         run_in_background(
-            partial(_find_existing_export, title),
-            on_done=lambda found: self._confirm_and_export(
-                title, content, pictures, *found
+            partial(find_export_target, title, self._opened),
+            on_done=lambda target: self._confirm_and_export(
+                title, content, pictures, *target
             ),
             on_error=self._report_save_failure,
         )
@@ -333,10 +350,10 @@ class MemoryEditor(BoxLayout):
         content: dict[str, object],
         pictures: list[Picture],
         path: Path,
-        exists: bool,  # noqa: FBT001
+        replaces_another: bool,  # noqa: FBT001
     ) -> None:
         export = partial(self._export, title, content, pictures, path)
-        if not exists:
+        if not replaces_another:
             export()
             return
         self.saving = False
@@ -372,6 +389,8 @@ class MemoryEditor(BoxLayout):
     def _report_saved(self, path: Path) -> None:
         self.saving = False
         self._saved = self._saving
+        if self._opened is not None:
+            self._opened = OpenedGame(path, self._saving[1])
         self.hint = _("Saved to {path}.").format(path=path)
 
     def _report_save_failure(self, error: Exception) -> None:
@@ -398,11 +417,6 @@ class MemoryEditor(BoxLayout):
 def _prepare_picture(path: Path) -> tuple[Picture, PixelData]:
     picture = compress_picture(path)
     return picture, decode_picture(picture.data, MAX_CARD_PIXELS)
-
-
-def _find_existing_export(title: str) -> tuple[Path, bool]:
-    path = locate_export_file(title)
-    return path, path.exists()
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))
