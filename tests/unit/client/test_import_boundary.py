@@ -15,7 +15,9 @@ STUDENT_ENTRY_POINT = "word_games.student.main"
 TEACHER_ENTRY_POINT = "word_games.teacher.main"
 TEACHER_ONLY_MODULES: tuple[str, ...] = (
     "word_games.teacher",
+    "word_games.assignment.authoring",
     "word_games.ui.screens.editor",
+    "word_games.ui.screens.teacher_games",
     "word_games.ui.crossword",
     "word_games.ui.memory",
     "word_games.ui.screens.game_picker",

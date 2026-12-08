@@ -1,6 +1,7 @@
 import pytest
 from pytest_mock import MockerFixture
 
+from word_games.assignment import authoring as _authoring
 from word_games.assignment import controller as _controller
 from word_games.assignment import storage as _storage
 from word_games.assignment.protection import seal_answer_key
@@ -43,7 +44,7 @@ def test_exported_file_loads_back_without_plain_answers(
     path = tmp_path / "Word Games" / "Animals.json"
 
     # when
-    _controller.export_assignment(
+    _authoring.export_assignment(
         "  Animals ", GameType.crossword, crossword_content, path
     )
     loaded = _storage.load_assignment(path)
@@ -56,7 +57,7 @@ def test_exported_file_loads_back_without_plain_answers(
 def test_export_without_a_title_is_refused(tmp_path, crossword_content):
     # when
     with pytest.raises(MissingTitleError) as error:
-        _controller.export_assignment(
+        _authoring.export_assignment(
             "   ", GameType.crossword, crossword_content, tmp_path / "x.json"
         )
 

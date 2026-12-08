@@ -20,6 +20,10 @@ class CrosswordEditError(GameEditorError):
 class MissingTitleError(GameEditorError): ...
 
 
+class NotEditableError(GameEditorError):
+    """A saved game whose answers this computer does not have."""
+
+
 class MemoryEditError(GameEditorError):
     """A memory game that is not ready to save; the message explains why."""
 

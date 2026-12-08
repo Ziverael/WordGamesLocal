@@ -462,6 +462,29 @@ def build_crossword(draft: CrosswordDraft) -> Crossword:
     )
 
 
+def reopen_crossword(crossword: Crossword) -> CrosswordDraft:
+    """The draft `build_crossword` made the crossword from."""
+    entries = sorted(
+        crossword.entries, key=lambda entry: (entry.number, entry.direction)
+    )
+    keys = [((entry.row, entry.column), entry.direction) for entry in entries]
+    return CrosswordDraft(
+        size=GridSize(crossword.rows, crossword.columns),
+        layout=crossword.layout,
+        letters={
+            cell: letter
+            for entry in entries
+            for cell, letter in entry.iter_cells()
+        },
+        order=tuple(keys),
+        clues={
+            key: entry.clue for key, entry in zip(keys, entries, strict=True)
+        },
+        codes=dict(crossword.codes),
+        starters=frozenset(crossword.starters),
+    )
+
+
 def _raise_if_clues_missing(
     draft: CrosswordDraft, numbered: Iterable[DraftEntry]
 ) -> None:

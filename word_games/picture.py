@@ -69,12 +69,15 @@ def measure_pictures(pictures: Iterable[Picture]) -> int:
     )
 
 
-def unpack_picture(encoded: EncodedPicture, max_side: int) -> PixelData:
+def restore_picture(name: PictureName, encoded: EncodedPicture) -> Picture:
     try:
-        data = b64decode(encoded, validate=True)
+        return Picture(name, b64decode(encoded, validate=True))
     except ValueError as error:
         raise InvalidPictureError(_describe_unreadable()) from error
-    return decode_picture(data, max_side)
+
+
+def unpack_picture(encoded: EncodedPicture, max_side: int) -> PixelData:
+    return decode_picture(restore_picture("", encoded).data, max_side)
 
 
 def compress_picture(path: Path) -> Picture:

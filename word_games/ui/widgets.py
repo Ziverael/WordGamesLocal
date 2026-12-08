@@ -146,6 +146,10 @@ class TextField(HoverBehavior, TextInput):
     cursor_shape = CursorShape.text
 
 
+class SearchField(TextField):
+    """A text field with a magnifying glass, drawn in `widgets.kv`."""
+
+
 class PillButton(HoverBehavior, ButtonBehavior, Label):
     selected = BooleanProperty(defaultvalue=False)
     primary = BooleanProperty(defaultvalue=False)

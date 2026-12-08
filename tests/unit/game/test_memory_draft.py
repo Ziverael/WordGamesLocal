@@ -251,3 +251,19 @@ def test_only_pictures_in_use_are_saved(variant, expected):
 
     # then
     assert pictures == expected
+
+
+@pytest.mark.parametrize("order", list(CardOrder))
+@pytest.mark.parametrize("variant", list(MemoryVariant))
+def test_reopened_game_builds_the_same_game(variant, order):
+    # given
+    draft = write(
+        variant, ("cat", "kitty", PICTURE), ("dog", "hound", OTHER_PICTURE)
+    )
+    game = _memory_draft.build_memory(_memory_draft.set_order(draft, order))
+
+    # when
+    reopened = _memory_draft.reopen_memory(game)
+
+    # then
+    assert _memory_draft.build_memory(reopened) == game

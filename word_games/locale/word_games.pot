@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 20:38+0100\n"
+"POT-Creation-Date: 2026-12-08 19:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,18 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#: word_games/assignment/authoring.py
+#, python-brace-format
+msgid ""
+"“{title}” cannot be edited: it was made on another computer or with an older"
+" version of the program, and the answers in a game file cannot be read back."
+msgstr ""
+
+#: word_games/assignment/authoring.py
+#, python-brace-format
+msgid "“{title}” cannot be edited: the program's own copy of it is damaged."
+msgstr ""
 
 #: word_games/assignment/controller.py
 msgid "Add a title before saving."
@@ -862,6 +874,11 @@ msgid "New game: {game}"
 msgstr ""
 
 #: word_games/ui/screens/editor.py
+#, python-brace-format
+msgid "Edit game: {game}"
+msgstr ""
+
+#: word_games/ui/screens/editor.py
 msgid "The content editor for this game is not available yet."
 msgstr ""
 
@@ -882,9 +899,13 @@ msgstr ""
 msgid "This game cannot be opened: {error}"
 msgstr ""
 
-#: word_games/ui/screens/saved_games.kv word_games/ui/screens/student_home.kv
-#: word_games/ui/screens/teacher_home.kv
+#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
+#: word_games/ui/screens/student_home.kv
 msgid "Play"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Edit"
 msgstr ""
 
 #: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
@@ -902,6 +923,10 @@ msgstr ""
 
 #: word_games/ui/screens/saved_games.kv
 msgid "Status"
+msgstr ""
+
+#: word_games/ui/screens/saved_games.kv
+msgid "Filter by title"
 msgstr ""
 
 #: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
@@ -923,6 +948,11 @@ msgstr ""
 #: word_games/ui/screens/saved_games.py
 #, python-brace-format
 msgid "Remove “{title}”? This deletes {file} from {folder} and cannot be undone."
+msgstr ""
+
+#: word_games/ui/screens/saved_games.py
+#, python-brace-format
+msgid "No game has “{phrase}” in its title."
 msgstr ""
 
 #: word_games/ui/screens/saved_games.py
@@ -973,6 +1003,10 @@ msgstr ""
 
 #: word_games/ui/screens/student_home.kv word_games/ui/screens/teacher_home.kv
 msgid "Word Games"
+msgstr ""
+
+#: word_games/ui/screens/teacher_games.py word_games/ui/screens/teacher_home.kv
+msgid "Play & Edit"
 msgstr ""
 
 #: word_games/ui/memory/picture_chooser.kv word_games/ui/widgets.kv

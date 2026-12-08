@@ -202,10 +202,11 @@ def release(click: Click) -> None:
     click.grab_current = None
 
 
-@pytest.mark.parametrize("label", ["Play", "Remove"])
+@pytest.mark.parametrize("label", ["Play", "Edit", "Remove"])
 def test_entry_buttons_take_clicks_when_folded(label):
     # given
     entry = _saved_games.build_entry(saved_game())
+    entry.editable = True
     entry.size = (800, entry.minimum_height)
     for _ in range(5):
         Clock.tick()
@@ -215,7 +216,7 @@ def test_entry_buttons_take_clicks_when_folded(label):
         if isinstance(child, PillButton) and child.text == label
     )
     pressed = Mock()
-    entry.bind(on_play=pressed, on_remove=pressed)
+    entry.bind(on_play=pressed, on_edit=pressed, on_remove=pressed)
     click = Click("test", 1, button.center)
 
     # when
@@ -249,3 +250,56 @@ def test_memory_shows_its_record_time(best, effort, expected):
 
     # then
     assert score == expected
+
+
+@pytest.fixture
+def listing(run_in_background) -> _saved_games.SavedGamesScreen:
+    screen = _saved_games.SavedGamesScreen()
+    games = [
+        saved_game()._replace(title=title, path=Path(f"/games/{title}.json"))
+        for title in ("Animals", "Big cats")
+    ]
+    screen._show_games(SavedGames(games, []))
+    return screen
+
+
+def list_titles(screen: _saved_games.SavedGamesScreen) -> list[str]:
+    return [entry.title for entry in reversed(screen.ids.games.children)]
+
+
+@pytest.mark.parametrize(
+    ("phrase", "expected"),
+    [
+        pytest.param("CAT", (["Big cats"], ""), id="some"),
+        pytest.param("", (["Animals", "Big cats"], ""), id="cleared"),
+        pytest.param("dog", ([], "No game has “dog” in its title."), id="none"),
+    ],
+)
+def test_search_field_filters_the_list(listing, phrase, expected):
+    # given
+    listing.ids.search.text = "animals"
+
+    # when
+    listing.ids.search.text = phrase
+
+    # then
+    assert (list_titles(listing), listing.message) == expected
+
+
+def test_filter_stays_when_the_list_is_read_again(listing):
+    # given
+    listing.ids.search.text = "cat"
+
+    # when
+    listing._show_games(listing._listed)
+
+    # then
+    assert list_titles(listing) == ["Big cats"]
+
+
+def test_students_cannot_edit(listing):
+    # then
+    assert (
+        listing.heading,
+        [entry.editable for entry in listing.ids.games.children],
+    ) == ("Play", [False, False])

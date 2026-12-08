@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from kivy.lang import Builder
 from kivy.properties import ObjectProperty, StringProperty
@@ -7,7 +6,9 @@ from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 from kivy.uix.widget import Widget
 
-from word_games.game.crossword import CrosswordLayout
+from word_games.assignment.authoring import EditableGame
+from word_games.game.crossword import Crossword, CrosswordLayout
+from word_games.game.memory import Memory
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
@@ -21,16 +22,58 @@ from word_games.ui.memory.editor import MemoryEditor
 from word_games.ui.palette import palette
 
 
-if TYPE_CHECKING:
-    from kivy.uix.boxlayout import BoxLayout
-
-
 class EditorScreen(Screen):
     heading = StringProperty()
     selection = ObjectProperty(None, allownone=True)
 
     def describe_unsaved_work(self) -> str | None:
-        editor = next(
+        editor = self._find_editor()
+        if editor is None or not editor.has_unsaved_changes():
+            return None
+        return _("This game has changes that are not saved.")
+
+    def edit_new_game(self, selection: GameSelection) -> None:
+        heading = _("New game: {game}").format(
+            game=describe_selection(selection)
+        )
+        self._show_editor(
+            selection, self._build_game_editor(selection), heading, title=""
+        )
+
+    def edit_saved_game(self, saved: EditableGame) -> None:
+        editor: CrosswordEditor | MemoryEditor
+        match saved.game:
+            case Crossword() as crossword:
+                selection = GameSelection(GameType.crossword, crossword.layout)
+                editor = _build_crossword_editor(selection)
+                editor.open_game(saved, crossword)
+            case Memory() as memory:
+                selection = GameSelection(GameType.memory)
+                editor = MemoryEditor()
+                editor.open_game(saved, memory)
+            case _:
+                # No other game has an editor that could have saved it.
+                return
+        heading = _("Edit game: {game}").format(
+            game=describe_selection(selection)
+        )
+        self._show_editor(selection, editor, heading, saved.source.title)
+
+    def _show_editor(
+        self, selection: GameSelection, editor: Widget, heading: str, title: str
+    ) -> None:
+        """The title is written before the editor follows the field, so
+        the last game's editor does not hand its title on."""
+        self.selection = selection
+        self.heading = heading
+        self.ids.title.text = title
+        if isinstance(editor, CrosswordEditor | MemoryEditor):
+            self.ids.title.bind(text=editor.setter("assignment_title"))
+        self.ids.content.clear_widgets()
+        self.ids.content.add_widget(editor)
+
+    def _find_editor(self) -> CrosswordEditor | MemoryEditor | None:
+        return next(
             (
                 child
                 for child in self.ids.content.children
@@ -38,40 +81,27 @@ class EditorScreen(Screen):
             ),
             None,
         )
-        if editor is None or not editor.has_unsaved_changes():
-            return None
-        return _("This game has changes that are not saved.")
-
-    def edit_new_game(self, selection: GameSelection) -> None:
-        self.selection = selection
-        self.heading = _("New game: {game}").format(
-            game=describe_selection(selection)
-        )
-        self.ids.title.text = ""
-        self.ids.content.clear_widgets()
-        self.ids.content.add_widget(self._build_game_editor(selection))
 
     def _build_game_editor(self, selection: GameSelection) -> Widget:
-        editor: None | BoxLayout = None
         match selection.game_type:
             case GameType.crossword:
-                editor = CrosswordEditor(
-                    layout=selection.subtype or CrosswordLayout.freeform,
-                    description=_(find_description(selection)),
-                )
+                return _build_crossword_editor(selection)
             case GameType.memory:
-                editor = MemoryEditor()
+                return MemoryEditor()
             case _:
-                ...
-        if editor is None:
-            return Label(
-                text=_(
-                    "The content editor for this game is not available yet."
-                ),
-                color=palette.text_muted,
-            )
-        self.ids.title.bind(text=editor.setter("assignment_title"))
-        return editor
+                return Label(
+                    text=_(
+                        "The content editor for this game is not available yet."
+                    ),
+                    color=palette.text_muted,
+                )
+
+
+def _build_crossword_editor(selection: GameSelection) -> CrosswordEditor:
+    return CrosswordEditor(
+        layout=selection.subtype or CrosswordLayout.freeform,
+        description=_(find_description(selection)),
+    )
 
 
 Builder.load_file(str(Path(__file__).with_suffix(".kv")))
