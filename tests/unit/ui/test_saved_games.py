@@ -7,7 +7,12 @@ from kivy.clock import Clock
 from kivy.input.motionevent import MotionEvent
 from pytest_mock import MockerFixture
 
-from word_games.assignment.model import PlayStatus, SavedGame, SavedGames
+from word_games.assignment.model import (
+    Effort,
+    PlayStatus,
+    SavedGame,
+    SavedGames,
+)
 from word_games.game.crossword import CrosswordLayout
 from word_games.game.model import GameType
 from word_games.ui import game_labels as _game_labels
@@ -219,3 +224,28 @@ def test_entry_buttons_take_clicks_when_folded(label):
 
     # then
     assert pressed.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("best", "effort", "expected"),
+    [
+        pytest.param(
+            9, Effort(tries=12, seconds=65), "1:05", id="every-pair-found"
+        ),
+        pytest.param(
+            4, Effort(tries=12, seconds=65), "--:--", id="some-pairs-found"
+        ),
+        pytest.param(None, None, "--:--", id="not-played"),
+    ],
+)
+def test_memory_shows_its_record_time(best, effort, expected):
+    # given
+    game = saved_game(best=best)._replace(
+        game_type=GameType.memory, effort=effort
+    )
+
+    # when
+    score = _saved_games.describe_score(game)
+
+    # then
+    assert score == expected

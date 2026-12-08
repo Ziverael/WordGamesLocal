@@ -105,7 +105,7 @@
                 color: palette.text
                 font_size: "16sp"
                 size_hint_x: None
-                width: dp(80)
+                width: max(dp(80), self.texture_size[0])
         PillButton:
             text: tr._("Play")
             primary: True

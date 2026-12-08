@@ -1,0 +1,55 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+
+<PictureChooser>:
+    size_hint: 0.8, 0.85
+    background: ""
+    background_color: palette.surface
+    overlay_color: (0, 0, 0, 0.4)
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(10)
+        Label:
+            text: tr._("Choose a picture (PNG or JPG)")
+            color: palette.text
+            bold: True
+            font_size: "18sp"
+            size_hint_y: None
+            height: dp(28)
+            halign: "left"
+            text_size: self.width, None
+        TextField:
+            id: folder
+            text: root.folder
+            multiline: False
+            size_hint_y: None
+            height: dp(40)
+            on_text_validate: root.open_folder(self.text)
+        BoxLayout:
+            # Kivy writes its file names in white, whatever the theme.
+            canvas.before:
+                Color:
+                    rgba: (0.16, 0.2, 0.24, 1)
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            FileChooserListView:
+                id: files
+                path: root.folder
+                filters: [root.is_shown]
+                on_path: root.folder = self.path
+                on_submit: root.choose(args[1])
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(12)
+            Widget:
+            PillButton:
+                text: tr._("Cancel")
+                on_release: root.dismiss()
+            PillButton:
+                text: tr._("Choose")
+                primary: True
+                on_release: root.choose(files.selection)

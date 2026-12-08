@@ -3,7 +3,7 @@ from collections.abc import Iterator
 import pytest
 
 from word_games.assignment.model import _MIN_SCRYPT_COST, ScryptParams
-from word_games.game import crossword_play
+from word_games.game import crossword_play, memory_play
 from word_games.game.crossword import Crossword
 from word_games.game.model import PublicContent
 from word_games.i18n import SOURCE_LANGUAGE, activate
@@ -105,4 +105,18 @@ def codeword_puzzle() -> crossword_play.CrosswordPuzzle:
             codes={"T": 1, "A": 2, "O": 3, "W": 4},
             starters=["A"],
         )
+    )
+
+
+@pytest.fixture
+def memory_board() -> memory_play.MemoryBoard:
+    """Cards named after their text; GO goes with WENT and BE with WAS."""
+    return memory_play.load_board(
+        {
+            "variant": "two_words",
+            "cards": [
+                {"item_id": word, "text": word.upper()}
+                for word in ("go", "was", "went", "be")
+            ],
+        }
     )

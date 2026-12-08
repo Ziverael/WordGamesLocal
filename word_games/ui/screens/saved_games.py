@@ -27,11 +27,13 @@ from word_games.assignment.model import (
     SavedGames,
     SavedGameWithChecksum,
 )
+from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.i18n import gettext_noop as N_
 from word_games.io_ import locate_saved_games_folder
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
+from word_games.ui.effort import NO_TIME, format_duration
 from word_games.ui.game_labels import (
     GAME_LABELS,
     SUBTYPE_LABELS,
@@ -44,6 +46,7 @@ from word_games.ui.widgets import ConfirmPrompt
 
 # Shown in place of the best score before the first play.
 _NO_SCORE: Final = "\N{EN DASH}"
+_TIMED_GAMES: Final = frozenset({GameType.memory})
 _STATUS_NAMES: Final = {
     PlayStatus.not_played: N_("Not played yet"),
     PlayStatus.completed: N_("Completed"),
@@ -138,13 +141,23 @@ class SavedGamesScreen(Screen):
         self.message = _("Something went wrong: {error}").format(error=error)
 
 
+def describe_score(game: SavedGame) -> str:
+    """The record time of a game played for time, which only a full score
+    sets, or else the points."""
+    if game.game_type in _TIMED_GAMES:
+        if game.effort is None or game.best != game.total:
+            return NO_TIME
+        return format_duration(game.effort.seconds)
+    best = _NO_SCORE if game.best is None else str(game.best)
+    return f"{best} / {game.total}"
+
+
 def build_entry(game: SavedGame) -> SavedGameEntry:
     subtype = SUBTYPE_LABELS.get(game.subtype) if game.subtype else None
-    best = _NO_SCORE if game.best is None else str(game.best)
     return SavedGameEntry(
         path=game.path,
         title=game.title,
-        score=f"{best} / {game.total}",
+        score=describe_score(game),
         status=game.status,
         status_name=_(_STATUS_NAMES[game.status]),
         game_name=_(GAME_LABELS[game.game_type].title),

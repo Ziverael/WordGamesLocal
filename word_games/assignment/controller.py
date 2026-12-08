@@ -4,11 +4,14 @@ Teachers test an assignment through the same sealed path students use,
 so "run locally" exercises exactly what will be exported.
 """
 
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Final
 
 from word_games.assignment.model import (
     Assignment,
+    Effort,
     Grading,
     PlayStatus,
     Progress,
@@ -31,10 +34,24 @@ from word_games.error import InvalidAssignmentFileError, MissingTitleError
 from word_games.game.factory import create_game, find_subtype
 from word_games.game.model import GameType, ItemId
 from word_games.i18n import gettext as _
+from word_games.picture import (
+    Picture,
+    PictureName,
+    PixelData,
+    encode_picture,
+    unpack_picture,
+)
+
+
+# Above this a teacher is advised to use smaller pictures.
+LARGE_GAME_BYTES: Final = 100 * 1024 * 1024
 
 
 def create_assignment(
-    title: str, game_type: GameType, authored_content: object
+    title: str,
+    game_type: GameType,
+    authored_content: object,
+    pictures: Iterable[Picture] = (),
 ) -> Assignment:
     game = create_game(game_type, authored_content)
     public, answer_key = game.split_answers()
@@ -43,6 +60,9 @@ def create_assignment(
         game_type=game_type,
         content=public,
         answer_key=seal_answer_key(answer_key),
+        pictures={
+            picture.name: encode_picture(picture) for picture in pictures
+        },
         created_at=datetime.now(tz=UTC),
     )
 
@@ -68,30 +88,78 @@ def grade_attempt(assignment: Assignment, answers: StudentAnswers) -> Grading:
 
 
 def grade_and_record_attempt(
-    assignment: Assignment, answers: StudentAnswers, path: Path
+    assignment: Assignment,
+    answers: StudentAnswers,
+    path: Path,
+    effort: Effort | None = None,
 ) -> Grading:
     """A student's play: graded, and a better score kept in the game file."""
     grading = grade_attempt(assignment, answers)
-    recorded = record_best_score(assignment, grading.score.correct, path)
+    recorded = record_best_score(
+        assignment, Progress(best=grading.score.correct, effort=effort), path
+    )
     return grading._replace(assignment=recorded)
 
 
 def record_best_score(
-    assignment: Assignment, correct: int, path: Path
+    assignment: Assignment, attempt: Progress, path: Path
 ) -> Assignment:
-    if not improves_best(assignment.progress, correct):
+    if not improves_best(assignment.progress, attempt):
         return assignment
     updated = assignment.model_copy(
-        update={"schema_version": 2, "progress": Progress(best=correct)}
+        update={"schema_version": 3, "progress": attempt}
     )
     save_assignment(updated, path)
     return updated
 
 
-def improves_best(progress: Progress | None, correct: int) -> bool:
+def improves_best(progress: Progress | None, attempt: Progress) -> bool:
     """The first finished attempt always counts, even with no word right:
-    it marks the game as played."""
-    return progress is None or progress.best < correct
+    it marks the game as played. Between equal scores less time wins, then
+    fewer tries, in a game that measures them."""
+    if progress is None or progress.best < attempt.best:
+        return True
+    if progress.best > attempt.best or None in (
+        progress.effort,
+        attempt.effort,
+    ):
+        return False
+    return _rank_effort(attempt.effort) < _rank_effort(progress.effort)
+
+
+def _rank_effort(effort: Effort | None) -> tuple[int, int]:
+    return (0, 0) if effort is None else (effort.seconds, effort.tries)
+
+
+def find_record(assignment: Assignment) -> int | None:
+    """The best time, in seconds, of a game played to its full score. Less
+    than that has no time to beat: giving up at once would be fastest."""
+    progress = assignment.progress
+    if (
+        progress is None
+        or progress.effort is None
+        or progress.best < assignment.total
+    ):
+        return None
+    return progress.effort.seconds
+
+
+def check_pair(assignment: Assignment, first: ItemId, second: ItemId) -> bool:
+    """Whether two memory cards belong together. The key is sealed under
+    one card of each pair, and nothing tells which."""
+    return is_answer_correct(
+        assignment.answer_key, first, second
+    ) or is_answer_correct(assignment.answer_key, second, first)
+
+
+def unpack_pictures(
+    assignment: Assignment, names: Iterable[PictureName], max_side: int
+) -> dict[PictureName, PixelData]:
+    """The pictures a game shows, ready to draw."""
+    return {
+        name: unpack_picture(assignment.pictures.get(name, ""), max_side)
+        for name in names
+    }
 
 
 def require_title(title: str) -> str:
@@ -102,10 +170,14 @@ def require_title(title: str) -> str:
 
 
 def export_assignment(
-    title: str, game_type: GameType, authored_content: object, path: Path
+    title: str,
+    game_type: GameType,
+    authored_content: object,
+    path: Path,
+    pictures: Iterable[Picture] = (),
 ) -> Path:
     assignment = create_assignment(
-        require_title(title), game_type, authored_content
+        require_title(title), game_type, authored_content, pictures
     )
     save_assignment(assignment, path)
     return path
@@ -146,6 +218,7 @@ def summarize_saved_game(path: Path, assignment: Assignment) -> SavedGame:
         best=None if progress is None else progress.best,
         total=assignment.total,
         status=find_play_status(assignment),
+        effort=None if progress is None else progress.effort,
     )
 
 

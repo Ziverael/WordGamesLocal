@@ -42,7 +42,8 @@ GAME_RULES: Final[Mapping[GameType, str]] = MappingProxyType(
         GameType.memory: N_(
             "All cards lie face down. Turn over two at a time to find the "
             "pairs that belong together: a pair found stays face up, and two "
-            "cards that do not match turn back."
+            "cards that do not match turn back. Find every pair as fast as "
+            "you can: your best time is your record."
         ),
     }
 )

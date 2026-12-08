@@ -40,7 +40,7 @@ from word_games.game.crossword_play import (
 from word_games.i18n import gettext as _
 from word_games.i18n import gettext_noop as N_
 from word_games.i18n import ngettext
-from word_games.ui import score_gauge, widgets  # noqa: F401  registers kv rules
+from word_games.ui import result_bar, widgets  # noqa: F401  registers kv rules
 from word_games.ui.confetti import celebrate
 from word_games.ui.crossword_play.board import (
     CrosswordBoard,  # noqa: F401  used in kv
@@ -124,6 +124,12 @@ class CrosswordPlayer(BoxLayout):
         )
         self.direction = choose_direction(self.puzzle, self.active, other)
 
+    def take_keyboard(self) -> None:
+        """Goes to the first word, unless the cursor is in one."""
+        self.ids.board.focus = True
+        if self.active is None:
+            self.jump_to_word(1)
+
     def jump_to_word(self, steps: int) -> None:
         """Tab: to the first cell of the next word, writing its way."""
         if self._is_locked():
@@ -196,7 +202,7 @@ class CrosswordPlayer(BoxLayout):
                 total,
             ).format(correct=correct, total=total)
         )
-        self.ids.gauge.fill_to(correct, total)
+        self.ids.result.show_score(correct, total)
         if correct == total:
             celebrate()
 
@@ -212,7 +218,7 @@ class CrosswordPlayer(BoxLayout):
         self.active = None
         self.submitted = False
         self.verdict = ""
-        self.ids.gauge.reset()
+        self.ids.result.clear_score()
         self._list_clues()
 
     def toggle_shortcuts(self) -> None:

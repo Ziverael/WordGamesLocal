@@ -1,0 +1,51 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+
+<ResultBar>:
+    size_hint_y: None
+    height: dp(150) if root.submitted else dp(48)
+    spacing: dp(20)
+    # Kivy has no "hidden": a part not in use is folded to no width and
+    # made invisible. Its buttons keep their size and overflow, so it
+    # is also disabled; a disabled widget swallows the clicks landing
+    # on it. Retake and Close come last because Kivy offers a click to
+    # the last child first, so the folded Submit never covers them.
+    AnchorLayout:
+        size_hint_x: None
+        width: dp(140) if root.submitted else 0
+        opacity: 1 if root.submitted else 0
+        ScoreGauge:
+            id: gauge
+    Label:
+        text: tr._("Checking your answers…") if root.checking else (root.verdict or root.status)
+        color: palette.text
+        font_size: "20sp" if root.submitted or self.text == root.status else "15sp"
+        bold: root.submitted
+        halign: "left"
+        valign: "middle"
+        text_size: self.size
+    BoxLayout:
+        size_hint_x: None
+        width: 0 if root.submitted else self.minimum_width
+        opacity: 0 if root.submitted else 1
+        disabled: root.submitted or root.checking
+        padding: 0, dp(4)
+        PillButton:
+            text: tr._("Submit")
+            primary: True
+            on_release: root.dispatch("on_submit")
+    BoxLayout:
+        size_hint_x: None
+        width: self.minimum_width if root.submitted else 0
+        opacity: 1 if root.submitted else 0
+        disabled: not root.submitted
+        spacing: dp(12)
+        padding: 0, dp(4)
+        PillButton:
+            text: tr._("Retake")
+            on_release: root.dispatch("on_retake")
+        PillButton:
+            text: tr._("Close")
+            primary: True
+            on_release: root.dispatch("on_close")

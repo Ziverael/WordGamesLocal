@@ -1,16 +1,24 @@
 #:import dp kivy.metrics.dp
 #:import palette word_games.ui.palette.palette
 
+<GaugeLabel@Label>:
+    bold: True
+    color: palette.text
+    # Readable over both the empty flask and the brightest liquid.
+    outline_width: dp(2)
+    outline_color: palette.surface
+
 <ScoreGauge>:
     size_hint: None, None
     size: dp(140), dp(140)
-    Label:
-        center: root.center
+    GaugeLabel:
+        # In the middle, or a little higher to make room for a second row.
+        center: root.center_x, root.center_y + (dp(14) if root.detail else 0)
         size: root.size
         text: root.text
         font_size: "28sp"
-        bold: True
-        color: palette.text
-        # Readable over both the empty flask and the brightest liquid.
-        outline_width: dp(2)
-        outline_color: palette.surface
+    GaugeLabel:
+        center: root.center_x, root.center_y - dp(18)
+        size: root.size
+        text: root.detail
+        font_size: "20sp"

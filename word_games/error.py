@@ -18,3 +18,10 @@ class CrosswordEditError(GameEditorError):
 
 
 class MissingTitleError(GameEditorError): ...
+
+
+class MemoryEditError(GameEditorError):
+    """A memory game that is not ready to save; the message explains why."""
+
+
+class InvalidPictureError(WordGamesError): ...

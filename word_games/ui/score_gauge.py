@@ -73,6 +73,7 @@ def _sway(x: float, elapsed: float) -> float:
 
 class ScoreGauge(Widget):
     text = StringProperty()
+    detail = StringProperty()
     level = NumericProperty(0)
     elapsed = NumericProperty(FILL_SECONDS)
 
@@ -88,10 +89,16 @@ class ScoreGauge(Widget):
         palette.bind(theme_name=self._redraw)
 
     def fill_to(self, score: int, total: int) -> None:
+        self.pour(score / total if total else 0, f"{score}/{total}")
+
+    def pour(self, level: float, text: str, detail: str = "") -> None:
+        """`level` is the share of the flask to fill, from 0 to 1; `detail`
+        is a second, smaller row under the text."""
         self.reset()
-        self.text = f"{score}/{total}"
+        self.text = text
+        self.detail = detail
         Animation(
-            level=score / total if total else 0,
+            level=level,
             duration=FILL_SECONDS,
             transition="out_cubic",
         ).start(self)
@@ -106,6 +113,7 @@ class ScoreGauge(Widget):
         self.level = 0
         self.elapsed = FILL_SECONDS
         self.text = ""
+        self.detail = ""
 
     def _wave(self, dt: float) -> bool:
         self.elapsed = min(FILL_SECONDS, self.elapsed + dt)

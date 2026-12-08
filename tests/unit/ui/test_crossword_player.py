@@ -369,3 +369,26 @@ def test_enter_submits_then_closes(player, prompts, submitted, expected):
 
     # then
     assert ("submit" if prompts else "close", closed.call_count) == expected
+
+
+def test_tab_enters_the_first_word_without_a_click(player):
+    # when
+    player.take_keyboard()
+
+    # then
+    assert (player.active, player.direction, player.ids.board.focus) == (
+        (0, 0),
+        Direction.horizontal,
+        True,
+    )
+
+
+def test_tab_keeps_the_cursor_where_it_was(player):
+    # given
+    player.press_cell((0, 1))
+
+    # when
+    player.take_keyboard()
+
+    # then
+    assert player.active == (0, 1)

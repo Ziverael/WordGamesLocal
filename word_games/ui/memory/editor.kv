@@ -1,0 +1,222 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+#:import icons word_games.ui.icons
+#:import MemoryVariant word_games.game.memory.MemoryVariant
+#:import CardOrder word_games.game.memory.CardOrder
+
+<ToolbarLabel@Label>:
+    color: palette.text_muted
+    size_hint_x: None
+    width: max(dp(52), self.texture_size[0])
+    halign: "left"
+    valign: "middle"
+    text_size: None, self.height
+
+<HelpLabel@Label>:
+    color: palette.text_muted
+    font_size: "13sp"
+    size_hint_y: None
+    height: self.texture_size[1]
+    text_size: self.width, None
+    halign: "left"
+
+<PairRow>:
+    size_hint_y: None
+    height: dp(44)
+    spacing: dp(6)
+    Label:
+        text: root.number
+        color: palette.accent
+        bold: True
+        font_size: "15sp"
+        size_hint_x: None
+        width: dp(28)
+    TextField:
+        id: word
+        text: root.word
+        hint_text: tr._("Word")
+        multiline: False
+        write_tab: False
+        font_size: "15sp"
+        on_text: root.dispatch("on_word_edited", self.text)
+        on_text_validate: root.dispatch("on_next")
+    TextField:
+        id: match
+        text: root.match
+        hint_text: tr._("Matching word")
+        multiline: False
+        write_tab: False
+        font_size: "15sp"
+        size_hint_x: 1 if root.variant == MemoryVariant.two_words else None
+        # Follows the variant: a fixed 0 is set once, and the width the
+        # layout gave the field would stay when it is hidden.
+        width: dp(100) if root.variant == MemoryVariant.two_words else 0
+        opacity: 1 if root.variant == MemoryVariant.two_words else 0
+        disabled: root.variant != MemoryVariant.two_words
+        on_text: root.dispatch("on_match_edited", self.text)
+        on_text_validate: root.dispatch("on_next")
+    BoxLayout:
+        size_hint_x: None
+        width: self.minimum_width if root.variant == MemoryVariant.word_and_picture else 0
+        opacity: 1 if root.variant == MemoryVariant.word_and_picture else 0
+        disabled: root.variant != MemoryVariant.word_and_picture
+        spacing: dp(6)
+        Image:
+            texture: root.texture
+            opacity: 1 if root.texture else 0
+            fit_mode: "contain"
+            size_hint_x: None
+            width: dp(44)
+        PillButton:
+            text: tr._("Change") if root.texture else tr._("Picture…")
+            pos_hint: {"center_y": 0.5}
+            on_release: root.dispatch("on_pick_picture")
+    PillButton:
+        text: "×"
+        pos_hint: {"center_y": 0.5}
+        on_release: root.dispatch("on_remove")
+
+<MemoryEditor>:
+    orientation: "vertical"
+    spacing: dp(10)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(8)
+        ToolbarLabel:
+            text: tr._("Pairs")
+        PillButton:
+            text: tr._("Same word")
+            selected: root.variant == MemoryVariant.same_word
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_variant(MemoryVariant.same_word)
+        PillButton:
+            text: tr._("Two words")
+            selected: root.variant == MemoryVariant.two_words
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_variant(MemoryVariant.two_words)
+        PillButton:
+            text: tr._("Word and picture")
+            selected: root.variant == MemoryVariant.word_and_picture
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_variant(MemoryVariant.word_and_picture)
+        Widget:
+        IconButton:
+            icon: icons.INFO
+            selected: root.show_legend
+            pos_hint: {"center_y": 0.5}
+            on_release: root.show_legend = not root.show_legend
+        PillButton:
+            text: tr._("Saving…") if root.saving else tr._("Save")
+            primary: True
+            disabled: root.saving
+            pos_hint: {"center_y": 0.5}
+            on_release: root.save()
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(8)
+        ToolbarLabel:
+            text: tr._("Order")
+        PillButton:
+            text: tr._("Random")
+            selected: root.order == CardOrder.random
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_order(CardOrder.random)
+        PillButton:
+            text: tr._("Random every time")
+            selected: root.order == CardOrder.random_always
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_order(CardOrder.random_always)
+        PillButton:
+            text: tr._("Manual")
+            selected: root.order == CardOrder.manual
+            pos_hint: {"center_y": 0.5}
+            on_release: root.choose_order(CardOrder.manual)
+        Widget:
+        PillButton:
+            text: tr._("Shuffle")
+            opacity: 1 if root.order == CardOrder.manual else 0
+            disabled: root.order != CardOrder.manual
+            pos_hint: {"center_y": 0.5}
+            on_release: root.shuffle()
+    BoxLayout:
+        spacing: dp(16)
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(400)
+            spacing: dp(8)
+            HelpLabel:
+                text: root.variant_help
+            ScrollView:
+                id: scroll
+                do_scroll_x: False
+                bar_width: dp(6)
+                bar_color: palette.accent
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(8)
+                    padding: 0, 0, dp(10), 0
+                    BoxLayout:
+                        id: pairs
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(6)
+                    PillButton:
+                        text: tr._("Add pair")
+                        on_release: root.add_pair()
+        BoxLayout:
+            orientation: "vertical"
+            spacing: dp(8)
+            HelpLabel:
+                text: root.order_help
+            CardArranger:
+                id: cards
+                movable: root.order == CardOrder.manual
+                on_swap: root.swap(args[1], args[2])
+        ScrollView:
+            size_hint_x: None
+            width: dp(260) if root.show_legend else 0
+            opacity: 1 if root.show_legend else 0
+            do_scroll_x: False
+            bar_width: dp(6)
+            bar_color: palette.accent
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(2)
+                SectionLabel:
+                    text: tr._("Shortcuts")
+                LegendLine:
+                    keys: tr._("Enter")
+                    action: tr._("Go to the next pair, adding one after the last")
+                LegendLine:
+                    keys: tr._("Tab")
+                    action: tr._("Go to the next field")
+                LegendLine:
+                    keys: tr._("Drag a card")
+                    action: tr._("With manual order: swap it with the card you drop it on")
+                LegendLine:
+                    keys: tr._("Click two cards")
+                    action: tr._("With manual order: swap them")
+    Label:
+        text: root.hint
+        color: palette.text
+        size_hint_y: None
+        height: self.texture_size[1] + dp(16) if root.hint else 0
+        padding: dp(12), dp(8)
+        text_size: self.width, None
+        halign: "left"
+        canvas.before:
+            Color:
+                rgba: palette.surface_pressed if root.hint else (0, 0, 0, 0)
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(8)]

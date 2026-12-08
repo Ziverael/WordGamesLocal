@@ -93,7 +93,7 @@ def test_version_1_file_is_upgraded_when_its_score_is_recorded(game_file):
     submit(game_file, ONE_RIGHT)
 
     # then
-    assert load_assignment(game_file).schema_version == 2
+    assert load_assignment(game_file).schema_version == 3
 
 
 def test_test_play_leaves_the_game_file_untouched(game_file):

@@ -1,5 +1,15 @@
+"""Game files on disk.
+
+A file may come from anyone, so it is checked before it is parsed. A game
+with many pictures is large, but parsing turns every list, object and value
+of a file into far more memory than it takes on disk, and a file made of
+nothing else would exhaust it. Pictures are single long texts without
+commas or brackets, so a real game has few of those, whatever its size.
+"""
+
 import hashlib
 from datetime import UTC, datetime
+from math import ceil
 from pathlib import Path
 from typing import Final
 
@@ -11,22 +21,37 @@ from word_games.i18n import gettext as _
 from word_games.io_ import write_text_atomically
 
 
-_MAX_ASSIGNMENT_FILE_BYTES: Final = 5 * 1024 * 1024
+_MEGABYTE: Final = 1024 * 1024
+_MAX_ASSIGNMENT_FILE_BYTES: Final = 200 * _MEGABYTE
+_MAX_VALUES: Final = 1_000_000
+_VALUE_MARKS: Final = (b",", b"[", b"{")
 
 
 def save_assignment(assignment: Assignment, path: Path) -> None:
-    write_text_atomically(
-        assignment.model_dump_json(indent=2),
-        path,
-    )
+    """Refuses a game that could not be opened again."""
+    content = assignment.model_dump_json(indent=2)
+    size = len(content.encode())
+    if size > _MAX_ASSIGNMENT_FILE_BYTES:
+        msg = _(
+            "The game takes {size} MB and the limit is {limit} MB. Use fewer"
+            " or smaller pictures."
+        ).format(
+            size=ceil(size / _MEGABYTE),
+            limit=_MAX_ASSIGNMENT_FILE_BYTES // _MEGABYTE,
+        )
+        raise InvalidAssignmentFileError(msg)
+    write_text_atomically(content, path)
 
 
 def load_assignment(path: Path) -> Assignment:
     raise_if_file_too_large(path)
+    data = path.read_bytes()
+    msg = _("{file} is not a valid assignment file.").format(file=path.name)
+    if sum(data.count(mark) for mark in _VALUE_MARKS) > _MAX_VALUES:
+        raise InvalidAssignmentFileError(msg)
     try:
-        return Assignment.model_validate_json(path.read_bytes())
+        return Assignment.model_validate_json(data)
     except ValidationError as error:
-        msg = _("{file} is not a valid assignment file.").format(file=path.name)
         raise InvalidAssignmentFileError(msg) from error
 
 

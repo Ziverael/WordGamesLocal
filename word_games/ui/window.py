@@ -18,7 +18,7 @@ from kivy.core.window import Window
 
 from word_games.ui.cursor import ThemedCursor
 from word_games.ui.hover import PointerTracker
-from word_games.ui.keyboard import esc_behaviour
+from word_games.ui.keyboard import esc_behaviour, tab_behaviour
 from word_games.ui.navigation import Navigator
 from word_games.ui.palette import palette
 from word_games.ui.preferences import preferences
@@ -31,6 +31,7 @@ def connect_window(navigator: Navigator) -> None:
     pointer = PointerTracker(Window, ThemedCursor(Window, palette, preferences))
     navigator.bind(current=lambda *_args: pointer.forget_hovered_widgets())
     Window.bind(on_keyboard=partial(esc_behaviour, navigator))
+    Window.bind(on_keyboard=partial(tab_behaviour, navigator))
     Window.bind(on_request_close=partial(_ask_before_closing, navigator))
 
 
