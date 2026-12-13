@@ -83,3 +83,30 @@ def test_duplicated_sentence_ids_are_rejected():
 
     # then
     assert error.match("unique")
+
+
+@pytest.mark.parametrize("answer", [" go", "go ", "\tgo", " ", ""])
+def test_gap_with_spaces_around_is_rejected(answer):
+    # given
+    sentence = {"item_id": "s1", "segments": ["a", "b"], "answers": [answer]}
+
+    # when / then
+    with pytest.raises(ValidationError):
+        _fill_gaps.GappedSentence.model_validate(sentence)
+
+
+def test_choices_about_checking_reach_the_sealing(fill_gaps):
+    # given
+    game = fill_gaps.model_copy(
+        update={"case_sensitive": True, "reveals_answers": True}
+    )
+
+    # when
+    split = game.split_answers()
+
+    # then
+    assert (
+        split.rules.case_sensitive,
+        split.reveals_answers,
+        split.public["case_sensitive"],
+    ) == (True, True, True)

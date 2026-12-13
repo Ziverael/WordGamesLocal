@@ -7,6 +7,7 @@ from pytest_mock import MockerFixture
 from word_games.assignment.controller import LARGE_GAME_BYTES
 from word_games.game.memory import CardOrder, MemoryVariant
 from word_games.picture import Picture, PixelData
+from word_games.ui import saving as _saving
 from word_games.ui.memory import arranger as _arranger
 from word_games.ui.memory import editor as _editor
 
@@ -19,7 +20,8 @@ PIXELS = PixelData(1, 1, bytes(4))
 
 @pytest.fixture
 def run_in_background(mocker: MockerFixture) -> Mock:
-    return mocker.patch.object(_editor, "run_in_background")
+    mock = mocker.patch.object(_saving, "run_in_background")
+    return mocker.patch.object(_editor, "run_in_background", mock)
 
 
 @pytest.fixture

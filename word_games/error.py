@@ -17,6 +17,11 @@ class CrosswordEditError(GameEditorError):
     """An edit that would break a crossword rule; the message explains why."""
 
 
+class FillGapsEditError(GameEditorError):
+    """Sentences not ready to save, or a gap that cannot be made there; the
+    message explains why."""
+
+
 class MissingTitleError(GameEditorError): ...
 
 

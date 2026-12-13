@@ -65,8 +65,8 @@ def test_detect_language_falls_back_to_the_system_locale(
 @pytest.mark.parametrize(
     ("language", "expected"),
     [
-        pytest.param(Language.en, "Submit", id="source-language"),
-        pytest.param(Language.pl, "Wyślij", id="polish"),
+        pytest.param(Language.en, "Grade", id="source-language"),
+        pytest.param(Language.pl, "Oceń", id="polish"),
     ],
 )
 def test_gettext_follows_the_active_language(language, expected):
@@ -74,7 +74,7 @@ def test_gettext_follows_the_active_language(language, expected):
     _i18n.activate(language)
 
     # when
-    text = _i18n.gettext("Submit")
+    text = _i18n.gettext("Grade")
 
     # then
     assert text == expected
@@ -130,8 +130,8 @@ def test_polish_has_three_plural_forms(count, expected):
 
     # when
     text = _i18n.ngettext(
-        "{count} word is not complete. Submit anyway? {checked}",
-        "{count} words are not complete. Submit anyway? {checked}",
+        "{count} word is not complete. Grade anyway? {checked}",
+        "{count} words are not complete. Grade anyway? {checked}",
         count,
     ).format(count=count, checked="")
 

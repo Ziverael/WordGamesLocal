@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Final
 
 from word_games.assignment.model import (
+    SCHEMA_VERSION,
     Assignment,
     Effort,
     Grading,
@@ -22,7 +23,12 @@ from word_games.assignment.model import (
     Score,
     StudentAnswers,
 )
-from word_games.assignment.protection import is_answer_correct, seal_answer_key
+from word_games.assignment.protection import (
+    is_answer_correct,
+    scramble_answer,
+    seal_answer_key,
+    unscramble_answer,
+)
 from word_games.assignment.storage import (
     delete_assignment_file,
     get_file_checksum,
@@ -55,12 +61,19 @@ def create_assignment(
     pictures: Iterable[Picture] = (),
 ) -> Assignment:
     game = create_game(game_type, authored_content)
-    public, answer_key = game.split_answers()
+    split = game.split_answers()
+    sealed = seal_answer_key(split.answer_key, rules=split.rules)
     return Assignment(
         title=title,
         game_type=game_type,
-        content=public,
-        answer_key=seal_answer_key(answer_key),
+        content=split.public,
+        answer_key=sealed,
+        scrambled_answers={
+            item_id: scramble_answer(sealed, item_id, answer)
+            for item_id, answer in split.answer_key.items()
+        }
+        if split.reveals_answers
+        else {},
         pictures={
             picture.name: encode_picture(picture) for picture in pictures
         },
@@ -85,7 +98,31 @@ def grade_attempt(assignment: Assignment, answers: StudentAnswers) -> Grading:
     teacher's test play is graded this way, leaving the file as exported."""
     correct = find_correct_items(assignment, answers)
     score = Score(correct=len(correct), total=assignment.total)
-    return Grading(correct=correct, score=score, assignment=assignment)
+    return Grading(
+        correct=correct,
+        score=score,
+        assignment=assignment,
+        revealed=reveal_answers(assignment, answers, correct),
+    )
+
+
+def reveal_answers(
+    assignment: Assignment,
+    answers: StudentAnswers,
+    correct: frozenset[ItemId],
+) -> dict[ItemId, str]:
+    """Only for a wrong answer, in a game that allows it. An item left empty
+    reveals nothing: submitting at once would show every answer."""
+    revealed = {
+        item_id: unscramble_answer(assignment.answer_key, item_id, scrambled)
+        for item_id, scrambled in assignment.scrambled_answers.items()
+        if item_id not in correct and answers.get(item_id, "").strip()
+    }
+    return {
+        item_id: answer
+        for item_id, answer in revealed.items()
+        if answer is not None
+    }
 
 
 def grade_and_record_attempt(
@@ -108,7 +145,7 @@ def record_best_score(
     if not improves_best(assignment.progress, attempt):
         return assignment
     updated = assignment.model_copy(
-        update={"schema_version": 3, "progress": attempt}
+        update={"schema_version": SCHEMA_VERSION, "progress": attempt}
     )
     save_assignment(updated, path)
     return updated

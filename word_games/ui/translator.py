@@ -1,6 +1,6 @@
 """The interface language, for `.kv` rules to follow.
 
-A kv rule `text: tr._("Submit")` is evaluated once, unless it reads a
+A kv rule `text: tr._("Grade")` is evaluated once, unless it reads a
 property that changes. `_` here is such a property: the gettext function of
 the current language, replaced when `language` changes, so every rule that
 calls it is evaluated again and the whole interface switches at once, as

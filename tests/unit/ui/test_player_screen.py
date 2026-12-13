@@ -150,7 +150,7 @@ def test_game_takes_the_room_of_the_loading_message(
         pytest.param(False, None, id="nothing-typed"),
         pytest.param(
             True,
-            "Your answers are not submitted and will be lost.",
+            "Your answers are not graded and will be lost.",
             id="typed",
         ),
     ],

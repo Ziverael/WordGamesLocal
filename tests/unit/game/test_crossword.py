@@ -45,7 +45,7 @@ def test_public_content_keeps_positions_but_not_answers():
     crossword = _crossword.Crossword(rows=5, columns=5, entries=[entry()])
 
     # when
-    public, answer_key = crossword.split_answers()
+    public, answer_key, *_options = crossword.split_answers()
 
     # then
     assert (public["entries"], answer_key) == (
@@ -186,7 +186,7 @@ def test_codeword_public_content_shows_codes_not_letters():
     crossword = _crossword.Crossword.model_validate(codeword())
 
     # when
-    public, answer_key = crossword.split_answers()
+    public, answer_key, *_options = crossword.split_answers()
 
     # then
     assert (public["entries"], public["starters"], answer_key) == (

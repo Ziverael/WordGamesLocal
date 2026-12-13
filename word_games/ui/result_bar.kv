@@ -10,7 +10,7 @@
     # made invisible. Its buttons keep their size and overflow, so it
     # is also disabled; a disabled widget swallows the clicks landing
     # on it. Retake and Close come last because Kivy offers a click to
-    # the last child first, so the folded Submit never covers them.
+    # the last child first, so the folded Grade button never covers them.
     AnchorLayout:
         size_hint_x: None
         width: dp(140) if root.submitted else 0
@@ -32,7 +32,7 @@
         disabled: root.submitted or root.checking
         padding: 0, dp(4)
         PillButton:
-            text: tr._("Submit")
+            text: tr._("Grade")
             primary: True
             on_release: root.dispatch("on_submit")
     BoxLayout:

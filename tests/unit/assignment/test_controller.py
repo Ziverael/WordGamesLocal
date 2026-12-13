@@ -18,7 +18,9 @@ def fast_sealing(mocker: MockFixture, fast_scrypt_params):
     mocker.patch.object(
         _controller,
         "seal_answer_key",
-        side_effect=lambda key: real_seal(key, fast_scrypt_params),
+        side_effect=lambda key, **options: real_seal(
+            key, fast_scrypt_params, **options
+        ),
     )
 
 

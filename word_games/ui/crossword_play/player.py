@@ -57,10 +57,10 @@ _CLUE_HEADINGS = {
 def describe_submission(unfinished: int) -> str:
     checked = _("Answers cannot be changed once they are checked.")
     if unfinished == 0:
-        return _("Submit your answers? {checked}").format(checked=checked)
+        return _("Grade your answers? {checked}").format(checked=checked)
     return ngettext(
-        "{count} word is not complete. Submit anyway? {checked}",
-        "{count} words are not complete. Submit anyway? {checked}",
+        "{count} word is not complete. Grade anyway? {checked}",
+        "{count} words are not complete. Grade anyway? {checked}",
         unfinished,
     ).format(count=unfinished, checked=checked)
 
@@ -157,7 +157,7 @@ class CrosswordPlayer(BoxLayout):
             describe_submission(
                 count_unfinished_words(self.puzzle, self.attempt)
             ),
-            _("Submit"),
+            _("Grade"),
             self._send_answers,
         )
         prompt.bind(on_dismiss=self._stop_asking_to_submit)

@@ -22,12 +22,7 @@ from kivy.properties import (
 )
 from kivy.uix.boxlayout import BoxLayout
 
-from word_games.assignment.authoring import (
-    EditableGame,
-    OpenedGame,
-    export_assignment,
-    find_export_target,
-)
+from word_games.assignment.authoring import EditableGame
 from word_games.assignment.controller import (
     LARGE_GAME_BYTES,
     require_title,
@@ -69,7 +64,8 @@ from word_games.ui.background import run_in_background
 from word_games.ui.card_grid import MAX_CARD_PIXELS, CardLook, build_texture
 from word_games.ui.memory.arranger import CardArranger  # noqa: F401  used in kv
 from word_games.ui.memory.picture_chooser import PictureChooser, locate_pictures
-from word_games.ui.widgets import ask_to_confirm
+from word_games.ui.saving import SavesGame
+from word_games.ui.widgets import ask_to_confirm, scroll_into_view
 
 
 if TYPE_CHECKING:
@@ -136,7 +132,9 @@ class PairRow(BoxLayout):
     def on_next(self) -> None: ...
 
 
-class MemoryEditor(BoxLayout):
+class MemoryEditor(SavesGame, BoxLayout):
+    game_type = GameType.memory
+
     draft = ObjectProperty(MemoryDraft())
     # The draft's own, for the kv rules: they do not notice a change inside
     # an object that is not a Kivy one.
@@ -147,20 +145,15 @@ class MemoryEditor(BoxLayout):
     variant_help = StringProperty()
     order_help = StringProperty()
     show_legend = BooleanProperty(defaultvalue=False)
-    saving = BooleanProperty(defaultvalue=False)
-    hint = StringProperty()
-    assignment_title = StringProperty()
 
     def __init__(self, **kwargs: object) -> None:
         self._pictures: dict[PictureName, Picture] = {}
         self._textures: dict[PictureName, Texture] = {}
         self._rows: dict[PairKey, PairRow] = {}
         self._folder: Path | None = None
-        self._opened: OpenedGame | None = None
         super().__init__(**kwargs)
         self._show_draft()
-        self._saved = self._take_snapshot()
-        self._saving = self._saved
+        self._mark_saved()
 
     def open_game(self, saved: EditableGame, game: Memory) -> None:
         self._opened = saved.source
@@ -171,13 +164,7 @@ class MemoryEditor(BoxLayout):
         }
         self.draft = reopen_memory(game)
         self.assignment_title = saved.source.title
-        self._saved = self._take_snapshot()
-
-    def has_unsaved_changes(self) -> bool:
-        return self._take_snapshot() != self._saved
-
-    def _take_snapshot(self) -> tuple[MemoryDraft, str]:
-        return self.draft, self.assignment_title.strip()
+        self._mark_saved()
 
     def choose_variant(self, variant: MemoryVariant) -> None:
         self._attempt(lambda: set_variant(self.draft, variant))
@@ -215,7 +202,7 @@ class MemoryEditor(BoxLayout):
     def _enter_row(self, row: PairRow) -> None:
         if row.parent is not None:
             row.ids.word.focus = True
-            self.ids.scroll.scroll_to(row)
+            scroll_into_view(self.ids.scroll, row)
 
     # Pictures
 
@@ -315,12 +302,10 @@ class MemoryEditor(BoxLayout):
         pictures = [
             self._pictures[name] for name in sorted(list_pictures(self.draft))
         ]
-        # What is saved is what was there now, whatever changes meanwhile.
-        self._saving = self._take_snapshot()
-        find_file = partial(self._find_file, title, content, pictures)
+        start = partial(self._start_saving, title, content, pictures)
         size = measure_pictures(pictures)
         if size <= LARGE_GAME_BYTES:
-            find_file()
+            start()
             return
         ask_to_confirm(
             _(
@@ -329,73 +314,8 @@ class MemoryEditor(BoxLayout):
                 " anyway?"
             ).format(size=round(size / _MEGABYTE)),
             _("Save anyway"),
-            find_file,
+            start,
         )
-
-    def _find_file(
-        self, title: str, content: dict[str, object], pictures: list[Picture]
-    ) -> None:
-        self.saving = True
-        run_in_background(
-            partial(find_export_target, title, self._opened),
-            on_done=lambda target: self._confirm_and_export(
-                title, content, pictures, *target
-            ),
-            on_error=self._report_save_failure,
-        )
-
-    def _confirm_and_export(
-        self,
-        title: str,
-        content: dict[str, object],
-        pictures: list[Picture],
-        path: Path,
-        replaces_another: bool,  # noqa: FBT001
-    ) -> None:
-        export = partial(self._export, title, content, pictures, path)
-        if not replaces_another:
-            export()
-            return
-        self.saving = False
-        ask_to_confirm(
-            _("{file} already exists in {folder}. Replace it?").format(
-                file=path.name, folder=path.parent
-            ),
-            _("Replace"),
-            export,
-        )
-
-    def _export(
-        self,
-        title: str,
-        content: dict[str, object],
-        pictures: list[Picture],
-        path: Path,
-    ) -> None:
-        self.saving = True
-        run_in_background(
-            partial(
-                export_assignment,
-                title,
-                GameType.memory,
-                content,
-                path,
-                pictures,
-            ),
-            on_done=self._report_saved,
-            on_error=self._report_save_failure,
-        )
-
-    def _report_saved(self, path: Path) -> None:
-        self.saving = False
-        self._saved = self._saving
-        if self._opened is not None:
-            self._opened = OpenedGame(path, self._saving[1])
-        self.hint = _("Saved to {path}.").format(path=path)
-
-    def _report_save_failure(self, error: Exception) -> None:
-        self.saving = False
-        self.hint = _("Could not save: {error}").format(error=error)
 
     def _edit(self, edit: Callable[[], MemoryDraft]) -> None:
         """For a text field, which also fires when the draft fills it."""

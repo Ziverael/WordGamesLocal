@@ -5,22 +5,6 @@
 #:import MemoryVariant word_games.game.memory.MemoryVariant
 #:import CardOrder word_games.game.memory.CardOrder
 
-<ToolbarLabel@Label>:
-    color: palette.text_muted
-    size_hint_x: None
-    width: max(dp(52), self.texture_size[0])
-    halign: "left"
-    valign: "middle"
-    text_size: None, self.height
-
-<HelpLabel@Label>:
-    color: palette.text_muted
-    font_size: "13sp"
-    size_hint_y: None
-    height: self.texture_size[1]
-    text_size: self.width, None
-    halign: "left"
-
 <PairRow>:
     size_hint_y: None
     height: dp(44)

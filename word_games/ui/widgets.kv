@@ -39,6 +39,23 @@
         valign: "top"
         text_size: self.width, None
 
+# A name before a row of buttons, and an explanation, in the editors.
+<ToolbarLabel@Label>:
+    color: palette.text_muted
+    size_hint_x: None
+    width: max(dp(52), self.texture_size[0])
+    halign: "left"
+    valign: "middle"
+    text_size: None, self.height
+
+<HelpLabel@Label>:
+    color: palette.text_muted
+    font_size: "13sp"
+    size_hint_y: None
+    height: self.texture_size[1]
+    text_size: self.width, None
+    halign: "left"
+
 <Tile>:
     orientation: "vertical"
     size_hint: None, None

@@ -4,7 +4,9 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.game.crossword import CrosswordLayout, Direction
+from word_games.ui import saving as _saving
 from word_games.ui.crossword import editor as _editor
+from word_games.ui.widgets import ConfirmPrompt
 
 
 pytestmark = pytest.mark.atomic
@@ -12,7 +14,7 @@ pytestmark = pytest.mark.atomic
 
 @pytest.fixture
 def run_in_background(mocker: MockerFixture) -> Mock:
-    return mocker.patch.object(_editor, "run_in_background")
+    return mocker.patch.object(_saving, "run_in_background")
 
 
 @pytest.fixture
@@ -146,14 +148,14 @@ def test_save_with_title_and_clues_checks_the_target_in_the_background(
     # then
     assert (editor.saving, task.func, task.args) == (
         True,
-        _editor.find_export_target,
+        _saving.find_export_target,
         ("Animals", None),
     )
 
 
 @pytest.fixture
 def open_prompt(mocker: MockerFixture) -> Mock:
-    return mocker.patch.object(_editor.ConfirmPrompt, "open", autospec=True)
+    return mocker.patch.object(ConfirmPrompt, "open", autospec=True)
 
 
 def test_existing_file_asks_before_exporting(
@@ -161,7 +163,7 @@ def test_existing_file_asks_before_exporting(
 ):
     # when
     editor._confirm_and_export(
-        "Animals", {}, tmp_path / "Animals.json", replaces_another=True
+        "Animals", {}, (), tmp_path / "Animals.json", replaces_another=True
     )
 
     # then
@@ -173,7 +175,7 @@ def test_confirming_the_prompt_exports(
 ):
     # given
     editor._confirm_and_export(
-        "Animals", {}, tmp_path / "Animals.json", replaces_another=True
+        "Animals", {}, (), tmp_path / "Animals.json", replaces_another=True
     )
     prompt = open_prompt.call_args.args[0]
 

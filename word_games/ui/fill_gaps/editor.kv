@@ -1,0 +1,157 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+#:import icons word_games.ui.icons
+
+<SentenceRow>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: dp(4)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(8)
+        Label:
+            text: root.number
+            color: palette.accent
+            bold: True
+            font_size: "15sp"
+            size_hint_x: None
+            width: dp(28)
+        SentenceField:
+            id: field
+            text: root.text
+            hint_text: tr._("Sentence")
+            multiline: False
+            write_tab: False
+            font_size: "16sp"
+            on_text: root.dispatch("on_text_edited", self.text)
+            on_text_validate: root.dispatch("on_next")
+            on_make_gap: root.make_gap()
+        PillButton:
+            text: tr._("Make a gap")
+            pos_hint: {"center_y": 0.5}
+            # On press: once released, the field has lost the keyboard and
+            # with it the selection.
+            on_press: root.make_gap()
+        PillButton:
+            text: "×"
+            pos_hint: {"center_y": 0.5}
+            on_release: root.dispatch("on_remove")
+    Label:
+        text: root.preview
+        markup: True
+        color: palette.text_muted
+        font_size: "15sp"
+        size_hint_y: None
+        height: self.texture_size[1] + dp(4) if root.preview else 0
+        opacity: 1 if root.preview else 0
+        text_size: self.width - dp(56), None
+        halign: "left"
+        on_ref_press: root.dispatch("on_gap_removed", int(args[1]))
+
+<FillGapsEditor>:
+    orientation: "vertical"
+    spacing: dp(10)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(8)
+        ToolbarLabel:
+            text: tr._("Checking")
+        PillButton:
+            text: tr._("Case sensitive")
+            selected: root.case_sensitive
+            pos_hint: {"center_y": 0.5}
+            on_release: root.toggle_case_sensitive()
+        PillButton:
+            text: tr._("Show correct answers")
+            selected: root.reveals_answers
+            pos_hint: {"center_y": 0.5}
+            on_release: root.toggle_reveals_answers()
+        Widget:
+        IconButton:
+            icon: icons.INFO
+            selected: root.show_legend
+            pos_hint: {"center_y": 0.5}
+            on_release: root.show_legend = not root.show_legend
+        PillButton:
+            text: tr._("Saving…") if root.saving else tr._("Save")
+            primary: True
+            disabled: root.saving
+            pos_hint: {"center_y": 0.5}
+            on_release: root.save()
+    HelpLabel:
+        text: tr._("Capital and small letters must match: “Paris” is right, “paris” is wrong.") if root.case_sensitive else tr._("Capital and small letters do not matter: “Paris” and “paris” are both right.")
+    HelpLabel:
+        text: tr._("After a wrong answer the student sees the correct one. For that the answers are in the game file, scrambled: a student who can program could read them.") if root.reveals_answers else tr._("The student sees which answers are wrong, but not the correct ones.")
+    BoxLayout:
+        spacing: dp(16)
+        ScrollView:
+            id: scroll
+            do_scroll_x: False
+            # By wheel and bar only: otherwise dragging over a sentence to
+            # select a part of it would scroll.
+            scroll_type: ["bars"]
+            bar_width: dp(10)
+            bar_color: palette.accent
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+                padding: 0, 0, dp(16), 0
+                HelpLabel:
+                    text: tr._("Write a sentence, select a part of it and press “Make a gap”. Click a gap under the sentence to turn it back into text.")
+                BoxLayout:
+                    id: sentences
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(10)
+                PillButton:
+                    text: tr._("Add sentence")
+                    on_release: root.add_sentence()
+        ScrollView:
+            size_hint_x: None
+            width: dp(260) if root.show_legend else 0
+            opacity: 1 if root.show_legend else 0
+            do_scroll_x: False
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(2)
+                SectionLabel:
+                    text: tr._("Shortcuts")
+                LegendLine:
+                    keys: tr._("Shift + arrows")
+                    action: tr._("Select text")
+                LegendLine:
+                    keys: tr._("Ctrl + G")
+                    action: tr._("Turn the selected text into a gap")
+                LegendLine:
+                    keys: tr._("Click a gap")
+                    action: tr._("Turn it back into text")
+                LegendLine:
+                    keys: tr._("Tab")
+                    action: tr._("Go to the next field")
+                LegendLine:
+                    keys: tr._("Shift + Tab")
+                    action: tr._("Go to the previous field")
+    Label:
+        text: root.hint
+        color: palette.text
+        size_hint_y: None
+        height: self.texture_size[1] + dp(16) if root.hint else 0
+        padding: dp(12), dp(8)
+        text_size: self.width, None
+        halign: "left"
+        canvas.before:
+            Color:
+                rgba: palette.surface_pressed if root.hint else (0, 0, 0, 0)
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(8)]

@@ -73,7 +73,7 @@ def test_version_1_file_loads_as_not_played(tmp_path, assignment):
     path = tmp_path / "geo.json"
     path.write_text(
         assignment.model_dump_json(exclude={"progress"}).replace(
-            '"schema_version":3', '"schema_version":1'
+            '"schema_version":4', '"schema_version":1'
         )
     )
 
