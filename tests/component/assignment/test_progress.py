@@ -21,7 +21,9 @@ def game_file(tmp_path, fast_scrypt_params, mocker: MockerFixture) -> Path:
     mocker.patch.object(
         _controller,
         "seal_answer_key",
-        side_effect=lambda key: seal_answer_key(key, fast_scrypt_params),
+        side_effect=lambda key, **options: seal_answer_key(
+            key, fast_scrypt_params, **options
+        ),
     )
     content = {
         "entries": [
@@ -93,7 +95,7 @@ def test_version_1_file_is_upgraded_when_its_score_is_recorded(game_file):
     submit(game_file, ONE_RIGHT)
 
     # then
-    assert load_assignment(game_file).schema_version == 3
+    assert load_assignment(game_file).schema_version == 4
 
 
 def test_test_play_leaves_the_game_file_untouched(game_file):

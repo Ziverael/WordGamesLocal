@@ -39,7 +39,9 @@ def test_exported_file_loads_back_without_plain_answers(
     mocker.patch.object(
         _controller,
         "seal_answer_key",
-        side_effect=lambda key: seal_answer_key(key, fast_scrypt_params),
+        side_effect=lambda key, **options: seal_answer_key(
+            key, fast_scrypt_params, **options
+        ),
     )
     path = tmp_path / "Word Games" / "Animals.json"
 

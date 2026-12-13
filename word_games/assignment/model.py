@@ -14,11 +14,17 @@ the best attempt took, for a game that measures them. It also adds
 `pictures`, written into the file as Base64 text. One plain text file holds
 the whole game: nothing to unpack, no path to follow and nothing a student
 could start by mistake.
+
+The rules answers are compared by, such as telling capital letters apart, and
+`scrambled_answers`, only in a game whose teacher chose to show the right
+answer after a wrong one (see `word_games.assignment.protection`).
 """
 
+from collections.abc import Mapping
 from datetime import datetime
 from enum import StrEnum, auto
 from pathlib import Path
+from types import MappingProxyType
 from typing import Annotated, Final, Literal, NamedTuple, Self
 
 from pydantic import (
@@ -29,19 +35,21 @@ from pydantic import (
     model_validator,
 )
 
-from word_games.game.model import GameType, ItemId, PublicContent
+from word_games.game.model import AnswerRules, GameType, ItemId, PublicContent
 from word_games.picture import EncodedPicture, PictureName
 
 
 _MIN_SCRYPT_COST: Final = 2**10
 _MAX_SCRYPT_COST: Final = 2**15
 _MAX_PICTURES: Final = 100
+SCHEMA_VERSION: Final = 4
 
 type HexBytes = Annotated[str, Field(pattern=r"^([0-9a-f]{2})+$")]
 type ScryptCost = Annotated[
     int, Field(ge=_MIN_SCRYPT_COST, le=_MAX_SCRYPT_COST)
 ]
 type StudentAnswers = dict[ItemId, str]
+type ScrambledAnswer = Annotated[str, Field(max_length=4000)]
 
 
 class ScryptParams(BaseModel):
@@ -65,6 +73,7 @@ class SealedAnswerKey(BaseModel):
     salt: HexBytes
     params: ScryptParams
     digests: dict[ItemId, HexBytes] = Field(min_length=1)
+    rules: AnswerRules = Field(default_factory=AnswerRules)
 
 
 class Effort(BaseModel):
@@ -86,11 +95,14 @@ class Progress(BaseModel):
 class Assignment(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1, 2, 3] = 3
+    schema_version: Literal[1, 2, 3, 4] = SCHEMA_VERSION
     title: str = Field(min_length=1, max_length=200)
     game_type: GameType
     content: PublicContent
     answer_key: SealedAnswerKey
+    scrambled_answers: dict[ItemId, ScrambledAnswer] = Field(
+        default_factory=dict
+    )
     pictures: dict[PictureName, EncodedPicture] = Field(
         default_factory=dict, max_length=_MAX_PICTURES
     )
@@ -115,9 +127,12 @@ class Score(NamedTuple):
 
 
 class Grading(NamedTuple):
+    """`revealed` holds the right answers the player may see now."""
+
     correct: frozenset[ItemId]
     score: Score
     assignment: Assignment
+    revealed: Mapping[ItemId, str] = MappingProxyType({})
 
 
 class PlayStatus(StrEnum):

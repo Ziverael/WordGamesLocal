@@ -61,7 +61,7 @@ def test_exported_cards_are_sealed_by_partner(order):
     )
 
     # when
-    public, answer_key = game.split_answers()
+    public, answer_key, *_options = game.split_answers()
 
     # then
     texts = {card["item_id"]: card["text"] for card in public["cards"]}

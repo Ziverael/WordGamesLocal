@@ -8,11 +8,13 @@ from kivy.uix.widget import Widget
 
 from word_games.assignment.authoring import EditableGame
 from word_games.game.crossword import Crossword, CrosswordLayout
+from word_games.game.fill_gaps import FillGaps
 from word_games.game.memory import Memory
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.crossword.editor import CrosswordEditor
+from word_games.ui.fill_gaps.editor import FillGapsEditor
 from word_games.ui.game_catalog import (
     GameSelection,
     describe_selection,
@@ -20,6 +22,7 @@ from word_games.ui.game_catalog import (
 )
 from word_games.ui.memory.editor import MemoryEditor
 from word_games.ui.palette import palette
+from word_games.ui.saving import SavesGame
 
 
 class EditorScreen(Screen):
@@ -41,7 +44,7 @@ class EditorScreen(Screen):
         )
 
     def edit_saved_game(self, saved: EditableGame) -> None:
-        editor: CrosswordEditor | MemoryEditor
+        editor: CrosswordEditor | MemoryEditor | FillGapsEditor
         match saved.game:
             case Crossword() as crossword:
                 selection = GameSelection(GameType.crossword, crossword.layout)
@@ -51,6 +54,10 @@ class EditorScreen(Screen):
                 selection = GameSelection(GameType.memory)
                 editor = MemoryEditor()
                 editor.open_game(saved, memory)
+            case FillGaps() as fill_gaps:
+                selection = GameSelection(GameType.fill_gaps)
+                editor = FillGapsEditor()
+                editor.open_game(saved, fill_gaps)
             case _:
                 # No other game has an editor that could have saved it.
                 return
@@ -67,17 +74,17 @@ class EditorScreen(Screen):
         self.selection = selection
         self.heading = heading
         self.ids.title.text = title
-        if isinstance(editor, CrosswordEditor | MemoryEditor):
-            self.ids.title.bind(text=editor.setter("assignment_title"))
+        if isinstance(editor, SavesGame):
+            self.ids.title.bind(text=editor.follow_title)
         self.ids.content.clear_widgets()
         self.ids.content.add_widget(editor)
 
-    def _find_editor(self) -> CrosswordEditor | MemoryEditor | None:
+    def _find_editor(self) -> SavesGame | None:
         return next(
             (
                 child
                 for child in self.ids.content.children
-                if isinstance(child, CrosswordEditor | MemoryEditor)
+                if isinstance(child, SavesGame)
             ),
             None,
         )
@@ -88,6 +95,8 @@ class EditorScreen(Screen):
                 return _build_crossword_editor(selection)
             case GameType.memory:
                 return MemoryEditor()
+            case GameType.fill_gaps:
+                return FillGapsEditor()
             case _:
                 return Label(
                     text=_(

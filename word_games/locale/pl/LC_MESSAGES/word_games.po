@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 19:59+0100\n"
+"POT-Creation-Date: 2026-12-13 20:13+0100\n"
 "PO-Revision-Date: 2026-12-07 20:42+0100\n"
 "Last-Translator: machine draft, not yet reviewed\n"
 "Language: pl\n"
@@ -25,8 +25,8 @@ msgid ""
 "“{title}” cannot be edited: it was made on another computer or with an older"
 " version of the program, and the answers in a game file cannot be read back."
 msgstr ""
-"Nie można edytować pliku „{title}”: ta gra powstała na innym komputerze albo w "
-"starszej wersji programu, a odpowiedzi z pliku gry nie da się odczytać."
+"Nie można edytować pliku „{title}”: ta gra powstała na innym komputerze albo"
+" w starszej wersji programu, a odpowiedzi z pliku gry nie da się odczytać."
 
 #: word_games/assignment/authoring.py
 #, python-brace-format
@@ -45,8 +45,8 @@ msgid ""
 "The game takes {size} MB and the limit is {limit} MB. Use fewer or smaller "
 "pictures."
 msgstr ""
-"Gra zajmuje {size} MB, a limit to {limit} MB. Użyj mniej obrazków albo "
-"o mniejszym rozmiarze."
+"Gra zajmuje {size} MB, a limit to {limit} MB. Użyj mniej obrazków albo o "
+"mniejszym rozmiarze."
 
 #: word_games/assignment/storage.py
 #, python-brace-format
@@ -169,6 +169,56 @@ msgstr "Nie można zagrać w tę krzyżówkę: jej siatka jest nieprawidłowa."
 msgid "Invalid content for game {game_type}."
 msgstr "Nieprawidłowa zawartość gry typu {game_type}."
 
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid "There can be at most {count} sentences."
+msgstr "Zdań może być najwyżej {count}."
+
+#: word_games/game/fill_gaps_draft.py
+msgid "First select the part of the sentence to turn into a gap."
+msgstr "Najpierw zaznacz część zdania, która ma być luką."
+
+#: word_games/game/fill_gaps_draft.py
+msgid "That part is already in a gap. Remove that gap first."
+msgstr "Ta część należy już do luki. Najpierw usuń tamtą lukę."
+
+#: word_games/game/fill_gaps_draft.py
+msgid "Write at least one sentence before saving."
+msgstr "Przed zapisaniem wpisz co najmniej jedno zdanie."
+
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid "Sentence {number} is empty: write it, or remove it with ×."
+msgstr "Zdanie {number} jest puste: wpisz je albo usuń przyciskiem ×."
+
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid ""
+"Sentence {number} has no words outside its gaps: the student needs some to "
+"know what to write."
+msgstr ""
+"Zdanie {number} nie ma słów poza lukami: uczeń potrzebuje ich, aby wiedzieć,"
+" co wpisać."
+
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid "Sentence {number} has no gap."
+msgstr "Zdanie {number} nie ma luki."
+
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid "Sentence {number} is too long: {count} characters at most."
+msgstr "Zdanie {number} jest za długie: może mieć najwyżej {count} znaków."
+
+#: word_games/game/fill_gaps_draft.py
+#, python-brace-format
+msgid "There can be at most {count} gaps."
+msgstr "Luk może być najwyżej {count}."
+
+#: word_games/game/fill_gaps_play.py
+msgid "This game cannot be played: its sentences are not valid."
+msgstr "Nie można zagrać w tę grę: jej zdania są nieprawidłowe."
+
 #: word_games/game/memory_draft.py
 #, python-brace-format
 msgid "A memory game can have at most {count} pairs."
@@ -277,11 +327,13 @@ msgstr "Kierunek: Pionowo"
 msgid "Select cells"
 msgstr "Zaznacz kratki"
 
-#: word_games/ui/crossword/editor.kv word_games/ui/memory/editor.kv
+#: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/memory/editor.kv
 msgid "Saving…"
 msgstr "Zapisywanie…"
 
-#: word_games/ui/crossword/editor.kv word_games/ui/memory/editor.kv
+#: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/memory/editor.kv
 msgid "Save"
 msgstr "Zapisz"
 
@@ -314,6 +366,7 @@ msgid "About this crossword"
 msgstr "O tej krzyżówce"
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+#: word_games/ui/fill_gaps/editor.kv word_games/ui/fill_gaps_play/player.kv
 #: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
 msgid "Shortcuts"
 msgstr "Skróty"
@@ -392,25 +445,6 @@ msgstr "Liczba wierszy i kolumn musi być liczbą całkowitą."
 msgid "A word number must be a whole number."
 msgstr "Numer słowa musi być liczbą całkowitą."
 
-#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
-#, python-brace-format
-msgid "{file} already exists in {folder}. Replace it?"
-msgstr "Plik {file} w folderze {folder} istnieje. Zastąpić go?"
-
-#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
-msgid "Replace"
-msgstr "Zastąp"
-
-#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
-#, python-brace-format
-msgid "Saved to {path}."
-msgstr "Zapisano w {path}."
-
-#: word_games/ui/crossword/editor.py word_games/ui/memory/editor.py
-#, python-brace-format
-msgid "Could not save: {error}"
-msgstr "Zapis się nie powiódł: {error}"
-
 #: word_games/ui/crossword_play/player.kv
 msgid "Click a cell"
 msgstr "Kliknij kratkę"
@@ -439,7 +473,8 @@ msgstr "Usuwa literę albo poprzednią, gdy kratka jest pusta"
 msgid "Arrow keys"
 msgstr "Strzałki"
 
-#: word_games/ui/crossword_play/player.kv word_games/ui/memory/editor.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/fill_gaps_play/player.kv word_games/ui/memory/editor.kv
 #: word_games/ui/memory_play/player.kv
 msgid "Tab"
 msgstr "Tab"
@@ -448,7 +483,8 @@ msgstr "Tab"
 msgid "Go to the next word"
 msgstr "Przejdź do następnego słowa"
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/fill_gaps_play/player.kv
 msgid "Shift + Tab"
 msgstr "Shift + Tab"
 
@@ -492,11 +528,11 @@ msgstr "Esc"
 msgid "Leave the game"
 msgstr "Opuść grę"
 
-#: word_games/ui/crossword_play/player.py
+#: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 msgid "Answers cannot be changed once they are checked."
 msgstr "Po sprawdzeniu nie można już zmienić odpowiedzi."
 
-#: word_games/ui/crossword_play/player.py
+#: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 #, python-brace-format
 msgid "Submit your answers? {checked}"
 msgstr "Czy wysłać odpowiedzi? {checked}"
@@ -509,7 +545,7 @@ msgstr[0] "{count} słowo nie jest uzupełnione. Czy wysłać mimo to? {checked}
 msgstr[1] "{count} słowa nie są uzupełnione. Wysłać mimo to? {checked}"
 msgstr[2] "{count} słów nie jest uzupełnionych. Wysłać mimo to? {checked}"
 
-#: word_games/ui/crossword_play/player.py
+#: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 msgid "Full score!"
 msgstr "Perfekcyjnie!"
 
@@ -521,7 +557,8 @@ msgstr[0] "Poprawne: {correct} na {total} słowo"
 msgstr[1] "Poprawne: {correct} z {total} słów"
 msgstr[2] "Poprawne: {correct} z {total} słów"
 
-#: word_games/ui/crossword_play/player.py word_games/ui/memory_play/player.py
+#: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
+#: word_games/ui/memory_play/player.py
 #, python-brace-format
 msgid "Your answers could not be checked: {error}"
 msgstr "Nie udało się sprawdzić odpowiedzi: {error}"
@@ -538,6 +575,124 @@ msgstr[2] "{count} prób"
 #, python-brace-format
 msgid "{tries}, {time}"
 msgstr "{tries}, {time}"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Sentence"
+msgstr "Zdanie"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Make a gap"
+msgstr "Utwórz lukę"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Checking"
+msgstr "Sprawdzanie"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Case sensitive"
+msgstr "Rozróżniaj wielkość liter"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Show correct answers"
+msgstr "Pokazuj poprawne odpowiedzi"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Capital and small letters must match: “Paris” is right, “paris” is wrong."
+msgstr "Wielkość liter musi się zgadzać: „Paryż” jest dobrze, „paryż” źle."
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Capital and small letters do not matter: “Paris” and “paris” are both right."
+msgstr "Wielkość liter nie ma znaczenia: „Paryż” i „paryż” są dobrze."
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid ""
+"After a wrong answer the student sees the correct one. For that the answers "
+"are in the game file, scrambled: a student who can program could read them."
+msgstr ""
+"Po błędnej odpowiedzi uczeń widzi poprawną. W tym celu odpowiedzi są "
+"zapisane w pliku gry w zakodowanej postaci: uczeń, który umie programować, "
+"mógłby je odczytać."
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "The student sees which answers are wrong, but not the correct ones."
+msgstr "Uczeń widzi, które odpowiedzi są błędne, ale nie widzi poprawnych."
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid ""
+"Write a sentence, select a part of it and press “Make a gap”. Click a gap "
+"under the sentence to turn it back into text."
+msgstr ""
+"Wpisz zdanie, zaznacz jego część i naciśnij „Utwórz lukę”. Kliknij lukę pod "
+"zdaniem, aby znów zamienić ją w tekst."
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Add sentence"
+msgstr "Dodaj zdanie"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Shift + arrows"
+msgstr "Shift + strzałki"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Select text"
+msgstr "Zaznacza tekst"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Ctrl + G"
+msgstr "Ctrl + G"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Turn the selected text into a gap"
+msgstr "Zamień zaznaczony tekst w lukę"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Click a gap"
+msgstr "Kliknij na lukę"
+
+#: word_games/ui/fill_gaps/editor.kv
+msgid "Turn it back into text"
+msgstr "Zamień z powrotem w tekst"
+
+#: word_games/ui/fill_gaps/editor.kv word_games/ui/memory/editor.kv
+msgid "Go to the next field"
+msgstr "Przejdź do następnego pola"
+
+#: word_games/ui/fill_gaps/editor.kv
+#, fuzzy
+msgid "Go to the previous field"
+msgstr "Przejdź do poprzedniego słowa"
+
+#: word_games/ui/fill_gaps/editor.py
+msgid "The gap was shortened: spaces at its beginning or end were left out."
+msgstr "Luka została skrócona: pominięto spacje na jej początku lub końcu."
+
+#: word_games/ui/fill_gaps_play/player.kv
+msgid "Capital letters matter in this game."
+msgstr "W tej grze wielkość liter ma znaczenie."
+
+#: word_games/ui/fill_gaps_play/player.kv
+msgid "Go to the next gap"
+msgstr "Przejdź do następnej luki"
+
+#: word_games/ui/fill_gaps_play/player.kv
+msgid "Go to the previous gap"
+msgstr "Przejdź do poprzedniej luki"
+
+#: word_games/ui/fill_gaps_play/player.py
+#, python-brace-format
+msgid "{count} gap is empty. Submit anyway? {checked}"
+msgid_plural "{count} gaps are empty. Submit anyway? {checked}"
+msgstr[0] "{count} luka jest pusta. Wysłać mimo to? {checked}"
+msgstr[1] "{count} luki są puste. Wysłać mimo to? {checked}"
+msgstr[2] "{count} luk jest pustych. Wysłać mimo to? {checked}"
+
+#: word_games/ui/fill_gaps_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} gap correct"
+msgid_plural "{correct} of {total} gaps correct"
+msgstr[0] "Poprawne: {correct} z {total} luki"
+msgstr[1] "Poprawne: {correct} z {total} luk"
+msgstr[2] "Poprawne: {correct} z {total} luk"
 
 #: word_games/ui/game_catalog.py
 msgid ""
@@ -753,10 +908,6 @@ msgid "Go to the next pair, adding one after the last"
 msgstr "Przechodzi do następnej pary, a po ostatniej dodaje nową"
 
 #: word_games/ui/memory/editor.kv
-msgid "Go to the next field"
-msgstr "Przechodzi do następnego pola"
-
-#: word_games/ui/memory/editor.kv
 msgid "Drag a card"
 msgstr "Przeciągnięcie karty"
 
@@ -919,8 +1070,8 @@ msgstr "Zamknij"
 msgid "Checking your answers…"
 msgstr "Sprawdź odpowiedzi…"
 
-#: word_games/ui/crossword_play/player.py word_games/ui/memory_play/player.py
-#: word_games/ui/result_bar.kv
+#: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
+#: word_games/ui/memory_play/player.py word_games/ui/result_bar.kv
 msgid "Submit"
 msgstr "Wyślij"
 
@@ -931,6 +1082,25 @@ msgstr "Spróbuj ponownie"
 #: word_games/ui/result_bar.kv
 msgid "Close"
 msgstr "Zamknij"
+
+#: word_games/ui/saving.py
+#, python-brace-format
+msgid "{file} already exists in {folder}. Replace it?"
+msgstr "Plik {file} w folderze {folder} istnieje. Zastąpić go?"
+
+#: word_games/ui/saving.py
+msgid "Replace"
+msgstr "Zastąp"
+
+#: word_games/ui/saving.py
+#, python-brace-format
+msgid "Saved to {path}."
+msgstr "Zapisano w {path}."
+
+#: word_games/ui/saving.py
+#, python-brace-format
+msgid "Could not save: {error}"
+msgstr "Zapis się nie powiódł: {error}"
 
 #: word_games/ui/screens/editor.kv
 msgid "Title"

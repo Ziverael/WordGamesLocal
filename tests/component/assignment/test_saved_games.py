@@ -32,7 +32,9 @@ def save_game(tmp_path, fast_scrypt_params, mocker: MockerFixture):
     mocker.patch.object(
         _controller,
         "seal_answer_key",
-        side_effect=lambda key: seal_answer_key(key, fast_scrypt_params),
+        side_effect=lambda key, **options: seal_answer_key(
+            key, fast_scrypt_params, **options
+        ),
     )
 
     def save(title: str, best: int | None = None, layout: str = "freeform"):

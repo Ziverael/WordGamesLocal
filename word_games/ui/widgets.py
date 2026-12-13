@@ -233,6 +233,13 @@ class FramedScrollView(ScrollView):
         return bool(super().on_scroll_start(touch, check_children))
 
 
+def scroll_into_view(scroll: ScrollView, widget: Widget) -> None:
+    """Content that fits stays where it is: Kivy would push it down to the
+    bottom of the view."""
+    if scroll.children and scroll.children[0].height > scroll.height:
+        scroll.scroll_to(widget)
+
+
 class ConfirmPrompt(FocusBehavior, ModalView):
     """Asks before something that cannot be undone; `on_confirm` fires only
     when the teacher or student confirms.

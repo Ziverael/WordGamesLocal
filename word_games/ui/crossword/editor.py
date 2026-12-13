@@ -6,7 +6,6 @@ action and shows its message when an edit is refused.
 """
 
 from collections.abc import Callable
-from functools import partial
 from pathlib import Path
 from typing import Final
 
@@ -20,12 +19,7 @@ from kivy.properties import (
 )
 from kivy.uix.boxlayout import BoxLayout
 
-from word_games.assignment.authoring import (
-    EditableGame,
-    OpenedGame,
-    export_assignment,
-    find_export_target,
-)
+from word_games.assignment.authoring import EditableGame
 from word_games.assignment.controller import require_title
 from word_games.error import CrosswordEditError, MissingTitleError
 from word_games.game.crossword import (
@@ -62,9 +56,8 @@ from word_games.game.crossword_draft import (
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
-from word_games.ui.background import run_in_background
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
-from word_games.ui.widgets import ConfirmPrompt
+from word_games.ui.saving import SavesGame
 
 
 _EDIT_ERRORS: Final = (CrosswordEditError, MissingTitleError)
@@ -101,7 +94,9 @@ class LetterRow(BoxLayout):
     def on_given_toggled(self) -> None: ...
 
 
-class CrosswordEditor(BoxLayout):
+class CrosswordEditor(SavesGame, BoxLayout):
+    game_type = GameType.crossword
+
     draft = ObjectProperty(CrosswordDraft())
     layout = OptionProperty(
         CrosswordLayout.freeform, options=list(CrosswordLayout)
@@ -111,9 +106,6 @@ class CrosswordEditor(BoxLayout):
     selection = ObjectProperty(frozenset())
     select_mode = BooleanProperty(defaultvalue=False)
     show_legend = BooleanProperty(defaultvalue=False)
-    saving = BooleanProperty(defaultvalue=False)
-    hint = StringProperty()
-    assignment_title = StringProperty()
     has_words = BooleanProperty(defaultvalue=False)
     uses_codes = BooleanProperty(defaultvalue=False)
     description = StringProperty()
@@ -122,27 +114,17 @@ class CrosswordEditor(BoxLayout):
         super().__init__(**kwargs)
         self._listed: object = None
         self._rows: list[WordRow] = []
-        self._opened: OpenedGame | None = None
         self.bind(layout=self._apply_layout)
         self._apply_layout()
         self._refresh_word_list()
-        self._saved = self._take_snapshot()
-        self._saving = self._saved
+        self._mark_saved()
 
     def open_game(self, saved: EditableGame, crossword: Crossword) -> None:
         self._opened = saved.source
         self.layout = crossword.layout
         self.draft = reopen_crossword(crossword)
         self.assignment_title = saved.source.title
-        self._saved = self._take_snapshot()
-
-    def has_unsaved_changes(self) -> bool:
-        """The grid, clues or title differ from what was last saved; a new
-        crossword counts as saved until something is written."""
-        return self._take_snapshot() != self._saved
-
-    def _take_snapshot(self) -> tuple[CrosswordDraft, str]:
-        return self.draft, self.assignment_title.strip()
+        self._mark_saved()
 
     def press_cell(self, cell: Cell, *, ctrl: bool) -> None:
         if not self.draft.size.contains(cell) or not self._stop_writing():
@@ -319,66 +301,11 @@ class CrosswordEditor(BoxLayout):
         except _EDIT_ERRORS as error:
             self.hint = str(error)
             return
-        content = crossword.model_dump(mode="json")
-        self.saving = True
-        # What is saved is what was there now, whatever changes meanwhile.
-        self._saving = self._take_snapshot()
-        run_in_background(
-            partial(find_export_target, title, self._opened),
-            on_done=lambda target: self._confirm_and_export(
-                title, content, *target
-            ),
-            on_error=self._report_save_failure,
-        )
-
-    def _confirm_and_export(
-        self,
-        title: str,
-        content: dict[str, object],
-        path: Path,
-        replaces_another: bool,  # noqa: FBT001
-    ) -> None:
-        export = partial(self._export, title, content, path)
-        if not replaces_another:
-            export()
-            return
-        self.saving = False
-        prompt = ConfirmPrompt(
-            message=_("{file} already exists in {folder}. Replace it?").format(
-                file=path.name, folder=path.parent
-            ),
-            confirm_text=_("Replace"),
-        )
-        prompt.bind(on_confirm=lambda _prompt: export())
-        prompt.open()
-
-    def _export(
-        self, title: str, content: dict[str, object], path: Path
-    ) -> None:
-        self.saving = True
-        run_in_background(
-            partial(
-                export_assignment, title, GameType.crossword, content, path
-            ),
-            on_done=self._report_saved,
-            on_error=self._report_save_failure,
-        )
+        self._start_saving(title, crossword.model_dump(mode="json"))
 
     def _report_saved(self, path: Path) -> None:
-        self.saving = False
-        self._saved = self._saving
-        if self._opened is not None:
-            self._opened = OpenedGame(path, self._saving[1])
-        self.hint = " ".join(
-            (
-                _("Saved to {path}.").format(path=path),
-                *collect_warnings(self.draft),
-            )
-        )
-
-    def _report_save_failure(self, error: Exception) -> None:
-        self.saving = False
-        self.hint = _("Could not save: {error}").format(error=error)
+        super()._report_saved(path)
+        self.hint = " ".join((self.hint, *collect_warnings(self.draft)))
 
     # Helpers
 

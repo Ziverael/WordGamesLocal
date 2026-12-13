@@ -1,8 +1,8 @@
 """Player: loads a saved game and plays it.
 
-The game file is loaded and checked in the background. Crosswords and
-memory can be played; other games are not built yet. Answers are compared with the sealed
-key in the background too, as scrypt is slow on purpose.
+The game file is loaded and checked in the background. Not every game can
+be played yet. Answers are compared with the sealed key in the background
+too, as scrypt is slow on purpose.
 
 Only the student client keeps the best score in the game file
 (`records_progress`). A teacher's test plays leave the file as exported, so
@@ -37,6 +37,7 @@ from word_games.assignment.storage import load_assignment
 from word_games.error import InvalidGameContentError
 from word_games.game.crossword_play import load_puzzle
 from word_games.game.factory import find_subtype
+from word_games.game.fill_gaps_play import load_exercise
 from word_games.game.memory_play import (
     MemoryBoard,
     list_board_pictures,
@@ -49,11 +50,12 @@ from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.card_grid import MAX_CARD_PIXELS, build_texture
 from word_games.ui.crossword_play.player import CrosswordPlayer
+from word_games.ui.fill_gaps_play.player import FillGapsPlayer
 from word_games.ui.game_rules import find_game_rules
 from word_games.ui.memory_play.player import MemoryPlayer
 
 
-type GamePlayer = CrosswordPlayer | MemoryPlayer
+type GamePlayer = CrosswordPlayer | MemoryPlayer | FillGapsPlayer
 
 
 class PlayerScreen(Screen):
@@ -120,6 +122,9 @@ class PlayerScreen(Screen):
                     self._show_player(CrosswordPlayer(puzzle=puzzle))
                 case GameType.memory:
                     self._open_memory(load_board(assignment.content))
+                case GameType.fill_gaps:
+                    exercise = load_exercise(assignment.content)
+                    self._show_player(FillGapsPlayer(exercise=exercise))
                 case _:
                     self.message = _("Playing this game is not available yet.")
         except InvalidGameContentError as error:

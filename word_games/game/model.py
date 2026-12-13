@@ -34,9 +34,25 @@ class GameEntry(BaseModel):
     item_id: ItemId
 
 
+class AnswerRules(BaseModel):
+    """How a player's answer is compared with the right one. A game sets
+    the rules it needs; checking follows them without knowing the game.
+    Kept with the sealed answers, so a new rule is a new field here."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    case_sensitive: bool = False
+
+
 class SplitContent(NamedTuple):
+    """`reveals_answers` lets the player see the right answer after a wrong
+    one, which weakens their protection (see
+    `word_games.assignment.protection`)."""
+
     public: PublicContent
     answer_key: AnswerKey
+    rules: AnswerRules = AnswerRules()
+    reveals_answers: bool = False
 
 
 def raise_if_duplicated_item_ids(item_ids: Iterable[ItemId]) -> None:
