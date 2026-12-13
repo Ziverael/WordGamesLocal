@@ -52,10 +52,10 @@ from word_games.ui.widgets import (
 def describe_submission(empty: int) -> str:
     checked = _("Answers cannot be changed once they are checked.")
     if empty == 0:
-        return _("Submit your answers? {checked}").format(checked=checked)
+        return _("Grade your answers? {checked}").format(checked=checked)
     return ngettext(
-        "{count} gap is empty. Submit anyway? {checked}",
-        "{count} gaps are empty. Submit anyway? {checked}",
+        "{count} gap is empty. Grade anyway? {checked}",
+        "{count} gaps are empty. Grade anyway? {checked}",
         empty,
     ).format(count=empty, checked=checked)
 
@@ -158,7 +158,7 @@ class FillGapsPlayer(BoxLayout):
             describe_submission(
                 count_empty_gaps(self.exercise, self._read_texts())
             ),
-            _("Submit"),
+            _("Grade"),
             self._send_answers,
         )
         prompt.bind(on_dismiss=self._stop_asking_to_submit)

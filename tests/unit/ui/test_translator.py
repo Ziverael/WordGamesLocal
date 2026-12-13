@@ -14,14 +14,14 @@ def test_kv_text_follows_a_language_change():
     label = Builder.load_string(
         "#:import tr word_games.ui.translator.translator\n"
         "Label:\n"
-        '    text: tr._("Submit")\n'
+        '    text: tr._("Grade")\n'
     )
 
     # when
     translator.language = Language.pl
 
     # then
-    assert label.text == "Wyślij"
+    assert label.text == "Oceń"
 
 
 def test_language_change_reaches_python_text():

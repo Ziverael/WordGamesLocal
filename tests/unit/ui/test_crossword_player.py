@@ -259,19 +259,19 @@ def test_cancelled_submit_can_be_asked_again(player, prompts):
     [
         pytest.param(
             0,
-            "Submit your answers? Answers cannot be changed once they are"
+            "Grade your answers? Answers cannot be changed once they are"
             " checked.",
             id="all-complete",
         ),
         pytest.param(
             1,
-            "1 word is not complete. Submit anyway? Answers cannot be changed"
+            "1 word is not complete. Grade anyway? Answers cannot be changed"
             " once they are checked.",
             id="one-unfinished",
         ),
         pytest.param(
             3,
-            "3 words are not complete. Submit anyway? Answers cannot be"
+            "3 words are not complete. Grade anyway? Answers cannot be"
             " changed once they are checked.",
             id="several-unfinished",
         ),

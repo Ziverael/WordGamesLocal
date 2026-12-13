@@ -136,7 +136,7 @@ def test_submitting_early_asks_first(player, prompts):
 
     # then
     assert [prompt.message for prompt in prompts] == [
-        "1 pair is not found yet. Submit anyway?"
+        "1 pair is not found yet. Grade anyway?"
     ]
 
 

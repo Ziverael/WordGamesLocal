@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 20:13+0100\n"
+"POT-Creation-Date: 2026-12-13 20:25+0100\n"
 "PO-Revision-Date: 2026-12-07 20:42+0100\n"
 "Last-Translator: machine draft, not yet reviewed\n"
 "Language: pl\n"
@@ -493,8 +493,8 @@ msgid "Go to the previous word"
 msgstr "Przejdź do poprzedniego słowa"
 
 #: word_games/ui/crossword_play/player.kv
-msgid "Submit your answers; once they are checked, close the game"
-msgstr "Wysyła odpowiedzi; po sprawdzeniu zamyka grę"
+msgid "Grade your answers; after the result, close the game"
+msgstr "Ocenia odpowiedzi; po wyniku zamyka grę"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Ctrl + plus, minus"
@@ -534,16 +534,16 @@ msgstr "Po sprawdzeniu nie można już zmienić odpowiedzi."
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 #, python-brace-format
-msgid "Submit your answers? {checked}"
-msgstr "Czy wysłać odpowiedzi? {checked}"
+msgid "Grade your answers? {checked}"
+msgstr "Czy ocenić odpowiedzi? {checked}"
 
 #: word_games/ui/crossword_play/player.py
 #, python-brace-format
-msgid "{count} word is not complete. Submit anyway? {checked}"
-msgid_plural "{count} words are not complete. Submit anyway? {checked}"
-msgstr[0] "{count} słowo nie jest uzupełnione. Czy wysłać mimo to? {checked}"
-msgstr[1] "{count} słowa nie są uzupełnione. Wysłać mimo to? {checked}"
-msgstr[2] "{count} słów nie jest uzupełnionych. Wysłać mimo to? {checked}"
+msgid "{count} word is not complete. Grade anyway? {checked}"
+msgid_plural "{count} words are not complete. Grade anyway? {checked}"
+msgstr[0] "{count} słowo nie jest uzupełnione. Czy ocenić mimo to? {checked}"
+msgstr[1] "{count} słowa nie są uzupełnione. Ocenić mimo to? {checked}"
+msgstr[2] "{count} słów nie jest uzupełnionych. Ocenić mimo to? {checked}"
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 msgid "Full score!"
@@ -658,9 +658,8 @@ msgid "Go to the next field"
 msgstr "Przejdź do następnego pola"
 
 #: word_games/ui/fill_gaps/editor.kv
-#, fuzzy
 msgid "Go to the previous field"
-msgstr "Przejdź do poprzedniego słowa"
+msgstr "Przejdź do poprzedniego pola"
 
 #: word_games/ui/fill_gaps/editor.py
 msgid "The gap was shortened: spaces at its beginning or end were left out."
@@ -680,11 +679,11 @@ msgstr "Przejdź do poprzedniej luki"
 
 #: word_games/ui/fill_gaps_play/player.py
 #, python-brace-format
-msgid "{count} gap is empty. Submit anyway? {checked}"
-msgid_plural "{count} gaps are empty. Submit anyway? {checked}"
-msgstr[0] "{count} luka jest pusta. Wysłać mimo to? {checked}"
-msgstr[1] "{count} luki są puste. Wysłać mimo to? {checked}"
-msgstr[2] "{count} luk jest pustych. Wysłać mimo to? {checked}"
+msgid "{count} gap is empty. Grade anyway? {checked}"
+msgid_plural "{count} gaps are empty. Grade anyway? {checked}"
+msgstr[0] "{count} luka jest pusta. Ocenić mimo to? {checked}"
+msgstr[1] "{count} luki są puste. Ocenić mimo to? {checked}"
+msgstr[2] "{count} luk jest pustych. Ocenić mimo to? {checked}"
 
 #: word_games/ui/fill_gaps_play/player.py
 #, python-brace-format
@@ -759,42 +758,42 @@ msgstr "Klasyczna"
 #: word_games/ui/game_rules.py
 msgid ""
 "Write the words into the grid. A number marks the cell where a word starts. "
-"Submit when you are done: every word is checked, and a word left unfinished "
-"counts as wrong."
+"Press Grade when you are done: every word is checked, and a word left "
+"unfinished counts as wrong."
 msgstr ""
 "Wpisz słowa do siatki. Numer oznacza kratkę, w której zaczyna się słowo. Gdy"
-" skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, a "
-"nieuzupełnione liczy się jako błędne."
+" skończysz, naciśnij Oceń: każde słowo zostanie sprawdzone, a nieuzupełnione"
+" liczy się jako błędne."
 
 #: word_games/ui/game_rules.py
 msgid ""
 "Match every item on the left with the one on the right that belongs to it. "
-"Each item has exactly one partner. Submit when you are done: every answer is"
-" checked, and one left out counts as wrong."
+"Each item has exactly one partner. Press Grade when you are done: every "
+"answer is checked, and one left out counts as wrong."
 msgstr ""
 "Połącz każdy element po lewej z pasującym elementem po prawej. Każdy ma "
-"dokładnie jedną parę. Gdy skończysz, wyślij odpowiedzi: każda zostanie "
+"dokładnie jedną parę. Gdy skończysz, naciśnij Oceń: każda zostanie "
 "sprawdzona, a pominięta liczy się jako błędna."
 
 #: word_games/ui/game_rules.py
 msgid ""
 "Answer every question by choosing one of its options; only one is right. "
-"Submit when you are done: every answer is checked, and one left out counts "
-"as wrong."
+"Press Grade when you are done: every answer is checked, and one left out "
+"counts as wrong."
 msgstr ""
 "Odpowiedz na każde pytanie, wybierając jedną z odpowiedzi; tylko jedna jest "
-"poprawna. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a "
+"poprawna. Gdy skończysz, naciśnij Oceń: każda zostanie sprawdzona, a "
 "pominięta liczy się jako błędna."
 
 #: word_games/ui/game_rules.py
 msgid ""
 "Write the missing word into every gap of the sentences. Each gap is checked "
-"on its own. Submit when you are done: every answer is checked, and one left "
-"out counts as wrong."
+"on its own. Press Grade when you are done: every answer is checked, and one "
+"left out counts as wrong."
 msgstr ""
 "Wpisz brakujące słowo w każdą lukę w zdaniach. Każda luka jest sprawdzana "
-"osobno. Gdy skończysz, wyślij odpowiedzi: każda zostanie sprawdzona, a "
-"pominięta liczy się jako błędna."
+"osobno. Gdy skończysz, naciśnij Oceń: każda zostanie sprawdzona, a pominięta"
+" liczy się jako błędna."
 
 #: word_games/ui/game_rules.py
 msgid ""
@@ -812,40 +811,40 @@ msgstr ""
 msgid ""
 "Write the word each clue describes. A number marks the cell where its word "
 "starts, and the clue says how many letters it has. Words cross where they "
-"share a letter. Submit when you are done: every word is checked, and a word "
-"left unfinished counts as wrong."
+"share a letter. Press Grade when you are done: every word is checked, and a "
+"word left unfinished counts as wrong."
 msgstr ""
 "Wpisz słowo, które opisuje każde określenie. Numer oznacza kratkę, w której "
 "zaczyna się słowo, a przy określeniu podano liczbę liter. Słowa krzyżują się"
-" tam, gdzie mają wspólną literę. Gdy skończysz, wyślij odpowiedzi: każde "
-"słowo zostanie sprawdzone, a nieuzupełnione liczy się jako błędne."
+" tam, gdzie mają wspólną literę. Gdy skończysz, naciśnij Oceń: każde słowo "
+"zostanie sprawdzone, a nieuzupełnione liczy się jako błędne."
 
 #: word_games/ui/game_rules.py
 msgid ""
 "There are no clues: every letter is replaced by a number, and the same "
 "number is always the same letter. A few letters are given to start with. A "
 "letter written in one cell fills every cell with its number, and the letter "
-"key shows what you have worked out. Submit when you are done: every word is "
-"checked, and a word left unfinished counts as wrong."
+"key shows what you have worked out. Press Grade when you are done: every "
+"word is checked, and a word left unfinished counts as wrong."
 msgstr ""
 "Nie ma określeń: każdą literę zastąpiono liczbą, a ta sama liczba to zawsze "
 "ta sama litera. Kilka liter podano na start. Litera wpisana w jedną kratkę "
 "wypełnia wszystkie kratki z tą samą liczbą, a klucz liter pokazuje, co już "
-"udało się odgadnąć. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie "
+"udało się odgadnąć. Gdy skończysz, naciśnij Oceń: każde słowo zostanie "
 "sprawdzone, a nieuzupełnione liczy się jako błędne."
 
 #: word_games/ui/game_rules.py
 msgid ""
 "A classic crossword: fill in every white cell. A number marks the cell where"
 " a word starts, and a word across and a word down starting in the same cell "
-"share it. The clues are listed under Across and Down. Submit when you are "
-"done: every word is checked, and a word left unfinished counts as wrong."
+"share it. The clues are listed under Across and Down. Press Grade when you "
+"are done: every word is checked, and a word left unfinished counts as wrong."
 msgstr ""
 "Klasyczna krzyżówka: wypełnij każdą białą kratkę. Numer oznacza kratkę, w "
 "której zaczyna się słowo, a słowo poziome i pionowe zaczynające się w tej "
 "samej kratce mają wspólny numer. Określenia są podane w grupach Poziomo i "
-"Pionowo. Gdy skończysz, wyślij odpowiedzi: każde słowo zostanie sprawdzone, "
-"a nieuzupełnione liczy się jako błędne."
+"Pionowo. Gdy skończysz, naciśnij Oceń: każde słowo zostanie sprawdzone, a "
+"nieuzupełnione liczy się jako błędne."
 
 #: word_games/ui/memory/editor.kv
 msgid "Word"
@@ -1010,8 +1009,8 @@ msgid "Turn the marked card over"
 msgstr "Odwraca zaznaczoną kartę"
 
 #: word_games/ui/memory_play/player.kv
-msgid "Submit the pairs found so far; after the result, close the game"
-msgstr "Wysyła znalezione dotąd pary; po wyniku zamyka grę"
+msgid "Grade the pairs found so far; after the result, close the game"
+msgstr "Ocenia znalezione dotąd pary; po wyniku zamyka grę"
 
 #: word_games/ui/memory_play/player.kv
 #, python-brace-format
@@ -1020,11 +1019,11 @@ msgstr "Czas: {time}     Próby: {tries}     Pary: {found} z {pairs}"
 
 #: word_games/ui/memory_play/player.py
 #, python-brace-format
-msgid "{count} pair is not found yet. Submit anyway?"
-msgid_plural "{count} pairs are not found yet. Submit anyway?"
-msgstr[0] "{count} para nie jest jeszcze znaleziona. Wysłać mimo to?"
-msgstr[1] "{count} pary nie są jeszcze znalezione. Wysłać mimo to?"
-msgstr[2] "{count} par nie jest jeszcze znalezionych. Wysłać mimo to?"
+msgid "{count} pair is not found yet. Grade anyway?"
+msgid_plural "{count} pairs are not found yet. Grade anyway?"
+msgstr[0] "{count} para nie jest jeszcze znaleziona. Ocenić mimo to?"
+msgstr[1] "{count} pary nie są jeszcze znalezione. Ocenić mimo to?"
+msgstr[2] "{count} par nie jest jeszcze znalezionych. Ocenić mimo to?"
 
 #: word_games/ui/memory_play/player.py
 #, python-brace-format
@@ -1072,8 +1071,8 @@ msgstr "Sprawdź odpowiedzi…"
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
 #: word_games/ui/memory_play/player.py word_games/ui/result_bar.kv
-msgid "Submit"
-msgstr "Wyślij"
+msgid "Grade"
+msgstr "Oceń"
 
 #: word_games/ui/result_bar.kv
 msgid "Retake"
@@ -1129,8 +1128,8 @@ msgid "The content editor for this game is not available yet."
 msgstr "Edytor treści tej gry nie jest jeszcze dostępny."
 
 #: word_games/ui/screens/player.py
-msgid "Your answers are not submitted and will be lost."
-msgstr "Twoje odpowiedzi nie zostały wysłane i przepadną."
+msgid "Your answers are not graded and will be lost."
+msgstr "Twoje odpowiedzi nie zostały ocenione i przepadną."
 
 #: word_games/ui/screens/player.py
 msgid "Loading…"

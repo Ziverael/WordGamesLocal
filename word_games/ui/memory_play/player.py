@@ -69,8 +69,8 @@ _TICK_SECONDS: Final = 0.2
 
 def describe_submission(missing: int) -> str:
     return ngettext(
-        "{count} pair is not found yet. Submit anyway?",
-        "{count} pairs are not found yet. Submit anyway?",
+        "{count} pair is not found yet. Grade anyway?",
+        "{count} pairs are not found yet. Grade anyway?",
         missing,
     ).format(count=missing)
 
@@ -173,7 +173,7 @@ class MemoryPlayer(BoxLayout):
         self._asking_to_submit = True
         prompt = ask_to_confirm(
             describe_submission(self.pairs - self.found),
-            _("Submit"),
+            _("Grade"),
             self._send_pairs,
         )
         prompt.bind(on_dismiss=self._stop_asking_to_submit)

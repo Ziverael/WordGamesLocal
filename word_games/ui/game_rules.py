@@ -20,23 +20,23 @@ GAME_RULES: Final[Mapping[GameType, str]] = MappingProxyType(
     {
         GameType.crossword: N_(
             "Write the words into the grid. A number marks the cell where a "
-            "word starts. Submit when you are done: every word is checked, "
+            "word starts. Press Grade when you are done: every word is checked, "
             "and a word left unfinished counts as wrong."
         ),
         GameType.matching: N_(
             "Match every item on the left with the one on the right that "
-            "belongs to it. Each item has exactly one partner. Submit when "
+            "belongs to it. Each item has exactly one partner. Press Grade when "
             "you are done: every answer is checked, and one left out counts "
             "as wrong."
         ),
         GameType.quiz: N_(
             "Answer every question by choosing one of its options; only one "
-            "is right. Submit when you are done: every answer is checked, and"
+            "is right. Press Grade when you are done: every answer is checked, and"
             " one left out counts as wrong."
         ),
         GameType.fill_gaps: N_(
             "Write the missing word into every gap of the sentences. Each gap"
-            " is checked on its own. Submit when you are done: every answer "
+            " is checked on its own. Press Grade when you are done: every answer "
             "is checked, and one left out counts as wrong."
         ),
         GameType.memory: N_(
@@ -53,7 +53,7 @@ SUBTYPE_RULES: Final[Mapping[str, str]] = MappingProxyType(
         CrosswordLayout.freeform: N_(
             "Write the word each clue describes. A number marks the cell "
             "where its word starts, and the clue says how many letters it "
-            "has. Words cross where they share a letter. Submit when you are "
+            "has. Words cross where they share a letter. Press Grade when you are "
             "done: every word is checked, and a word left unfinished counts "
             "as wrong."
         ),
@@ -62,14 +62,14 @@ SUBTYPE_RULES: Final[Mapping[str, str]] = MappingProxyType(
             "the same number is always the same letter. A few letters are "
             "given to start with. A letter written in one cell fills every "
             "cell with its number, and the letter key shows what you have "
-            "worked out. Submit when you are done: every word is checked, and"
+            "worked out. Press Grade when you are done: every word is checked, and"
             " a word left unfinished counts as wrong."
         ),
         CrosswordLayout.blocked_grid: N_(
             "A classic crossword: fill in every white cell. A number marks "
             "the cell where a word starts, and a word across and a word down "
             "starting in the same cell share it. The clues are listed under "
-            "Across and Down. Submit when you are done: every word is "
+            "Across and Down. Press Grade when you are done: every word is "
             "checked, and a word left unfinished counts as wrong."
         ),
     }

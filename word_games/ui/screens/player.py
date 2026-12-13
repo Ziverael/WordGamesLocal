@@ -75,7 +75,7 @@ class PlayerScreen(Screen):
     def describe_unsaved_work(self) -> str | None:
         if self.player is None or not self.player.is_in_progress():
             return None
-        return _("Your answers are not submitted and will be lost.")
+        return _("Your answers are not graded and will be lost.")
 
     def take_keyboard(self) -> None:
         if self.player is not None:
