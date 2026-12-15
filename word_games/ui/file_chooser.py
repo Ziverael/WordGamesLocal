@@ -1,4 +1,4 @@
-"""Picking a picture file from the computer.
+"""Picking a picture or sound file from the computer; teacher client only.
 
 Kivy's own file list is used, so it works the same on every system. The
 folder can be typed too, which is the way to another drive on Windows.
@@ -7,31 +7,38 @@ folder can be typed too, which is the way to another drive on Windows.
 from pathlib import Path
 
 from kivy.lang import Builder
-from kivy.properties import StringProperty
+from kivy.properties import ListProperty, StringProperty
 from kivy.uix.modalview import ModalView
-from platformdirs import user_pictures_path
+from platformdirs import user_music_path, user_pictures_path
 
-from word_games.picture import PICTURE_SUFFIXES
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 
 
 def locate_pictures() -> Path:
-    folder = user_pictures_path()
+    return _or_home(user_pictures_path())
+
+
+def locate_music() -> Path:
+    return _or_home(user_music_path())
+
+
+def _or_home(folder: Path) -> Path:
     return folder if folder.is_dir() else Path.home()
 
 
-def is_shown(_folder: str, path: str) -> bool:
-    return Path(path).suffix.lower() in PICTURE_SUFFIXES
+class MediaChooser(ModalView):
+    """`heading` is shown as it is: translate it first."""
 
-
-class PictureChooser(ModalView):
+    heading = StringProperty()
     folder = StringProperty()
+    suffixes = ListProperty()
 
     __events__ = ("on_choose",)
 
-    is_shown = staticmethod(is_shown)
-
     def on_choose(self, path: Path) -> None: ...
+
+    def is_shown(self, _folder: str, path: str) -> bool:
+        return Path(path).suffix.lower() in self.suffixes
 
     def open_folder(self, folder: str) -> None:
         """A folder that does not exist leaves the list where it was."""

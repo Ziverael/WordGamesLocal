@@ -15,15 +15,14 @@ In a game file a picture is Base64 text, a third longer than the picture.
 
 import hashlib
 from base64 import b64decode, b64encode
-from collections.abc import Iterable
 from io import BytesIO
-from math import ceil
 from pathlib import Path
 from typing import Annotated, Final, NamedTuple
 
 from PIL import Image, ImageOps
 from pydantic import Field
 
+from word_games.constants import MEGABYTE
 from word_games.error import InvalidPictureError
 from word_games.i18n import gettext as _
 
@@ -32,10 +31,10 @@ MAX_SIDE: Final[int] = 1024
 PICTURE_SUFFIXES: Final[tuple[str, ...]] = (".png", ".jpg", ".jpeg")
 _FORMATS: Final[tuple[str, ...]] = ("PNG", "JPEG")
 _JPG_QUALITY: Final[int] = 85
-_MAX_SOURCE_BYTES: Final[int] = 100 * 1024 * 1024
+_MAX_SOURCE_BYTES: Final[int] = 100 * MEGABYTE
 _MAX_SOURCE_PIXELS: Final[int] = 100_000_000
 # More than a picture of MAX_SIDE takes even when nothing compresses.
-_MAX_ENCODED_LENGTH: Final[int] = 8 * 1024 * 1024
+_MAX_ENCODED_LENGTH: Final[int] = 8 * MEGABYTE
 _PICTURE_NAME_PATTERN: Final[str] = r"^[0-9a-f]{64}\.(png|jpg)$"
 
 type PictureName = Annotated[str, Field(pattern=_PICTURE_NAME_PATTERN)]
@@ -57,16 +56,6 @@ class PixelData(NamedTuple):
 
 def encode_picture(picture: Picture) -> EncodedPicture:
     return b64encode(picture.data).decode()
-
-
-def measure_pictures(pictures: Iterable[Picture]) -> int:
-    """The bytes they take in a game file: nearly all of a large one."""
-    bytes_group_size = 3
-    characters_per_group = 4
-    return sum(
-        characters_per_group * ceil(len(picture.data) / bytes_group_size)
-        for picture in pictures
-    )
 
 
 def restore_picture(name: PictureName, encoded: EncodedPicture) -> Picture:

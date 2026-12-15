@@ -24,7 +24,6 @@ from kivy.uix.boxlayout import BoxLayout
 
 from word_games.assignment.authoring import EditableGame
 from word_games.assignment.controller import (
-    LARGE_GAME_BYTES,
     require_title,
 )
 from word_games.error import GameEditorError
@@ -51,28 +50,31 @@ from word_games.game.memory_draft import (
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.i18n import gettext_noop as N_
+from word_games.media import Media
 from word_games.picture import (
+    PICTURE_SUFFIXES,
     Picture,
     PictureName,
     PixelData,
     compress_picture,
     decode_picture,
-    measure_pictures,
 )
-from word_games.ui import widgets  # noqa: F401  registers the kv widgets
+from word_games.ui import (  # noqa: F401  registers the kv widgets
+    game_settings,
+    widgets,
+)
 from word_games.ui.background import run_in_background
 from word_games.ui.card_grid import MAX_CARD_PIXELS, CardLook, build_texture
+from word_games.ui.file_chooser import MediaChooser, locate_pictures
 from word_games.ui.memory.arranger import CardArranger  # noqa: F401  used in kv
-from word_games.ui.memory.picture_chooser import PictureChooser, locate_pictures
 from word_games.ui.saving import SavesGame
-from word_games.ui.widgets import ask_to_confirm, scroll_into_view
+from word_games.ui.widgets import scroll_into_view
 
 
 if TYPE_CHECKING:
     from kivy.graphics.texture import Texture
 
 
-_MEGABYTE: Final = 1024 * 1024
 # Untranslated; translated where shown.
 VARIANT_HELP: Final = {
     MemoryVariant.same_word: N_(
@@ -207,7 +209,11 @@ class MemoryEditor(SavesGame, BoxLayout):
     # Pictures
 
     def pick_picture(self, key: PairKey) -> None:
-        chooser = PictureChooser(folder=str(self._folder or locate_pictures()))
+        chooser = MediaChooser(
+            heading=_("Choose a picture (PNG or JPG)"),
+            folder=str(self._folder or locate_pictures()),
+            suffixes=list(PICTURE_SUFFIXES),
+        )
         chooser.bind(
             on_choose=lambda _chooser, path: self.add_picture(key, path)
         )
@@ -299,23 +305,13 @@ class MemoryEditor(SavesGame, BoxLayout):
             self.hint = str(error)
             return
         content = game.model_dump(mode="json")
-        pictures = [
-            self._pictures[name] for name in sorted(list_pictures(self.draft))
-        ]
-        start = partial(self._start_saving, title, content, pictures)
-        size = measure_pictures(pictures)
-        if size <= LARGE_GAME_BYTES:
-            start()
-            return
-        ask_to_confirm(
-            _(
-                "This game takes {size} MB because of its pictures, which"
-                " makes it hard to send. Smaller pictures are better. Save it"
-                " anyway?"
-            ).format(size=round(size / _MEGABYTE)),
-            _("Save anyway"),
-            start,
+        media = Media(
+            pictures=tuple(
+                self._pictures[name]
+                for name in sorted(list_pictures(self.draft))
+            )
         )
+        self._start_saving(title, content, media)
 
     def _edit(self, edit: Callable[[], MemoryDraft]) -> None:
         """For a text field, which also fires when the draft fills it."""

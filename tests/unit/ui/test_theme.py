@@ -64,6 +64,15 @@ def test_every_theme_name_has_a_theme():
         pytest.param(
             "text", "wrong", MINIMUM_TEXT_CONTRAST, id="text-on-wrong"
         ),
+        pytest.param(
+            "alert", "surface", MINIMUM_GRAPHIC_CONTRAST, id="alert-on-box"
+        ),
+        pytest.param(
+            "alert",
+            "background",
+            MINIMUM_GRAPHIC_CONTRAST,
+            id="alert-on-background",
+        ),
     ],
 )
 def test_theme_colours_are_readable(

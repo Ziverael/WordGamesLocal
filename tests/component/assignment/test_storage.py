@@ -3,7 +3,12 @@ from pytest_mock import MockerFixture
 
 from word_games.assignment import controller as _controller
 from word_games.assignment import storage as _storage
-from word_games.assignment.model import Assignment, PlayStatus, Progress
+from word_games.assignment.model import (
+    SCHEMA_VERSION,
+    Assignment,
+    PlayStatus,
+    Progress,
+)
 from word_games.assignment.protection import seal_answer_key
 from word_games.error import InvalidAssignmentFileError
 from word_games.game.model import GameType
@@ -73,7 +78,7 @@ def test_version_1_file_loads_as_not_played(tmp_path, assignment):
     path = tmp_path / "geo.json"
     path.write_text(
         assignment.model_dump_json(exclude={"progress"}).replace(
-            '"schema_version":4', '"schema_version":1'
+            f'"schema_version":{SCHEMA_VERSION}', '"schema_version":1'
         )
     )
 

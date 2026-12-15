@@ -2,7 +2,7 @@
 #:import palette word_games.ui.palette.palette
 #:import tr word_games.ui.translator.translator
 
-<PictureChooser>:
+<MediaChooser>:
     size_hint: 0.8, 0.85
     background: ""
     background_color: palette.surface
@@ -12,7 +12,7 @@
         padding: dp(16)
         spacing: dp(10)
         Label:
-            text: tr._("Choose a picture (PNG or JPG)")
+            text: root.heading
             color: palette.text
             bold: True
             font_size: "18sp"

@@ -30,24 +30,14 @@ from kivy.metrics import dp
 from kivy.properties import NumericProperty, StringProperty
 from kivy.uix.widget import Widget
 
+from word_games.constants import FRAME_SECONDS
+from word_games.ui.colour import Rgba, blend_colors
 from word_games.ui.palette import palette
 
 
 FILL_SECONDS: Final = 2.0
-_FRAME_SECONDS: Final = 1 / 60
 _WAVE_HEIGHT: Final = 0.06
 _SURFACE_SAMPLES: Final = 48
-
-type Rgba = tuple[float, ...]
-
-
-def blend_colors(start: Rgba, end: Rgba, fraction: float) -> Rgba:
-    """The colour `fraction` of the way from `start` to `end`:
-    0 gives `start`, 1 gives `end`.
-    """
-    return tuple(
-        a + (b - a) * fraction for a, b in zip(start, end, strict=True)
-    )
 
 
 def trace_surface(level: float, elapsed: float, samples: int) -> list[float]:
@@ -103,7 +93,7 @@ class ScoreGauge(Widget):
             transition="out_cubic",
         ).start(self)
         self.elapsed = 0
-        self._waving = Clock.schedule_interval(self._wave, _FRAME_SECONDS)
+        self._waving = Clock.schedule_interval(self._wave, FRAME_SECONDS)
 
     def reset(self) -> None:
         Animation.cancel_all(self, "level")

@@ -8,13 +8,13 @@ Only cells with content are drawn one by one; the empty grid is a single
 rectangle plus its lines, so a 64 x 64 grid redraws quickly.
 """
 
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from kivy.graphics import Color, InstructionGroup, Rectangle
 from kivy.metrics import dp, sp
 from kivy.properties import ObjectProperty
 
-from word_games.game.crossword import Cell, Direction
+from word_games.game.crossword import Direction
 from word_games.game.crossword_draft import (
     CrosswordDraft,
     number_words,
@@ -24,6 +24,10 @@ from word_games.game.crossword_draft import (
 )
 from word_games.ui.cell_grid import CellGrid
 from word_games.ui.palette import palette
+
+
+if TYPE_CHECKING:
+    from word_games.game.grid import Cell
 
 
 _SELECTION_ALPHA: Final = 0.35

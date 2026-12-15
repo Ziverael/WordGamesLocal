@@ -29,12 +29,13 @@ from word_games.assignment.model import (
     ScryptParams,
     SealedAnswerKey,
 )
+from word_games.constants import MEGABYTE
 from word_games.game.model import Answer, AnswerKey, AnswerRules, ItemId
 
 
 _SALT_BYTES: Final[int] = 16
 _DIGEST_BYTES: Final[int] = 32
-_SCRYPT_MAX_MEMORY: Final[int] = 64 * 1024 * 1024
+_SCRYPT_MAX_MEMORY: Final[int] = 64 * MEGABYTE
 
 
 def normalize_answer(answer: Answer, rules: AnswerRules) -> str:

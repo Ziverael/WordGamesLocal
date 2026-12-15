@@ -4,6 +4,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.game.crossword import CrosswordLayout, Direction
+from word_games.media import Media
 from word_games.ui import saving as _saving
 from word_games.ui.crossword import editor as _editor
 from word_games.ui.widgets import ConfirmPrompt
@@ -163,7 +164,7 @@ def test_existing_file_asks_before_exporting(
 ):
     # when
     editor._confirm_and_export(
-        "Animals", {}, (), tmp_path / "Animals.json", replaces_another=True
+        "Animals", {}, Media(), tmp_path / "Animals.json", replaces_another=True
     )
 
     # then
@@ -175,7 +176,7 @@ def test_confirming_the_prompt_exports(
 ):
     # given
     editor._confirm_and_export(
-        "Animals", {}, (), tmp_path / "Animals.json", replaces_another=True
+        "Animals", {}, Media(), tmp_path / "Animals.json", replaces_another=True
     )
     prompt = open_prompt.call_args.args[0]
 

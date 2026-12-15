@@ -11,6 +11,7 @@ from word_games.assignment.protection import seal_answer_key
 from word_games.assignment.storage import load_assignment
 from word_games.error import InvalidAssignmentFileError, InvalidPictureError
 from word_games.game.model import GameType
+from word_games.media import Media
 from word_games.picture import Picture, compress_picture
 
 
@@ -47,7 +48,11 @@ def game_file(
         ],
     }
     return _authoring.export_assignment(
-        "Nature", GameType.memory, content, tmp_path / "Nature.json", pictures
+        "Nature",
+        GameType.memory,
+        content,
+        tmp_path / "Nature.json",
+        Media(pictures=tuple(pictures)),
     )
 
 

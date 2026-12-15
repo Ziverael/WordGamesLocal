@@ -16,7 +16,7 @@ import secrets
 from collections import Counter
 from enum import StrEnum, auto
 from math import ceil, isqrt, sqrt
-from typing import Annotated, Final, NamedTuple, Self
+from typing import Annotated, Final, Self
 
 from pydantic import (
     BaseModel,
@@ -29,6 +29,7 @@ from pydantic import (
     model_validator,
 )
 
+from word_games.game.grid import GridSize
 from word_games.game.model import ItemId, SplitContent
 from word_games.picture import PictureName
 
@@ -60,21 +61,16 @@ class CardOrder(StrEnum):
     manual = auto()
 
 
-class GridShape(NamedTuple):
-    rows: PositiveInt
-    columns: PositiveInt
-
-
-def choose_grid(cards: PositiveInt) -> GridShape:
+def choose_grid(cards: PositiveInt) -> GridSize:
     """A square when the number of cards allows it, else the full rectangle
     closest to one, else a near square with gaps in its last row."""
     side = isqrt(cards)
     rows = next(rows for rows in range(side, 0, -1) if cards % rows == 0)
     columns = cards // rows
     if columns <= rows * _MAX_GRID_RATIO:
-        return GridShape(rows, columns)
+        return GridSize(rows, columns)
     columns = ceil(sqrt(cards))
-    return GridShape(ceil(cards / columns), columns)
+    return GridSize(ceil(cards / columns), columns)
 
 
 class CardFace(BaseModel):

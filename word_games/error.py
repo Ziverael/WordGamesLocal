@@ -34,3 +34,10 @@ class MemoryEditError(GameEditorError):
 
 
 class InvalidPictureError(WordGamesError): ...
+
+
+class InvalidClipError(WordGamesError): ...
+
+
+class QuizEditError(GameEditorError):
+    """A quiz not ready to save; the message explains why."""

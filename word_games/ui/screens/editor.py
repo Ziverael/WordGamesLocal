@@ -11,6 +11,7 @@ from word_games.game.crossword import Crossword, CrosswordLayout
 from word_games.game.fill_gaps import FillGaps
 from word_games.game.memory import Memory
 from word_games.game.model import GameType
+from word_games.game.quiz import Quiz
 from word_games.i18n import gettext as _
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.crossword.editor import CrosswordEditor
@@ -22,6 +23,7 @@ from word_games.ui.game_catalog import (
 )
 from word_games.ui.memory.editor import MemoryEditor
 from word_games.ui.palette import palette
+from word_games.ui.quiz.editor import QuizEditor
 from word_games.ui.saving import SavesGame
 
 
@@ -44,7 +46,7 @@ class EditorScreen(Screen):
         )
 
     def edit_saved_game(self, saved: EditableGame) -> None:
-        editor: CrosswordEditor | MemoryEditor | FillGapsEditor
+        editor: CrosswordEditor | MemoryEditor | FillGapsEditor | QuizEditor
         match saved.game:
             case Crossword() as crossword:
                 selection = GameSelection(GameType.crossword, crossword.layout)
@@ -54,6 +56,10 @@ class EditorScreen(Screen):
                 selection = GameSelection(GameType.memory)
                 editor = MemoryEditor()
                 editor.open_game(saved, memory)
+            case Quiz() as quiz:
+                selection = GameSelection(GameType.quiz)
+                editor = QuizEditor()
+                editor.open_game(saved, quiz)
             case FillGaps() as fill_gaps:
                 selection = GameSelection(GameType.fill_gaps)
                 editor = FillGapsEditor()
@@ -97,6 +103,8 @@ class EditorScreen(Screen):
                 return MemoryEditor()
             case GameType.fill_gaps:
                 return FillGapsEditor()
+            case GameType.quiz:
+                return QuizEditor()
             case _:
                 return Label(
                     text=_(

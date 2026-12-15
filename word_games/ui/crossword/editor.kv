@@ -73,63 +73,72 @@
     spacing: dp(10)
     BoxLayout:
         size_hint_y: None
-        height: dp(44)
-        spacing: dp(8)
-        Label:
-            text: tr._("Grid")
-            color: palette.text_muted
+        height: game_settings.height
+        spacing: dp(12)
+        GameSettings:
+            id: game_settings
+            SettingsColumn:
+                title: tr._("Grid")
+                BoxLayout:
+                    size_hint: None, None
+                    size: self.minimum_width, dp(40)
+                    spacing: dp(8)
+                    TextField:
+                        id: rows
+                        text: str(root.draft.size.rows)
+                        input_filter: "int"
+                        multiline: False
+                        size_hint: None, None
+                        size: dp(52), dp(40)
+                        halign: "center"
+                        on_text_validate: root.apply_size(rows.text, columns.text)
+                    Label:
+                        text: "×"
+                        color: palette.text_muted
+                        size_hint_x: None
+                        width: dp(14)
+                    TextField:
+                        id: columns
+                        text: str(root.draft.size.columns)
+                        input_filter: "int"
+                        multiline: False
+                        size_hint: None, None
+                        size: dp(52), dp(40)
+                        halign: "center"
+                        on_text_validate: root.apply_size(rows.text, columns.text)
+                    PillButton:
+                        text: tr._("Resize")
+                        pos_hint: {"center_y": 0.5}
+                        on_release: root.apply_size(rows.text, columns.text)
+        BoxLayout:
+            orientation: "vertical"
             size_hint_x: None
-            width: self.texture_size[0]
-        TextField:
-            id: rows
-            text: str(root.draft.size.rows)
-            input_filter: "int"
-            multiline: False
-            size_hint: None, None
-            size: dp(52), dp(40)
-            pos_hint: {"center_y": 0.5}
-            halign: "center"
-            on_text_validate: root.apply_size(rows.text, columns.text)
-        Label:
-            text: "×"
-            color: palette.text_muted
-            size_hint_x: None
-            width: dp(14)
-        TextField:
-            id: columns
-            text: str(root.draft.size.columns)
-            input_filter: "int"
-            multiline: False
-            size_hint: None, None
-            size: dp(52), dp(40)
-            pos_hint: {"center_y": 0.5}
-            halign: "center"
-            on_text_validate: root.apply_size(rows.text, columns.text)
-        PillButton:
-            text: tr._("Resize")
-            pos_hint: {"center_y": 0.5}
-            on_release: root.apply_size(rows.text, columns.text)
-        Widget:
-        PillButton:
-            text: tr._("Writing: Across") if root.direction == Direction.horizontal else tr._("Writing: Down")
-            pos_hint: {"center_y": 0.5}
-            on_release: root.toggle_direction()
-        PillButton:
-            text: tr._("Select cells")
-            selected: root.select_mode
-            pos_hint: {"center_y": 0.5}
-            on_release: root.toggle_select_mode()
-        IconButton:
-            icon: icons.INFO
-            selected: root.show_legend
-            pos_hint: {"center_y": 0.5}
-            on_release: root.show_legend = not root.show_legend
-        PillButton:
-            text: tr._("Saving…") if root.saving else tr._("Save")
-            primary: True
-            disabled: root.saving
-            pos_hint: {"center_y": 0.5}
-            on_release: root.save()
+            width: self.minimum_width
+            BoxLayout:
+                size_hint: None, None
+                size: self.minimum_width, dp(44)
+                spacing: dp(8)
+                PillButton:
+                    text: tr._("Writing: Across") if root.direction == Direction.horizontal else tr._("Writing: Down")
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.toggle_direction()
+                PillButton:
+                    text: tr._("Select cells")
+                    selected: root.select_mode
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.toggle_select_mode()
+                IconButton:
+                    icon: icons.INFO
+                    selected: root.show_legend
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.show_legend = not root.show_legend
+                PillButton:
+                    text: tr._("Saving…") if root.saving else tr._("Save")
+                    primary: True
+                    disabled: root.saving
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.save()
+            Widget:
     BoxLayout:
         spacing: dp(12)
         BoxLayout:

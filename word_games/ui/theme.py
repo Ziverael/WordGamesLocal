@@ -34,6 +34,8 @@ class ThemeColours(NamedTuple):
     placeholder: HexColour
     correct: HexColour
     wrong: HexColour
+    # A strong red for small marks of something to fix, e.g. on a question.
+    alert: HexColour
 
 
 class Theme(NamedTuple):
@@ -59,6 +61,7 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 placeholder="#8ECAE6",
                 correct="#CDEFD7",
                 wrong="#F9D2D2",
+                alert="#D62828",
             ),
         ),
         ThemeName.sunny_beach: Theme(
@@ -77,6 +80,7 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 placeholder="#E9C46A",
                 correct="#D2EDD5",
                 wrong="#F7D3CA",
+                alert="#C0392B",
             ),
         ),
         ThemeName.cherry_blossom: Theme(
@@ -95,6 +99,7 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 placeholder="#FFB3C1",
                 correct="#D4EED8",
                 wrong="#FFD0B0",
+                alert="#C9184A",
             ),
         ),
         ThemeName.vibrant_tones: Theme(
@@ -113,6 +118,7 @@ THEMES: Final[Mapping[ThemeName, Theme]] = MappingProxyType(
                 placeholder="#F9C74F",
                 correct="#1F5C3A",
                 wrong="#7D2633",
+                alert="#FF6B6B",
             ),
         ),
     }

@@ -1,21 +1,11 @@
 """The cards a player turns over, by mouse, touch or keyboard."""
 
-from typing import Final
-
 from kivy.properties import BooleanProperty, NumericProperty, ObjectProperty
 from kivy.uix.behaviors import FocusBehavior
 
 from word_games.game.memory_play import MemoryAttempt
 from word_games.ui.card_grid import CardGrid
-
-
-_ARROW_STEPS: Final[dict[str, tuple[int, int]]] = {
-    "up": (-1, 0),
-    "down": (1, 0),
-    "left": (0, -1),
-    "right": (0, 1),
-}
-_FINISH_KEYS: Final = frozenset({"enter", "numpadenter"})
+from word_games.ui.keyboard import ARROW_STEPS, ENTER_KEYS
 
 
 class MemoryCards(FocusBehavior, CardGrid):
@@ -76,11 +66,11 @@ class MemoryCards(FocusBehavior, CardGrid):
         modifiers: list[str],
     ) -> bool:
         name = keycode[1]
-        if name in _ARROW_STEPS:
-            self.dispatch("on_move", _ARROW_STEPS[name])
+        if name in ARROW_STEPS:
+            self.dispatch("on_move", ARROW_STEPS[name])
         elif name == "spacebar":
             self.dispatch("on_turn")
-        elif name in _FINISH_KEYS:
+        elif name in ENTER_KEYS:
             self.dispatch("on_finish")
         elif name == "tab":
             # Not passed on: Kivy would move the keyboard to another widget.

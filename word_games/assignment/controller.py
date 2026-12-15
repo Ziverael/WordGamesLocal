@@ -5,10 +5,10 @@ so "run locally" exercises exactly what will be exported.
 """
 
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final
+from typing import Final, NamedTuple
 
 from word_games.assignment.model import (
     SCHEMA_VERSION,
@@ -37,12 +37,20 @@ from word_games.assignment.storage import (
     read_file_date,
     save_assignment,
 )
+from word_games.clip import (
+    ClipName,
+    encode_clip,
+    restore_clip,
+    store_clip,
+)
+from word_games.constants import MEGABYTE
 from word_games.error import InvalidAssignmentFileError, MissingTitleError
 from word_games.game.factory import create_game, find_subtype
 from word_games.game.model import GameType, ItemId
+from word_games.game.quiz_play import Mark
 from word_games.i18n import gettext as _
+from word_games.media import NO_MEDIA, Media
 from word_games.picture import (
-    Picture,
     PictureName,
     PixelData,
     encode_picture,
@@ -51,14 +59,14 @@ from word_games.picture import (
 
 
 # Above this a teacher is advised to use smaller pictures.
-LARGE_GAME_BYTES: Final = 100 * 1024 * 1024
+LARGE_GAME_BYTES: Final = 100 * MEGABYTE
 
 
 def create_assignment(
     title: str,
     game_type: GameType,
     authored_content: object,
-    pictures: Iterable[Picture] = (),
+    media: Media = NO_MEDIA,
 ) -> Assignment:
     game = create_game(game_type, authored_content)
     split = game.split_answers()
@@ -75,8 +83,9 @@ def create_assignment(
         if split.reveals_answers
         else {},
         pictures={
-            picture.name: encode_picture(picture) for picture in pictures
+            picture.name: encode_picture(picture) for picture in media.pictures
         },
+        sounds={clip.name: encode_clip(clip) for clip in media.sounds},
         created_at=datetime.now(tz=UTC),
     )
 
@@ -188,6 +197,99 @@ def check_pair(assignment: Assignment, first: ItemId, second: ItemId) -> bool:
     return is_answer_correct(
         assignment.answer_key, first, second
     ) or is_answer_correct(assignment.answer_key, second, first)
+
+
+def check_choice(
+    assignment: Assignment,
+    item_id: ItemId,
+    options: Sequence[str],
+    chosen: int,
+) -> Mark:
+    """Right or wrong, and which option is right. With so few options each
+    can be tried against the sealed key, which a student could do too: a
+    quiz's answers are never safer than that (see
+    `word_games.assignment.protection`)."""
+    key = assignment.answer_key
+    if is_answer_correct(key, item_id, options[chosen]):
+        return Mark(correct=True, right=chosen)
+    right = next(
+        (
+            place
+            for place, option in enumerate(options)
+            if place != chosen and is_answer_correct(key, item_id, option)
+        ),
+        chosen,
+    )
+    return Mark(correct=False, right=right)
+
+
+def grade_quiz(
+    assignment: Assignment,
+    answers: StudentAnswers,
+    options: Mapping[ItemId, Sequence[str]],
+) -> Grading:
+    """Graded, and every wrong or missing answer revealed."""
+    grading = grade_attempt(assignment, answers)
+    revealed = {
+        item_id: choices[
+            check_choice(
+                assignment,
+                item_id,
+                choices,
+                _place_of(choices, answers.get(item_id, "")),
+            ).right
+        ]
+        for item_id, choices in options.items()
+        if item_id not in grading.correct
+    }
+    return grading._replace(revealed=revealed)
+
+
+def grade_and_record_quiz(
+    assignment: Assignment,
+    answers: StudentAnswers,
+    options: Mapping[ItemId, Sequence[str]],
+    path: Path,
+) -> Grading:
+    grading = grade_quiz(assignment, answers, options)
+    recorded = record_best_score(
+        assignment, Progress(best=grading.score.correct), path
+    )
+    return grading._replace(assignment=recorded)
+
+
+def _place_of(choices: Sequence[str], answer: str) -> int:
+    return choices.index(answer) if answer in choices else 0
+
+
+class UnpackedMedia(NamedTuple):
+    pictures: dict[PictureName, PixelData]
+    sounds: dict[ClipName, Path]
+
+
+def unpack_media(
+    assignment: Assignment,
+    pictures: Iterable[PictureName],
+    sounds: Iterable[ClipName],
+    max_side: int,
+    folder: Path,
+) -> UnpackedMedia:
+    return UnpackedMedia(
+        unpack_pictures(assignment, pictures, max_side),
+        unpack_clips(assignment, sounds, folder),
+    )
+
+
+def unpack_clips(
+    assignment: Assignment, names: Iterable[ClipName], folder: Path
+) -> dict[ClipName, Path]:
+    """Checked and written as files, which is what the sound player plays."""
+    return {
+        name: store_clip(
+            restore_clip(name, assignment.sounds.get(name, "")), folder
+        )
+        for name in names
+    }
 
 
 def unpack_pictures(

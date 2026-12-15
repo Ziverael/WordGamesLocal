@@ -2,7 +2,8 @@ import pytest
 
 from word_games.game import crossword_draft as _crossword_draft
 from word_games.game.crossword import CrosswordLayout, Direction
-from word_games.game.crossword_draft import CrosswordDraft, GridSize
+from word_games.game.crossword_draft import CrosswordDraft
+from word_games.game.grid import GridSize
 
 
 pytestmark = pytest.mark.atomic

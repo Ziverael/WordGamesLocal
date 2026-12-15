@@ -29,11 +29,13 @@ from pydantic import (
     model_validator,
 )
 
+from word_games.game.grid import Cell
 from word_games.game.model import (
     GameEntry,
     SplitContent,
     raise_if_duplicated_item_ids,
 )
+from word_games.i18n import gettext_noop as N_
 
 
 DEFAULT_GRID_SIDE: Final[PositiveInt] = 15
@@ -44,6 +46,13 @@ MAX_GRID_SIDE: Final[PositiveInt] = 64
 class Direction(StrEnum):
     vertical = auto()
     horizontal = auto()
+
+
+# Untranslated; translated where shown.
+DIRECTION_NAMES: Final = {
+    Direction.horizontal: N_("Across"),
+    Direction.vertical: N_("Down"),
+}
 
 
 def _is_nfc(value: Any):
@@ -59,7 +68,7 @@ def _is_upper_letter(c: str) -> str:
     return c
 
 
-type Cell = tuple[int, int]
+type Code = PositiveInt
 type GridLetter = Annotated[
     str,
     BeforeValidator(_is_nfc),
@@ -116,7 +125,7 @@ class Crossword(BaseModel):
     rows: GridSide = DEFAULT_GRID_SIDE
     columns: GridSide = DEFAULT_GRID_SIDE
     entries: list[CrosswordEntry] = Field(min_length=1)
-    codes: dict[GridLetter, PositiveInt] = Field(default_factory=dict)
+    codes: dict[GridLetter, Code] = Field(default_factory=dict)
     starters: list[GridLetter] = Field(default_factory=list)
 
     @model_validator(mode="after")

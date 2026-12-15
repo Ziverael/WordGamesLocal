@@ -17,9 +17,10 @@ import random
 from collections.abc import Iterable, Mapping
 from typing import Final
 
+from word_games.game.crossword import Code
+
 
 type Letter = str
-type Code = int
 type CodeKey = Mapping[Letter, Code]
 
 _dealer: Final = random.SystemRandom()

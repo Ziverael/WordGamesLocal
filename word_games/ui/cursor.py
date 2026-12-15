@@ -26,10 +26,10 @@ from kivy.graphics import (
 )
 from kivy.metrics import dp
 
+from word_games.ui.geometry import Point
 from word_games.ui.theme import ThemeName
 
 
-type Point = tuple[float, float]
 type CursorFile = str
 
 

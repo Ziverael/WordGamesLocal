@@ -12,6 +12,16 @@ if TYPE_CHECKING:
     from word_games.ui.navigation import Navigator
 
 
+# Key names, as a focused widget gets them.
+ENTER_KEYS: Final = frozenset({"enter", "numpadenter"})
+# Rows down and columns right that an arrow moves by in a grid.
+ARROW_STEPS: Final[dict[str, tuple[int, int]]] = {
+    "up": (-1, 0),
+    "down": (1, 0),
+    "left": (0, -1),
+    "right": (0, 1),
+}
+# Key codes, as the window gets them.
 _ESCAPE: Final[int] = 27  # Also Back on Android
 _TAB: Final[int] = 9
 _COMMAND_MODIFIERS: Final = frozenset({"ctrl", "alt", "meta"})

@@ -9,11 +9,11 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
+from word_games.constants import APP_DIRECTORY_NAME
 from word_games.i18n import Language
 from word_games.ui.theme import DEFAULT_THEME, ThemeName
 
 
-APP_DIRECTORY_NAME: Final = "word-games"
 SETTINGS_FILE_NAME: Final = "settings.toml"
 
 

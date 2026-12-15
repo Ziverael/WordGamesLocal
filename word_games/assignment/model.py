@@ -18,6 +18,8 @@ could start by mistake.
 The rules answers are compared by, such as telling capital letters apart, and
 `scrambled_answers`, only in a game whose teacher chose to show the right
 answer after a wrong one (see `word_games.assignment.protection`).
+
+Schema version 5 adds `sounds`, kept like pictures (see `word_games.clip`).
 """
 
 from collections.abc import Mapping
@@ -35,6 +37,7 @@ from pydantic import (
     model_validator,
 )
 
+from word_games.clip import ClipName, EncodedClip
 from word_games.game.model import AnswerRules, GameType, ItemId, PublicContent
 from word_games.picture import EncodedPicture, PictureName
 
@@ -42,7 +45,8 @@ from word_games.picture import EncodedPicture, PictureName
 _MIN_SCRYPT_COST: Final = 2**10
 _MAX_SCRYPT_COST: Final = 2**15
 _MAX_PICTURES: Final = 100
-SCHEMA_VERSION: Final = 4
+_MAX_SOUNDS: Final = 30
+SCHEMA_VERSION: Final = 5
 
 type HexBytes = Annotated[str, Field(pattern=r"^([0-9a-f]{2})+$")]
 type ScryptCost = Annotated[
@@ -95,7 +99,7 @@ class Progress(BaseModel):
 class Assignment(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1, 2, 3, 4] = SCHEMA_VERSION
+    schema_version: Literal[1, 2, 3, 4, 5] = SCHEMA_VERSION
     title: str = Field(min_length=1, max_length=200)
     game_type: GameType
     content: PublicContent
@@ -105,6 +109,9 @@ class Assignment(BaseModel):
     )
     pictures: dict[PictureName, EncodedPicture] = Field(
         default_factory=dict, max_length=_MAX_PICTURES
+    )
+    sounds: dict[ClipName, EncodedClip] = Field(
+        default_factory=dict, max_length=_MAX_SOUNDS
     )
     progress: Progress | None = None
     created_at: datetime | None = None

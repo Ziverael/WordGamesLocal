@@ -23,17 +23,15 @@ from word_games.assignment.authoring import EditableGame
 from word_games.assignment.controller import require_title
 from word_games.error import CrosswordEditError, MissingTitleError
 from word_games.game.crossword import (
-    Cell,
+    DIRECTION_NAMES,
     Crossword,
     CrosswordLayout,
     Direction,
 )
 from word_games.game.crossword_draft import (
-    DIRECTION_NAMES,
     DIRECTIONS,
     CrosswordDraft,
     DraftEntry,
-    GridSize,
     WordKey,
     build_crossword,
     collect_warnings,
@@ -53,9 +51,13 @@ from word_games.game.crossword_draft import (
     uses_codes,
     uses_grid_numbering,
 )
+from word_games.game.grid import Cell, GridSize
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
-from word_games.ui import widgets  # noqa: F401  registers the kv widgets
+from word_games.ui import (  # noqa: F401  registers the kv widgets
+    game_settings,
+    widgets,
+)
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
 from word_games.ui.saving import SavesGame
 

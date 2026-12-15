@@ -12,16 +12,10 @@
         size_hint_y: None
         height: dp(44)
         spacing: dp(8)
-        Label:
-            text: root.number
-            color: palette.accent
-            bold: True
-            font_size: "15sp"
-            size_hint_x: None
-            width: dp(28)
         SentenceField:
             id: field
             text: root.text
+            marker: root.number
             hint_text: tr._("Sentence")
             multiline: False
             write_tab: False
@@ -56,32 +50,44 @@
     spacing: dp(10)
     BoxLayout:
         size_hint_y: None
-        height: dp(44)
-        spacing: dp(8)
-        ToolbarLabel:
-            text: tr._("Checking")
-        PillButton:
-            text: tr._("Case sensitive")
-            selected: root.case_sensitive
-            pos_hint: {"center_y": 0.5}
-            on_release: root.toggle_case_sensitive()
-        PillButton:
-            text: tr._("Show correct answers")
-            selected: root.reveals_answers
-            pos_hint: {"center_y": 0.5}
-            on_release: root.toggle_reveals_answers()
-        Widget:
-        IconButton:
-            icon: icons.INFO
-            selected: root.show_legend
-            pos_hint: {"center_y": 0.5}
-            on_release: root.show_legend = not root.show_legend
-        PillButton:
-            text: tr._("Saving…") if root.saving else tr._("Save")
-            primary: True
-            disabled: root.saving
-            pos_hint: {"center_y": 0.5}
-            on_release: root.save()
+        height: game_settings.height
+        spacing: dp(12)
+        GameSettings:
+            id: game_settings
+            SettingsColumn:
+                title: tr._("Checking")
+                BoxLayout:
+                    size_hint: None, None
+                    size: self.minimum_width, dp(40)
+                    spacing: dp(20)
+                    SettingSwitch:
+                        text: tr._("Case sensitive")
+                        active: root.case_sensitive
+                        on_release: root.toggle_case_sensitive()
+                    SettingSwitch:
+                        text: tr._("Show correct answers")
+                        active: root.reveals_answers
+                        on_release: root.toggle_reveals_answers()
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: self.minimum_width
+            BoxLayout:
+                size_hint: None, None
+                size: self.minimum_width, dp(44)
+                spacing: dp(8)
+                IconButton:
+                    icon: icons.INFO
+                    selected: root.show_legend
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.show_legend = not root.show_legend
+                PillButton:
+                    text: tr._("Saving…") if root.saving else tr._("Save")
+                    primary: True
+                    disabled: root.saving
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.save()
+            Widget:
     HelpLabel:
         text: tr._("Capital and small letters must match: “Paris” is right, “paris” is wrong.") if root.case_sensitive else tr._("Capital and small letters do not matter: “Paris” and “paris” are both right.")
     HelpLabel:

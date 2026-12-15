@@ -21,10 +21,15 @@ from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 from kivy.uix.screenmanager import Screen
 
 from word_games.assignment.controller import (
+    UnpackedMedia,
+    check_choice,
     check_pair,
     find_record,
     grade_and_record_attempt,
+    grade_and_record_quiz,
     grade_attempt,
+    grade_quiz,
+    unpack_media,
     unpack_pictures,
 )
 from word_games.assignment.model import (
@@ -44,18 +49,27 @@ from word_games.game.memory_play import (
     load_board,
 )
 from word_games.game.model import GameType, ItemId
+from word_games.game.quiz_play import (
+    QuizSheet,
+    list_sheet_pictures,
+    list_sheet_sounds,
+    load_sheet,
+)
 from word_games.i18n import gettext as _
+from word_games.io_ import locate_clip_folder
 from word_games.picture import PictureName, PixelData
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.card_grid import MAX_CARD_PIXELS, build_texture
+from word_games.ui.clip_player import stop_clip
 from word_games.ui.crossword_play.player import CrosswordPlayer
 from word_games.ui.fill_gaps_play.player import FillGapsPlayer
 from word_games.ui.game_rules import find_game_rules
 from word_games.ui.memory_play.player import MemoryPlayer
+from word_games.ui.quiz_play.player import QuizPlayer
 
 
-type GamePlayer = CrosswordPlayer | MemoryPlayer | FillGapsPlayer
+type GamePlayer = CrosswordPlayer | MemoryPlayer | FillGapsPlayer | QuizPlayer
 
 
 class PlayerScreen(Screen):
@@ -122,6 +136,8 @@ class PlayerScreen(Screen):
                     self._show_player(CrosswordPlayer(puzzle=puzzle))
                 case GameType.memory:
                     self._open_memory(load_board(assignment.content))
+                case GameType.quiz:
+                    self._open_quiz(load_sheet(assignment.content))
                 case GameType.fill_gaps:
                     exercise = load_exercise(assignment.content)
                     self._show_player(FillGapsPlayer(exercise=exercise))
@@ -145,6 +161,48 @@ class PlayerScreen(Screen):
             on_done=self._unless_replaced(partial(self._show_memory, board)),
             on_error=self._unless_replaced(self._report_failure),
         )
+
+    def _open_quiz(self, sheet: QuizSheet) -> None:
+        run_in_background(
+            partial(
+                unpack_media,
+                self.assignment,
+                list_sheet_pictures(sheet),
+                list_sheet_sounds(sheet),
+                MAX_CARD_PIXELS,
+                locate_clip_folder(),
+            ),
+            on_done=self._unless_replaced(partial(self._show_quiz, sheet)),
+            on_error=self._unless_replaced(self._report_failure),
+        )
+
+    def _show_quiz(self, sheet: QuizSheet, media: UnpackedMedia) -> None:
+        player = QuizPlayer(
+            sheet=sheet,
+            pictures={
+                name: build_texture(pixels)
+                for name, pixels in media.pictures.items()
+            },
+            sounds=media.sounds,
+        )
+        player.bind(on_check=self._check_choice)
+        self._show_player(player)
+
+    def _check_choice(
+        self,
+        player: QuizPlayer,
+        item_id: ItemId,
+        options: list[str],
+        chosen: int,
+    ) -> None:
+        run_in_background(
+            partial(check_choice, self.assignment, item_id, options, chosen),
+            on_done=partial(player.show_mark, item_id),
+            on_error=player.show_choice_failure,
+        )
+
+    def on_leave(self, *_args: object) -> None:
+        stop_clip()
 
     def _show_memory(
         self, board: MemoryBoard, pictures: dict[PictureName, PixelData]
@@ -185,7 +243,9 @@ class PlayerScreen(Screen):
         answers: StudentAnswers,
         effort: Effort | None = None,
     ) -> None:
-        if self.records_progress and self._path is not None:
+        if isinstance(player, QuizPlayer):
+            task = self._grade_quiz(player, answers)
+        elif self.records_progress and self._path is not None:
             task = partial(
                 grade_and_record_attempt,
                 self.assignment,
@@ -200,6 +260,20 @@ class PlayerScreen(Screen):
             on_done=partial(self._show_grading, player),
             on_error=player.show_failure,
         )
+
+    def _grade_quiz(
+        self, player: QuizPlayer, answers: StudentAnswers
+    ) -> Callable[[], Grading]:
+        options = {q.item_id: q.options for q in player.sheet.questions}
+        if self.records_progress and self._path is not None:
+            return partial(
+                grade_and_record_quiz,
+                self.assignment,
+                answers,
+                options,
+                self._path,
+            )
+        return partial(grade_quiz, self.assignment, answers, options)
 
     def _show_grading(self, player: GamePlayer, grading: Grading) -> None:
         self.assignment = grading.assignment

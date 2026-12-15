@@ -33,9 +33,9 @@ from word_games.error import CrosswordEditError
 from word_games.game.codeword import CodeKey, Letter, deal_codes, keep_codes
 from word_games.game.crossword import (
     DEFAULT_GRID_SIDE,
+    DIRECTION_NAMES,
     MAX_GRID_SIDE,
     MIN_GRID_SIDE,
-    Cell,
     Crossword,
     CrosswordEntry,
     CrosswordLayout,
@@ -44,8 +44,8 @@ from word_games.game.crossword import (
     numbers_follow_grid,
     step,
 )
+from word_games.game.grid import Cell, GridSize
 from word_games.i18n import gettext as _
-from word_games.i18n import gettext_noop as N_
 
 
 DIRECTIONS: Final[tuple[Direction, ...]] = (
@@ -54,23 +54,9 @@ DIRECTIONS: Final[tuple[Direction, ...]] = (
 )
 MIN_WORD_LENGTH: Final = 2
 MAX_GIVEN_SHARE: Final = 0.3
-# Untranslated; translated where shown.
-DIRECTION_NAMES: Final = {
-    Direction.horizontal: N_("Across"),
-    Direction.vertical: N_("Down"),
-}
 
 type WordKey = tuple[Cell, Direction]
 type Letters = Mapping[Cell, str]
-
-
-class GridSize(NamedTuple):
-    rows: int
-    columns: int
-
-    def contains(self, cell: Cell) -> bool:
-        row, column = cell
-        return 0 <= row < self.rows and 0 <= column < self.columns
 
 
 class Word(NamedTuple):

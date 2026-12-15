@@ -2,7 +2,7 @@ import pytest
 
 from word_games.error import InvalidGameContentError
 from word_games.game import memory_play as _memory_play
-from word_games.game.memory import GridShape
+from word_games.game.grid import GridSize
 
 
 pytestmark = pytest.mark.atomic
@@ -164,7 +164,7 @@ def test_invalid_public_content_is_refused(cards):
 )
 def test_cursor_stays_on_the_cards(place, offset, expected):
     # when
-    moved = _memory_play.move_cursor(place, offset, GridShape(3, 4), cards=10)
+    moved = _memory_play.move_cursor(place, offset, GridSize(3, 4), cards=10)
 
     # then
     assert moved == expected

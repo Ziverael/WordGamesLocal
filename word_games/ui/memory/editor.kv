@@ -9,16 +9,10 @@
     size_hint_y: None
     height: dp(44)
     spacing: dp(6)
-    Label:
-        text: root.number
-        color: palette.accent
-        bold: True
-        font_size: "15sp"
-        size_hint_x: None
-        width: dp(28)
     TextField:
         id: word
         text: root.word
+        marker: root.number
         hint_text: tr._("Word")
         multiline: False
         write_tab: False
@@ -66,65 +60,69 @@
     spacing: dp(10)
     BoxLayout:
         size_hint_y: None
-        height: dp(44)
-        spacing: dp(8)
-        ToolbarLabel:
-            text: tr._("Pairs")
-        PillButton:
-            text: tr._("Same word")
-            selected: root.variant == MemoryVariant.same_word
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_variant(MemoryVariant.same_word)
-        PillButton:
-            text: tr._("Two words")
-            selected: root.variant == MemoryVariant.two_words
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_variant(MemoryVariant.two_words)
-        PillButton:
-            text: tr._("Word and picture")
-            selected: root.variant == MemoryVariant.word_and_picture
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_variant(MemoryVariant.word_and_picture)
-        Widget:
-        IconButton:
-            icon: icons.INFO
-            selected: root.show_legend
-            pos_hint: {"center_y": 0.5}
-            on_release: root.show_legend = not root.show_legend
-        PillButton:
-            text: tr._("Saving…") if root.saving else tr._("Save")
-            primary: True
-            disabled: root.saving
-            pos_hint: {"center_y": 0.5}
-            on_release: root.save()
-    BoxLayout:
-        size_hint_y: None
-        height: dp(44)
-        spacing: dp(8)
-        ToolbarLabel:
-            text: tr._("Order")
-        PillButton:
-            text: tr._("Random")
-            selected: root.order == CardOrder.random
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_order(CardOrder.random)
-        PillButton:
-            text: tr._("Random every time")
-            selected: root.order == CardOrder.random_always
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_order(CardOrder.random_always)
-        PillButton:
-            text: tr._("Manual")
-            selected: root.order == CardOrder.manual
-            pos_hint: {"center_y": 0.5}
-            on_release: root.choose_order(CardOrder.manual)
-        Widget:
-        PillButton:
-            text: tr._("Shuffle")
-            opacity: 1 if root.order == CardOrder.manual else 0
-            disabled: root.order != CardOrder.manual
-            pos_hint: {"center_y": 0.5}
-            on_release: root.shuffle()
+        height: game_settings.height
+        spacing: dp(12)
+        GameSettings:
+            id: game_settings
+            SettingsColumn:
+                title: tr._("Pairs")
+                ChoiceGroup:
+                    ChoiceSegment:
+                        text: tr._("Same word")
+                        selected: root.variant == MemoryVariant.same_word
+                        on_release: root.choose_variant(MemoryVariant.same_word)
+                    ChoiceSegment:
+                        text: tr._("Two words")
+                        selected: root.variant == MemoryVariant.two_words
+                        on_release: root.choose_variant(MemoryVariant.two_words)
+                    ChoiceSegment:
+                        text: tr._("Word and picture")
+                        selected: root.variant == MemoryVariant.word_and_picture
+                        on_release: root.choose_variant(MemoryVariant.word_and_picture)
+            SettingsColumn:
+                title: tr._("Order")
+                BoxLayout:
+                    size_hint: None, None
+                    size: self.minimum_width, dp(40)
+                    spacing: dp(8)
+                    ChoiceGroup:
+                        ChoiceSegment:
+                            text: tr._("Random")
+                            selected: root.order == CardOrder.random
+                            on_release: root.choose_order(CardOrder.random)
+                        ChoiceSegment:
+                            text: tr._("Random every time")
+                            selected: root.order == CardOrder.random_always
+                            on_release: root.choose_order(CardOrder.random_always)
+                        ChoiceSegment:
+                            text: tr._("Manual")
+                            selected: root.order == CardOrder.manual
+                            on_release: root.choose_order(CardOrder.manual)
+                    PillButton:
+                        text: tr._("Shuffle")
+                        opacity: 1 if root.order == CardOrder.manual else 0
+                        disabled: root.order != CardOrder.manual
+                        width: self.texture_size[0] + dp(28) if root.order == CardOrder.manual else 0
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: self.minimum_width
+            BoxLayout:
+                size_hint: None, None
+                size: self.minimum_width, dp(44)
+                spacing: dp(8)
+                IconButton:
+                    icon: icons.INFO
+                    selected: root.show_legend
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.show_legend = not root.show_legend
+                PillButton:
+                    text: tr._("Saving…") if root.saving else tr._("Save")
+                    primary: True
+                    disabled: root.saving
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.save()
+            Widget:
     BoxLayout:
         spacing: dp(16)
         BoxLayout:

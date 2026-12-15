@@ -67,7 +67,7 @@ def test_crossword_opens_in_the_crossword_player(
     ("game_type", "content", "expected"),
     [
         pytest.param(
-            GameType.quiz,
+            GameType.matching,
             {},
             "Playing this game is not available yet.",
             id="not-built-yet",
@@ -184,7 +184,10 @@ def test_leaving_a_game_in_progress_is_unsaved_work(
             id="crossword-by-its-layout",
         ),
         pytest.param(
-            GameType.quiz, {}, GAME_RULES[GameType.quiz], id="not-built-yet"
+            GameType.matching,
+            {},
+            GAME_RULES[GameType.matching],
+            id="not-built-yet",
         ),
     ],
 )
@@ -208,7 +211,7 @@ def test_rules_of_every_game_are_shown_under_its_title(
     ("game_type", "expected"),
     [
         pytest.param(GameType.crossword, True, id="played-game"),
-        pytest.param(GameType.quiz, False, id="not-built-yet"),
+        pytest.param(GameType.matching, False, id="not-built-yet"),
     ],
 )
 def test_only_a_played_game_offers_its_shortcuts(
