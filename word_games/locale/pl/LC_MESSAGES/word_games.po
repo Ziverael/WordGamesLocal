@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 23:22+0100\n"
+"POT-Creation-Date: 2026-12-15 23:32+0100\n"
 "PO-Revision-Date: 2026-12-07 20:42+0100\n"
 "Last-Translator: machine draft, not yet reviewed\n"
 "Language: pl\n"
@@ -525,11 +525,11 @@ msgstr "Numer słowa musi być liczbą całkowitą."
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Click a cell"
-msgstr "Kliknij kratkę"
+msgstr "Zaznacz kratkę"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Start writing there; click it again to switch between across and down"
-msgstr "Zaczyna tam pisanie; ponowne kliknięcie przełącza między poziomo i pionowo"
+msgstr "Zacznij tam pisać; kliknij ponownie, aby przełączyć między poziomo i pionowo"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Type"
@@ -537,15 +537,15 @@ msgstr "Pisz"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Write a letter; the cursor moves on"
-msgstr "Wpisuje literę; kursor przechodzi dalej"
+msgstr "Wpisz literę; kursor przejdzie dalej"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Switch between across and down"
-msgstr "Przełącza między poziomo i pionowo"
+msgstr "Przełącz między poziomo i pionowo"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Erase the letter, or the one before when the cell is empty"
-msgstr "Usuwa literę albo poprzednią, gdy kratka jest pusta"
+msgstr "Usuń literę albo poprzednią, gdy kratka jest pusta"
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
 msgid "Arrow keys"
@@ -573,7 +573,7 @@ msgstr "Przejdź do poprzedniego słowa"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Grade your answers; after the result, close the game"
-msgstr "Ocenia odpowiedzi; po wyniku zamyka grę"
+msgstr "Oceń odpowiedzi; po wyniku zamknij grę"
 
 #: word_games/ui/crossword_play/player.kv
 msgid "Ctrl + plus, minus"
@@ -714,7 +714,7 @@ msgid ""
 "Write a sentence, select a part of it and press “Make a gap”. Click a gap "
 "under the sentence to turn it back into text."
 msgstr ""
-"Wpisz zdanie, zaznacz jego część i naciśnij „Utwórz lukę”. Kliknij lukę pod "
+"Wpisz zdanie, zaznacz jego część i naciśnij „Utwórz lukę”. Zaznacz lukę pod "
 "zdaniem, aby znów zamienić ją w tekst."
 
 #: word_games/ui/fill_gaps/editor.kv
@@ -727,7 +727,7 @@ msgstr "Shift + strzałki"
 
 #: word_games/ui/fill_gaps/editor.kv
 msgid "Select text"
-msgstr "Zaznacza tekst"
+msgstr "Zaznacz tekst"
 
 #: word_games/ui/fill_gaps/editor.kv
 msgid "Ctrl + G"
@@ -739,7 +739,7 @@ msgstr "Zamień zaznaczony tekst w lukę"
 
 #: word_games/ui/fill_gaps/editor.kv
 msgid "Click a gap"
-msgstr "Kliknij na lukę"
+msgstr "Wybierz lukę"
 
 #: word_games/ui/fill_gaps/editor.kv
 msgid "Turn it back into text"
@@ -997,23 +997,23 @@ msgstr "Dodaj parę"
 
 #: word_games/ui/memory/editor.kv
 msgid "Go to the next pair, adding one after the last"
-msgstr "Przechodzi do następnej pary, a po ostatniej dodaje nową"
+msgstr "Przejdź do następnej pary, a po ostatniej dodaj nową"
 
 #: word_games/ui/memory/editor.kv
 msgid "Drag a card"
-msgstr "Przeciągnięcie karty"
+msgstr "Przeciągnij kartę"
 
 #: word_games/ui/memory/editor.kv
 msgid "With manual order: swap it with the card you drop it on"
-msgstr "Przy układzie ręcznym: zamienia ją z kartą, na którą ją upuścisz"
+msgstr "Przy układzie ręcznym: zamień ją z kartą, na którą ją upuścisz"
 
 #: word_games/ui/memory/editor.kv
 msgid "Click two cards"
-msgstr "Kliknięcie dwóch kart"
+msgstr "Zaznacz dwie karty"
 
 #: word_games/ui/memory/editor.kv
 msgid "With manual order: swap them"
-msgstr "Przy układzie ręcznym: zamienia je miejscami"
+msgstr "Przy układzie ręcznym: zamień je miejscami"
 
 #: word_games/ui/memory/editor.py
 msgid "Both cards of a pair show the same word. Write each word once."
@@ -1053,7 +1053,7 @@ msgid ""
 " click one and then the other."
 msgstr ""
 "Karty leżą tam, gdzie je położysz. Przeciągnij kartę na inną, aby je "
-"zamienić, albo kliknij jedną, a potem drugą."
+"zamienić, albo zaznacz jedną, a potem drugą."
 
 #: word_games/ui/memory/editor.py word_games/ui/quiz/editor.py
 msgid "Choose a picture (PNG or JPG)"
@@ -1066,27 +1066,27 @@ msgstr "Dodawanie {file}…"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Click a card"
-msgstr "Kliknięcie karty"
+msgstr "Zaznacz kartę"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Turn it over"
-msgstr "Odwraca ją"
+msgstr "Odwróć ją"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Mark the first card, to play from the keyboard"
-msgstr "Zaznacza pierwszą kartę, aby grać z klawiatury"
+msgstr "Zaznacz pierwszą kartę, aby grać z klawiatury"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Move between the cards"
-msgstr "Przechodzą między kartami"
+msgstr "Przejdź między kartami"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Turn the marked card over"
-msgstr "Odwraca zaznaczoną kartę"
+msgstr "Odwróć zaznaczoną kartę"
 
 #: word_games/ui/memory_play/player.kv
 msgid "Grade the pairs found so far; after the result, close the game"
-msgstr "Ocenia znalezione dotąd pary; po wyniku zamyka grę"
+msgstr "Oceń znalezione dotąd pary; po wyświetleniu wyniku zamknij grę"
 
 #: word_games/ui/memory_play/player.kv
 #, python-brace-format
@@ -1237,7 +1237,7 @@ msgstr "Odpowiedzi"
 
 #: word_games/ui/quiz/editor.kv
 msgid "Click a box"
-msgstr "Kliknięcie pola"
+msgstr "Zaznacz kwadracik"
 
 #: word_games/ui/quiz/editor.kv
 msgid "Open that question"
@@ -1245,7 +1245,7 @@ msgstr "Otwórz to pytanie"
 
 #: word_games/ui/quiz/editor.kv
 msgid "Drag a box"
-msgstr "Przeciągnięcie pola"
+msgstr "Przeciągnij kwadracik"
 
 #: word_games/ui/quiz/editor.kv
 msgid "Move the question to another place"
