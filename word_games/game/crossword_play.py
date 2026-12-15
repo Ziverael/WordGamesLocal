@@ -34,13 +34,14 @@ from pydantic import (
 from word_games.error import InvalidGameContentError
 from word_games.game.crossword import (
     MAX_GRID_SIDE,
-    Cell,
+    Code,
     CrosswordLayout,
     Direction,
     GridLetter,
     GridSide,
     step,
 )
+from word_games.game.grid import Cell
 from word_games.game.model import (
     Answer,
     ItemId,
@@ -54,7 +55,6 @@ from word_games.i18n import gettext as _
 MAX_WORDS: Final = 2 * MAX_GRID_SIDE * MAX_GRID_SIDE
 _MAX_CLUE_LENGTH: Final = 500
 
-type Code = PositiveInt
 type WordLength = Annotated[int, Field(ge=2, le=MAX_GRID_SIDE)]
 type CellMarks = Mapping[Cell, bool]
 

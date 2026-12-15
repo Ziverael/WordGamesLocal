@@ -27,13 +27,13 @@ from kivy.uix.stacklayout import StackLayout
 from kivy.uix.widget import Widget
 
 from word_games.ui import widgets  # noqa: F401  registers the kv widgets
+from word_games.ui.colour import Rgba
+from word_games.ui.geometry import Point
 from word_games.ui.hover import HoverBehavior
 
 
 # The corner of a box that holds its remove mark.
 REMOVE_MARK_SIZE: Final = dp(14)
-
-type Rgba = tuple[float, ...]
 
 
 class BoxLook(NamedTuple):
@@ -167,16 +167,14 @@ class QuestionStrip(StackLayout):
         )
 
 
-def _comes_before(point: tuple[float, float], box: QuestionBox) -> bool:
+def _comes_before(point: Point, box: QuestionBox) -> bool:
     left, bottom = box.to_window(box.x, box.y)
     x, y = point
     on_a_row_above = y > bottom + box.height
     return on_a_row_above or (y >= bottom and x < left + box.width / 2)
 
 
-def _measure_drag(
-    start: tuple[float, float], end: tuple[float, float]
-) -> float:
+def _measure_drag(start: Point, end: Point) -> float:
     return max(abs(end[0] - start[0]), abs(end[1] - start[1]))
 
 

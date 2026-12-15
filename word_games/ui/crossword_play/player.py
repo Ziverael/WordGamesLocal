@@ -18,7 +18,7 @@ from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 from kivy.uix.boxlayout import BoxLayout
 
 from word_games.assignment.model import Grading, StudentAnswers
-from word_games.game.crossword import Cell, CrosswordLayout, Direction
+from word_games.game.crossword import CrosswordLayout, Direction
 from word_games.game.crossword_play import (
     CrosswordAttempt,
     choose_direction,
@@ -37,6 +37,7 @@ from word_games.game.crossword_play import (
     step_in_word,
     step_word,
 )
+from word_games.game.grid import Cell
 from word_games.i18n import gettext as _
 from word_games.i18n import gettext_noop as N_
 from word_games.i18n import ngettext

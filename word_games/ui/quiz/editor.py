@@ -77,6 +77,7 @@ from word_games.ui import (  # noqa: F401  registers the kv widgets
 from word_games.ui.background import run_in_background
 from word_games.ui.card_grid import MAX_CARD_PIXELS, build_texture
 from word_games.ui.clip_player import play_clip, stop_clip
+from word_games.ui.colour import Rgba, blend_colors
 from word_games.ui.effort import format_duration
 from word_games.ui.file_chooser import (
     MediaChooser,
@@ -90,15 +91,12 @@ from word_games.ui.question_strip import (  # noqa: F401  used in kv
     QuestionStrip,
 )
 from word_games.ui.saving import SavesGame
-from word_games.ui.score_gauge import blend_colors
 from word_games.ui.tooltip import TooltipBehavior
 from word_games.ui.widgets import ask_to_confirm
 
 
 if TYPE_CHECKING:
     from kivy.graphics.texture import Texture
-
-    from word_games.ui.question_strip import Rgba
 
 
 # How far each box goes from the surface colour towards the accent: the
@@ -108,7 +106,7 @@ _PALEST_SHADE: Final = 0.12
 _STRONGEST_SHADE: Final = 0.6
 
 
-def shade_questions(keys: Sequence[QuestionKey]) -> list["Rgba"]:
+def shade_questions(keys: Sequence[QuestionKey]) -> list[Rgba]:
     """The colour of each question, from the order the questions were
     added in, so that a moved question keeps its colour."""
     ranks = {key: rank for rank, key in enumerate(sorted(keys))}

@@ -23,11 +23,11 @@ from pydantic import (
 )
 
 from word_games.error import InvalidGameContentError
+from word_games.game.grid import GridSize
 from word_games.game.memory import (
     MAX_PAIRS,
     MIN_PAIRS,
     CardFace,
-    GridShape,
     MemoryVariant,
 )
 from word_games.game.model import (
@@ -176,7 +176,7 @@ def read_pairs(attempt: MemoryAttempt) -> dict[ItemId, Answer]:
 
 
 def move_cursor(
-    place: int, offset: tuple[int, int], shape: GridShape, cards: int
+    place: int, offset: tuple[int, int], shape: GridSize, cards: int
 ) -> int:
     """Arrow keys stay on the grid and off the gaps of its last row."""
     row, column = divmod(place, shape.columns)

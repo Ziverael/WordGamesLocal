@@ -4,12 +4,11 @@ from word_games.error import CrosswordEditError
 from word_games.game import crossword_draft as _draft
 from word_games.game.crossword import CrosswordLayout, step
 from word_games.game.crossword_draft import (
-    Cell,
     CrosswordDraft,
     Direction,
-    GridSize,
     Word,
 )
+from word_games.game.grid import Cell, GridSize
 
 
 pytestmark = pytest.mark.atomic

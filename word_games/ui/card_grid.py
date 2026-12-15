@@ -26,6 +26,7 @@ from kivy.uix.widget import Widget
 from word_games.game.memory import choose_grid
 from word_games.picture import PixelData
 from word_games.ui import palette  # noqa: F401  used in kv
+from word_games.ui.geometry import Point, Size
 from word_games.ui.hover import HoverBehavior
 
 
@@ -42,7 +43,7 @@ _LINE_HEIGHT: Final = 1.2
 
 class Placement(NamedTuple):
     side: float
-    origins: list[tuple[float, float]]
+    origins: list[Point]
 
 
 class CardLook(NamedTuple):
@@ -50,9 +51,7 @@ class CardLook(NamedTuple):
     texture: Texture | None = None
 
 
-def place_cards(
-    origin: tuple[float, float], size: tuple[float, float], cards: int
-) -> Placement:
+def place_cards(origin: Point, size: Size, cards: int) -> Placement:
     """Centred, with the gaps of an unfinished last row on both its sides."""
     rows, columns = choose_grid(cards)
     cell = min(size[0] / columns, size[1] / rows, _MAX_CARD_SIDE + _GAP)

@@ -29,6 +29,7 @@ from pydantic import (
     model_validator,
 )
 
+from word_games.game.grid import Cell
 from word_games.game.model import (
     GameEntry,
     SplitContent,
@@ -59,7 +60,7 @@ def _is_upper_letter(c: str) -> str:
     return c
 
 
-type Cell = tuple[int, int]
+type Code = PositiveInt
 type GridLetter = Annotated[
     str,
     BeforeValidator(_is_nfc),
@@ -116,7 +117,7 @@ class Crossword(BaseModel):
     rows: GridSide = DEFAULT_GRID_SIDE
     columns: GridSide = DEFAULT_GRID_SIDE
     entries: list[CrosswordEntry] = Field(min_length=1)
-    codes: dict[GridLetter, PositiveInt] = Field(default_factory=dict)
+    codes: dict[GridLetter, Code] = Field(default_factory=dict)
     starters: list[GridLetter] = Field(default_factory=list)
 
     @model_validator(mode="after")

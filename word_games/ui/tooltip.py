@@ -21,13 +21,12 @@ from kivy.properties import StringProperty
 from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 
+from word_games.ui.geometry import Point, Size
+
 
 TOOLTIP_DELAY_SECONDS: Final = 1.0
 _GAP: Final = dp(8)
 _MARGIN: Final = dp(8)
-
-type Size = tuple[float, float]
-type Point = tuple[float, float]
 
 
 class Rect(NamedTuple):

@@ -5,9 +5,7 @@ from kivy.properties import BooleanProperty
 from kivy.uix.widget import Widget
 
 from word_games.ui.cursor import CursorShape
-
-
-type WindowPosition = tuple[float, float]
+from word_games.ui.geometry import Point
 
 
 class PointerWindow(Protocol):
@@ -35,7 +33,7 @@ class HoverBehavior:
         HoverBehavior.instances.add(self)
 
 
-def is_pointer_over(widget: Widget, position: WindowPosition) -> bool:
+def is_pointer_over(widget: Widget, position: Point) -> bool:
     """A widget scrolled out of its container is drawn clipped, so every
     ancestor has to contain the pointer too.
     """
@@ -55,9 +53,7 @@ class PointerTracker:
         self._cursor = cursor
         window.bind(mouse_pos=self._follow_pointer)
 
-    def _follow_pointer(
-        self, _window: PointerWindow, position: WindowPosition
-    ) -> None:
+    def _follow_pointer(self, _window: PointerWindow, position: Point) -> None:
         for widget in HoverBehavior.instances:
             widget.hovered = is_pointer_over(widget, position)
         self._show_cursor()

@@ -12,7 +12,7 @@ from kivy.graphics import Color, InstructionGroup, Rectangle, Triangle
 from kivy.metrics import dp, sp
 from kivy.properties import BooleanProperty, ObjectProperty
 
-from word_games.game.crossword import Cell, CrosswordLayout, Direction
+from word_games.game.crossword import CrosswordLayout, Direction
 from word_games.game.crossword_play import (
     CrosswordAttempt,
     CrosswordPuzzle,
@@ -20,7 +20,9 @@ from word_games.game.crossword_play import (
     list_cells,
     map_codes,
 )
+from word_games.game.grid import Cell
 from word_games.ui.cell_grid import CellGrid
+from word_games.ui.colour import Rgba
 from word_games.ui.palette import palette
 
 
@@ -89,7 +91,7 @@ class CrosswordBoard(CellGrid):
             self._draw_cursor(group)
         self.canvas.add(group)
 
-    def _choose_fill(self, cell: Cell) -> tuple[float, ...]:
+    def _choose_fill(self, cell: Cell) -> Rgba:
         if cell in self.marks:
             return palette.correct if self.marks[cell] else palette.wrong
         if cell in self.attempt.given:

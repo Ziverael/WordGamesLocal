@@ -17,7 +17,10 @@ from kivy.properties import NumericProperty, ObjectProperty, OptionProperty
 from kivy.uix.behaviors import FocusBehavior
 from kivy.uix.widget import Widget
 
-from word_games.game.crossword import Cell, Direction
+from word_games.game.crossword import Direction
+from word_games.game.grid import Cell
+from word_games.ui.colour import Rgba
+from word_games.ui.geometry import Point
 from word_games.ui.hover import HoverBehavior
 from word_games.ui.keyboard import is_ctrl_held
 from word_games.ui.palette import palette
@@ -45,8 +48,6 @@ _FINISH_KEYS: Final = frozenset({"enter", "numpadenter"})
 _IGNORED_BUTTONS: Final = frozenset(
     {"right", "middle", "scrollup", "scrolldown", "scrollleft", "scrollright"}
 )
-
-type Rgba = tuple[float, ...]
 
 
 class CellGrid(HoverBehavior, FocusBehavior, Widget):
@@ -168,7 +169,7 @@ class CellGrid(HoverBehavior, FocusBehavior, Widget):
         row = int((self.top - y) // self.cell_size)
         return row, column
 
-    def _compute_cell_origin(self, cell: Cell) -> tuple[float, float]:
+    def _compute_cell_origin(self, cell: Cell) -> Point:
         row, column = cell
         return self.x + column * self.cell_size, self.top - (
             row + 1
