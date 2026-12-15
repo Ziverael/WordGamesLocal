@@ -18,7 +18,11 @@ from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 from kivy.uix.boxlayout import BoxLayout
 
 from word_games.assignment.model import Grading, StudentAnswers
-from word_games.game.crossword import CrosswordLayout, Direction
+from word_games.game.crossword import (
+    DIRECTION_NAMES,
+    CrosswordLayout,
+    Direction,
+)
 from word_games.game.crossword_play import (
     CrosswordAttempt,
     choose_direction,
@@ -39,7 +43,6 @@ from word_games.game.crossword_play import (
 )
 from word_games.game.grid import Cell
 from word_games.i18n import gettext as _
-from word_games.i18n import gettext_noop as N_
 from word_games.i18n import ngettext
 from word_games.ui import result_bar, widgets  # noqa: F401  registers kv rules
 from word_games.ui.confetti import celebrate
@@ -47,12 +50,6 @@ from word_games.ui.crossword_play.board import (
     CrosswordBoard,  # noqa: F401  used in kv
 )
 from word_games.ui.widgets import ask_to_confirm
-
-
-_CLUE_HEADINGS = {
-    Direction.horizontal: N_("Across"),
-    Direction.vertical: N_("Down"),
-}
 
 
 def describe_submission(unfinished: int) -> str:
@@ -251,7 +248,7 @@ class CrosswordPlayer(BoxLayout):
                     Factory.ClueLine(text=f"{code}    {letter or '·'}")
                 )
             return
-        for direction, heading in _CLUE_HEADINGS.items():
+        for direction, heading in DIRECTION_NAMES.items():
             clues = list_clues(self.puzzle, direction)
             if not clues:
                 continue

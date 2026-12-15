@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 23:29+0100\n"
+"POT-Creation-Date: 2026-12-15 23:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,11 +78,11 @@ msgstr ""
 msgid "{file} is too long: a sound can last {seconds} seconds."
 msgstr ""
 
-#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+#: word_games/game/crossword.py
 msgid "Across"
 msgstr ""
 
-#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+#: word_games/game/crossword.py
 msgid "Down"
 msgstr ""
 

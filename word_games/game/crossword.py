@@ -35,6 +35,7 @@ from word_games.game.model import (
     SplitContent,
     raise_if_duplicated_item_ids,
 )
+from word_games.i18n import gettext_noop as N_
 
 
 DEFAULT_GRID_SIDE: Final[PositiveInt] = 15
@@ -45,6 +46,13 @@ MAX_GRID_SIDE: Final[PositiveInt] = 64
 class Direction(StrEnum):
     vertical = auto()
     horizontal = auto()
+
+
+# Untranslated; translated where shown.
+DIRECTION_NAMES: Final = {
+    Direction.horizontal: N_("Across"),
+    Direction.vertical: N_("Down"),
+}
 
 
 def _is_nfc(value: Any):

@@ -9,7 +9,7 @@ it will be hard to send, still wants to.
 
 from functools import partial
 from pathlib import Path
-from typing import ClassVar, Final
+from typing import ClassVar
 
 from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 
@@ -19,14 +19,12 @@ from word_games.assignment.authoring import (
     find_export_target,
 )
 from word_games.assignment.controller import LARGE_GAME_BYTES
+from word_games.constants import MEGABYTE
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
 from word_games.media import NO_MEDIA, Media, measure_media
 from word_games.ui.background import run_in_background
 from word_games.ui.widgets import ask_to_confirm
-
-
-_MEGABYTE: Final = 1024 * 1024
 
 
 class SavesGame:
@@ -79,7 +77,7 @@ class SavesGame:
                 "This game takes {size} MB because of its pictures or sounds,"
                 " which makes it hard to send. Smaller ones are better. Save"
                 " it anyway?"
-            ).format(size=round(size / _MEGABYTE)),
+            ).format(size=round(size / MEGABYTE)),
             _("Save anyway"),
             find_file,
         )

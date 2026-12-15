@@ -42,6 +42,7 @@ from word_games.i18n import gettext as _
 from word_games.i18n import ngettext
 from word_games.ui import result_bar, widgets  # noqa: F401  registers kv rules
 from word_games.ui.confetti import celebrate
+from word_games.ui.keyboard import ENTER_KEYS
 from word_games.ui.widgets import (
     TextField,
     ask_to_confirm,
@@ -96,7 +97,7 @@ class GapSheet(FocusBehavior, BoxLayout):
         _text: str,
         _modifiers: list[str],
     ) -> bool:
-        if keycode[1] in {"enter", "numpadenter"}:
+        if keycode[1] in ENTER_KEYS:
             self.dispatch("on_finish")
             return True
         return False

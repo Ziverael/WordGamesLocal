@@ -16,13 +16,13 @@ from typing import Final
 from pydantic import ValidationError
 
 from word_games.assignment.model import Assignment
+from word_games.constants import MEGABYTE
 from word_games.error import InvalidAssignmentFileError, SavedGameRemovalError
 from word_games.i18n import gettext as _
 from word_games.io_ import write_text_atomically
 
 
-_MEGABYTE: Final = 1024 * 1024
-_MAX_ASSIGNMENT_FILE_BYTES: Final = 200 * _MEGABYTE
+_MAX_ASSIGNMENT_FILE_BYTES: Final = 200 * MEGABYTE
 _MAX_VALUES: Final = 1_000_000
 _VALUE_MARKS: Final = (b",", b"[", b"{")
 
@@ -36,8 +36,8 @@ def save_assignment(assignment: Assignment, path: Path) -> None:
             "The game takes {size} MB and the limit is {limit} MB. Use fewer"
             " or smaller pictures."
         ).format(
-            size=ceil(size / _MEGABYTE),
-            limit=_MAX_ASSIGNMENT_FILE_BYTES // _MEGABYTE,
+            size=ceil(size / MEGABYTE),
+            limit=_MAX_ASSIGNMENT_FILE_BYTES // MEGABYTE,
         )
         raise InvalidAssignmentFileError(msg)
     write_text_atomically(content, path)

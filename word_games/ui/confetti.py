@@ -15,13 +15,13 @@ from kivy.graphics import Color, PopMatrix, PushMatrix, Rectangle, Rotate
 from kivy.metrics import dp
 from kivy.uix.widget import Widget
 
+from word_games.constants import FRAME_SECONDS
 from word_games.ui.palette import palette
 from word_games.ui.sound import play_fanfare
 
 
 PIECE_COUNT: Final = 140
 SHOWER_SECONDS: Final = 4.0
-_FRAME_SECONDS: Final = 1 / 60
 _GRAVITY: Final = dp(260)
 _TERMINAL_SPEED: Final = dp(320)
 _PIECE_SIZE: Final = (dp(8), dp(14))
@@ -91,7 +91,7 @@ class ConfettiShower(Widget):
         self._pieces = scatter_pieces(PIECE_COUNT, width, height, rng)
         self._left = SHOWER_SECONDS
         window.add_widget(self)
-        self._falling = Clock.schedule_interval(self._fall, _FRAME_SECONDS)
+        self._falling = Clock.schedule_interval(self._fall, FRAME_SECONDS)
 
     def stop(self) -> None:
         if self._falling is not None:

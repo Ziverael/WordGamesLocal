@@ -23,12 +23,12 @@ from word_games.assignment.authoring import EditableGame
 from word_games.assignment.controller import require_title
 from word_games.error import CrosswordEditError, MissingTitleError
 from word_games.game.crossword import (
+    DIRECTION_NAMES,
     Crossword,
     CrosswordLayout,
     Direction,
 )
 from word_games.game.crossword_draft import (
-    DIRECTION_NAMES,
     DIRECTIONS,
     CrosswordDraft,
     DraftEntry,

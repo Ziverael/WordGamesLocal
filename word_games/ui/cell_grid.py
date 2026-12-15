@@ -22,7 +22,7 @@ from word_games.game.grid import Cell
 from word_games.ui.colour import Rgba
 from word_games.ui.geometry import Point
 from word_games.ui.hover import HoverBehavior
-from word_games.ui.keyboard import is_ctrl_held
+from word_games.ui.keyboard import ARROW_STEPS, ENTER_KEYS, is_ctrl_held
 from word_games.ui.palette import palette
 
 
@@ -37,13 +37,6 @@ _ZOOM_KEYS: Final[dict[str, int]] = {
     "-": -1,
     "numpadsubstract": -1,
 }
-_ARROW_STEPS: Final[dict[str, tuple[int, int]]] = {
-    "up": (-1, 0),
-    "down": (1, 0),
-    "left": (0, -1),
-    "right": (0, 1),
-}
-_FINISH_KEYS: Final = frozenset({"enter", "numpadenter"})
 # Touchscreens and pens report no button, so only these are ignored.
 _IGNORED_BUTTONS: Final = frozenset(
     {"right", "middle", "scrollup", "scrolldown", "scrollleft", "scrollright"}
@@ -110,10 +103,10 @@ class CellGrid(HoverBehavior, FocusBehavior, Widget):
                 self.zoom = 1.0
         elif name in {"backspace", "delete"}:
             self.dispatch("on_backspace")
-        elif name in _FINISH_KEYS:
+        elif name in ENTER_KEYS:
             self.dispatch("on_finish")
-        elif name in _ARROW_STEPS:
-            self.dispatch("on_move", _ARROW_STEPS[name])
+        elif name in ARROW_STEPS:
+            self.dispatch("on_move", ARROW_STEPS[name])
         else:
             return super().keyboard_on_key_down(
                 window, keycode, text, modifiers

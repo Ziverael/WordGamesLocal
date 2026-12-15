@@ -30,7 +30,7 @@ from word_games.assignment.controller import (
 from word_games.assignment.model import Assignment
 from word_games.assignment.storage import load_assignment, save_assignment
 from word_games.clip import Clip, ClipName, restore_clip
-from word_games.config.app import APP_DIRECTORY_NAME
+from word_games.constants import APP_DIRECTORY_NAME
 from word_games.error import InvalidGameContentError, NotEditableError
 from word_games.game.factory import create_game
 from word_games.game.model import GameType

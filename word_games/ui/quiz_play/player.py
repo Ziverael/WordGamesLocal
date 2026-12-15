@@ -55,6 +55,7 @@ from word_games.ui.clip_player import play_clip, stop_clip
 from word_games.ui.confetti import celebrate
 from word_games.ui.effort import format_duration
 from word_games.ui.hover import HoverBehavior
+from word_games.ui.keyboard import ENTER_KEYS
 from word_games.ui.question_strip import (  # noqa: F401  used in kv
     BoxLook,
     QuestionStrip,
@@ -112,7 +113,7 @@ class QuizKeys(FocusBehavior, BoxLayout):
             self.dispatch("on_arrow", _ARROWS[name])
         elif name in _STEPS:
             self.dispatch("on_step", _STEPS[name])
-        elif name in {"enter", "numpadenter"}:
+        elif name in ENTER_KEYS:
             self.dispatch("on_enter")
         else:
             # Tab and the rest stay here: Kivy would hand the keyboard on.

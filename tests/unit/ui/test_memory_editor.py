@@ -5,6 +5,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.assignment.controller import LARGE_GAME_BYTES
+from word_games.constants import MEGABYTE
 from word_games.game.memory import CardOrder, MemoryVariant
 from word_games.media import Media
 from word_games.picture import Picture, PixelData
@@ -15,7 +16,6 @@ from word_games.ui.memory import editor as _editor
 
 pytestmark = pytest.mark.atomic
 
-MEGABYTE = 1024 * 1024
 PIXELS = PixelData(1, 1, bytes(4))
 
 

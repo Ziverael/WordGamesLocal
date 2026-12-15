@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 23:29+0100\n"
+"POT-Creation-Date: 2026-12-15 23:22+0100\n"
 "PO-Revision-Date: 2026-12-07 20:42+0100\n"
 "Last-Translator: machine draft, not yet reviewed\n"
 "Language: pl\n"
@@ -86,11 +86,11 @@ msgstr "Pliku {file} nie można użyć jako dźwięku. Użyj pliku WAV."
 msgid "{file} is too long: a sound can last {seconds} seconds."
 msgstr "Plik {file} jest za długi: dźwięk może trwać {seconds} sekund."
 
-#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+#: word_games/game/crossword.py
 msgid "Across"
 msgstr "Poziomo"
 
-#: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
+#: word_games/game/crossword.py
 msgid "Down"
 msgstr "Pionowo"
 

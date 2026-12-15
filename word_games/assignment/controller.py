@@ -43,6 +43,7 @@ from word_games.clip import (
     restore_clip,
     store_clip,
 )
+from word_games.constants import MEGABYTE
 from word_games.error import InvalidAssignmentFileError, MissingTitleError
 from word_games.game.factory import create_game, find_subtype
 from word_games.game.model import GameType, ItemId
@@ -58,7 +59,7 @@ from word_games.picture import (
 
 
 # Above this a teacher is advised to use smaller pictures.
-LARGE_GAME_BYTES: Final = 100 * 1024 * 1024
+LARGE_GAME_BYTES: Final = 100 * MEGABYTE
 
 
 def create_assignment(

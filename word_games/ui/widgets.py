@@ -39,7 +39,7 @@ from kivy.uix.widget import Widget
 from word_games.ui import icons, palette  # noqa: F401
 from word_games.ui.cursor import CursorShape
 from word_games.ui.hover import HoverBehavior
-from word_games.ui.keyboard import find_focused_widget, is_ctrl_held
+from word_games.ui.keyboard import ENTER_KEYS, find_focused_widget, is_ctrl_held
 from word_games.ui.tooltip import TooltipBehavior
 
 
@@ -50,7 +50,6 @@ _GEAR_TEETH: Final = 8
 # Kivy names the wheel after the content's movement: "scrolldown" is the
 # wheel turned away from the user, which zooms in.
 _ZOOM_WHEEL: Final[dict[str, int]] = {"scrolldown": 1, "scrollup": -1}
-_CONFIRM_KEYS: Final = frozenset({"enter", "numpadenter"})
 
 
 def build_pop_up_animation() -> Animation:
@@ -364,7 +363,7 @@ class ConfirmPrompt(FocusBehavior, ModalView):
         _text: str,
         _modifiers: list[str],
     ) -> bool:
-        if keycode[1] in _CONFIRM_KEYS:
+        if keycode[1] in ENTER_KEYS:
             self.confirm()
             return True
         # Esc goes on to ModalView, which cancels.

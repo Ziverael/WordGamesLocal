@@ -7,9 +7,10 @@ from typing import Final
 from platformdirs import user_cache_path, user_documents_path
 from pydantic import PositiveInt
 
+from word_games.constants import APP_DIRECTORY_NAME
+
 
 USER_DATA_FOLDER_NAME: Final[str] = "Word Games"
-APP_CACHE_NAME: Final[str] = "word-games"
 _MAX_FILE_NAME_LENGTH: Final[PositiveInt] = 100
 _UNSAFE_FILE_NAME_CHARACTERS: Final = re.compile(r"[^\w\- ]+")
 # Device names Windows refuses as file names, whatever the extension.
@@ -56,7 +57,7 @@ def locate_saved_games_folder() -> Path:
 
 def locate_clip_folder() -> Path:
     """Where clips are written for the sound player: the user's cache."""
-    return user_cache_path(APP_CACHE_NAME, appauthor=False) / "clips"
+    return user_cache_path(APP_DIRECTORY_NAME, appauthor=False) / "clips"
 
 
 def locate_export_file(title: str) -> Path:

@@ -18,12 +18,13 @@ from pathlib import Path
 from typing import Final
 
 from word_games.clip import MAX_SECONDS, SAMPLE_RATE, Clip, make_clip
+from word_games.constants import MEGABYTE
 from word_games.error import InvalidClipError
 from word_games.i18n import gettext as _
 
 
 SOUND_SUFFIXES: Final = (".wav",)
-_MAX_SOURCE_BYTES: Final = 100 * 1024 * 1024
+_MAX_SOURCE_BYTES: Final = 100 * MEGABYTE
 # The array codes for samples of 2 and 4 bytes; 1 and 3 are read by hand.
 _ARRAY_CODES: Final = {2: "h", 4: "i"}
 _UNSIGNED_WIDTH: Final = 1
