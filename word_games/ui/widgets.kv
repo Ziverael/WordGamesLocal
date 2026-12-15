@@ -39,14 +39,15 @@
         valign: "top"
         text_size: self.width, None
 
-# A name before a row of buttons, and an explanation, in the editors.
-<ToolbarLabel@Label>:
+# The name of a field or of a group of settings, above it: every box in an
+# editor then starts at the same left edge.
+<FieldHeading@Label>:
+    bold: True
+    font_size: "13sp"
     color: palette.text_muted
-    size_hint_x: None
-    width: max(dp(52), self.texture_size[0])
+    size_hint: None, None
+    size: self.texture_size
     halign: "left"
-    valign: "middle"
-    text_size: None, self.height
 
 <HelpLabel@Label>:
     color: palette.text_muted
@@ -134,7 +135,7 @@
 
 <PillButton>:
     size_hint: None, None
-    size: self.texture_size[0] + dp(28), dp(40)
+    size: max(self.texture_size[0], self.fitted_width) + dp(28), dp(40)
     font_size: "15sp"
     bold: root.primary
     color: palette.surface if root.primary else palette.text
@@ -203,12 +204,53 @@
             rectangle: (*self.pos, *self.size)
             width: dp(1.5) if self.focus else dp(1)
 
+<RemoveMark>:
+    size_hint: None, None
+    size: dp(26), dp(26)
+    canvas:
+        Color:
+            rgba: palette.surface
+        Ellipse:
+            pos: self.pos
+            size: self.size
+        Color:
+            rgba: palette.alert if self.hovered or self.state == "down" else palette.border
+        Line:
+            circle: self.center_x, self.center_y, self.width / 2
+            width: dp(1.2)
+        Color:
+            rgba: palette.alert if self.hovered or self.state == "down" else palette.text
+        Line:
+            points: [self.center_x - dp(5), self.center_y - dp(5), self.center_x + dp(5), self.center_y + dp(5)]
+            width: dp(1.6)
+            cap: "round"
+        Line:
+            points: [self.center_x - dp(5), self.center_y + dp(5), self.center_x + dp(5), self.center_y - dp(5)]
+            width: dp(1.6)
+            cap: "round"
+
+<HideableBox,HideableFloat>:
+    opacity: 1 if self.shown else 0
+    disabled: not self.shown
+
+<TextField>:
+    # A one-line field keeps its text in the middle, level with its marker.
+    padding: (dp(10) + self.marker_width, dp(10)) if self.multiline else (dp(10) + self.marker_width, max(dp(4), (self.height - self.line_height) / 2))
+    canvas.after:
+        Color:
+            rgba: palette.accent if self.marker_texture else (0, 0, 0, 0)
+        Rectangle:
+            texture: self.marker_texture
+            size: self.marker_texture.size if self.marker_texture else (0, 0)
+            pos: self.x + dp(10), self.center_y - (self.marker_texture.height / 2 if self.marker_texture else 0)
+
 <SearchField>:
     multiline: False
     write_tab: False
     font_size: "16sp"
-    # Room for the magnifying glass on the left.
-    padding: dp(40), dp(10), dp(10), dp(10)
+    # The magnifying glass stands where a marker would. A padding set here
+    # would be lost: the one of TextField follows the height.
+    marker_width: dp(30)
     # Handmade magnifier glass
     canvas.after:
         Color:

@@ -1,0 +1,82 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+
+<QuestionBox>:
+    size_hint: None, None
+    size: dp(48), dp(48)
+    canvas:
+        Color:
+            rgba: (palette.correct if self.state == "right" else palette.wrong if self.state == "wrong" else self.shade if self.has_shade else palette.surface_pressed if self.state == "answered" else palette.surface)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+        Color:
+            rgba: palette.accent_dark if self.current else palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(8))
+            width: dp(2.5) if self.current else dp(1)
+    canvas.after:
+        # A question that cannot be saved yet: a red dot on the top left
+        # corner, over the border, with a ring that sets it apart from any
+        # box colour. The other corner holds the ×.
+        Color:
+            rgba: palette.background if self.problem else (0, 0, 0, 0)
+        Ellipse:
+            pos: self.x - dp(6), self.top - dp(10)
+            size: dp(16), dp(16)
+        Color:
+            rgba: palette.alert if self.problem else (0, 0, 0, 0)
+        Ellipse:
+            pos: self.x - dp(4), self.top - dp(8)
+            size: dp(12), dp(12)
+    Label:
+        center: root.center
+        size: root.size
+        text: root.number
+        bold: root.current
+        color: palette.text
+        font_size: "17sp"
+    Label:
+        # The remove mark: its corner is all that removes the question.
+        pos: root.right - dp(14), root.top - dp(15)
+        size: dp(14), dp(14)
+        text: "×"
+        bold: root.hovered
+        color: palette.text
+        opacity: (1 if root.hovered else 0.45) if root.removable else 0
+
+<AddBox>:
+    size_hint: None, None
+    size: dp(48), dp(48)
+    canvas:
+        Color:
+            rgba: palette.surface_pressed if self.hovered or self.state == "down" else palette.surface
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+        Color:
+            rgba: palette.accent
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(8))
+            width: dp(1.5)
+        Line:
+            points: [self.center_x - dp(9), self.center_y, self.center_x + dp(9), self.center_y]
+            width: dp(2)
+        Line:
+            points: [self.center_x, self.center_y - dp(9), self.center_x, self.center_y + dp(9)]
+            width: dp(2)
+
+<QuestionStrip>:
+    size_hint_y: None
+    height: self.minimum_height
+    spacing: dp(8)
+    # Room above and to the left for the red dot that sits on a box's
+    # corner.
+    padding: dp(8), dp(10), dp(2), dp(4)
+    AddBox:
+        opacity: 1 if root.editable else 0
+        disabled: not root.editable
+        width: dp(48) if root.editable else 0
+        on_release: root.dispatch("on_add")

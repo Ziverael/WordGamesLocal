@@ -12,16 +12,22 @@ from pathlib import Path
 from typing import Final
 
 from kivy.animation import Animation
+from kivy.core.text import Label as CoreLabel
 from kivy.graphics import Color, Line
+from kivy.graphics.texture import Texture
 from kivy.lang import Builder
+from kivy.metrics import dp
 from kivy.properties import (
     BooleanProperty,
     ColorProperty,
+    ListProperty,
     NumericProperty,
+    ObjectProperty,
     StringProperty,
 )
 from kivy.uix.behaviors import ButtonBehavior, FocusBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.modalview import ModalView
@@ -140,10 +146,54 @@ class HomeHeader(BoxLayout):
 class TextField(HoverBehavior, TextInput):
     """A text input that shows the text cursor while the mouse is over it.
 
-    Its look comes from the `<TextInput>` rule in `widgets.kv`.
+    Its look comes from the `<TextInput>` rule in `widgets.kv`. A `marker`,
+    such as the letter of a quiz option, stands inside the field on its
+    left, so that marked and unmarked fields start at the same edge.
     """
 
     cursor_shape = CursorShape.text
+    marker = StringProperty()
+    marker_texture = ObjectProperty(None, allownone=True)
+    marker_width = NumericProperty()
+
+    def on_marker(self, *_args: object) -> None:
+        """Drawn as a texture: a text input clears its own canvas, and
+        with it any child widget, whenever it redraws its text."""
+        self.marker_texture = (
+            render_text(self.marker, self.font_size, bold=True)
+            if self.marker
+            else None
+        )
+        self.marker_width = (
+            self.marker_texture.width + dp(8) if self.marker_texture else 0
+        )
+
+
+class HideableBehavior:
+    """Mixin for a layout that is hidden by shrinking it to nothing.
+
+    What is inside keeps its size and reaches out over the neighbours, and
+    Kivy lets a disabled widget swallow the clicks on it. So while not
+    `shown`, every click is let through to what is really seen there.
+    """
+
+    shown = BooleanProperty(defaultvalue=True)
+
+    def on_touch_down(self, touch: object) -> bool:
+        return self.shown and bool(super().on_touch_down(touch))  # type: ignore[misc]
+
+
+class HideableBox(HideableBehavior, BoxLayout):
+    pass
+
+
+class HideableFloat(HideableBehavior, FloatLayout):
+    pass
+
+
+class RemoveMark(TooltipBehavior, HoverBehavior, ButtonBehavior, Widget):
+    """A small round × on the corner of what it removes; `tooltip` names
+    what that is. Drawn in `widgets.kv`."""
 
 
 class SearchField(TextField):
@@ -151,8 +201,33 @@ class SearchField(TextField):
 
 
 class PillButton(HoverBehavior, ButtonBehavior, Label):
+    """`fitted_texts`: every text the button may show; it keeps the width
+    of the widest, so that what stands next to it does not shift."""
+
     selected = BooleanProperty(defaultvalue=False)
     primary = BooleanProperty(defaultvalue=False)
+    fitted_texts = ListProperty()
+    fitted_width = NumericProperty()
+
+    def on_fitted_texts(self, *_args: object) -> None:
+        self.fitted_width = max(
+            (
+                measure_text_width(text, self.font_size, bold=self.bold)
+                for text in self.fitted_texts
+            ),
+            default=0,
+        )
+
+
+def measure_text_width(text: str, font_size: float, *, bold: bool) -> float:
+    return float(render_text(text, font_size, bold=bold).width)
+
+
+def render_text(text: str, font_size: float, *, bold: bool) -> Texture:
+    """In white, to be tinted by the canvas colour it is drawn with."""
+    label = CoreLabel(text=text, font_size=font_size, bold=bold)
+    label.refresh()
+    return label.texture
 
 
 class IconButton(HoverBehavior, ButtonBehavior, Image):

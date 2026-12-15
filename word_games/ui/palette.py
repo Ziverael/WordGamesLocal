@@ -25,6 +25,7 @@ class ActivePalette(EventDispatcher):
     placeholder = ColorProperty()
     correct = ColorProperty()
     wrong = ColorProperty()
+    alert = ColorProperty()
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)

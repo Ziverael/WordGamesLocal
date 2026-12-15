@@ -15,9 +15,7 @@ In a game file a picture is Base64 text, a third longer than the picture.
 
 import hashlib
 from base64 import b64decode, b64encode
-from collections.abc import Iterable
 from io import BytesIO
-from math import ceil
 from pathlib import Path
 from typing import Annotated, Final, NamedTuple
 
@@ -57,16 +55,6 @@ class PixelData(NamedTuple):
 
 def encode_picture(picture: Picture) -> EncodedPicture:
     return b64encode(picture.data).decode()
-
-
-def measure_pictures(pictures: Iterable[Picture]) -> int:
-    """The bytes they take in a game file: nearly all of a large one."""
-    bytes_group_size = 3
-    characters_per_group = 4
-    return sum(
-        characters_per_group * ceil(len(picture.data) / bytes_group_size)
-        for picture in pictures
-    )
 
 
 def restore_picture(name: PictureName, encoded: EncodedPicture) -> Picture:

@@ -12,6 +12,7 @@ from word_games.error import NotEditableError
 from word_games.game.crossword import Crossword
 from word_games.game.memory import Memory
 from word_games.game.model import GameType
+from word_games.media import Media
 from word_games.picture import compress_picture
 
 
@@ -84,7 +85,11 @@ def test_game_opens_with_its_pictures(tmp_path):
         ],
     }
     path = _authoring.export_assignment(
-        "Nature", GameType.memory, content, tmp_path / "Nature.json", pictures
+        "Nature",
+        GameType.memory,
+        content,
+        tmp_path / "Nature.json",
+        Media(pictures=tuple(pictures)),
     )
 
     # when

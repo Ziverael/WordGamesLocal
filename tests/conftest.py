@@ -27,13 +27,13 @@ def quiz_content() -> dict[str, object]:
         "questions": [
             {
                 "item_id": "q1",
-                "prompt": "Capital of France?",
+                "text": "Capital of France?",
                 "options": ["Paris", "Rome"],
                 "correct_option": 0,
             },
             {
                 "item_id": "q2",
-                "prompt": "2 + 2?",
+                "text": "2 + 2?",
                 "options": ["3", "4", "5"],
                 "correct_option": 1,
             },

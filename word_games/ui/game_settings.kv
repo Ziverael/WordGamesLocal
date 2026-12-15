@@ -1,0 +1,102 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+
+<GameSettings>:
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(14), dp(10)
+    spacing: dp(18), dp(10)
+    canvas.before:
+        Color:
+            rgba: palette.surface
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(12))
+            width: dp(1)
+
+<SettingsColumn>:
+    orientation: "vertical"
+    size_hint: None, None
+    width: max(self.minimum_width, heading.texture_size[0])
+    height: self.minimum_height
+    spacing: dp(6)
+    canvas.before:
+        # A line between columns, but none before the first of a row.
+        Color:
+            rgba: palette.border if self.parent and self.x > self.parent.x + self.parent.padding[0] + 1 else (0, 0, 0, 0)
+        Line:
+            points: [self.x - dp(9), self.y + dp(2), self.x - dp(9), self.top - dp(2)]
+            width: dp(1)
+    FieldHeading:
+        id: heading
+        text: root.title
+
+# One value of several: the chosen segment is filled.
+<ChoiceGroup>:
+    size_hint: None, None
+    size: self.minimum_width, dp(40)
+    padding: dp(3)
+    canvas.before:
+        Color:
+            rgba: palette.background
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(20)]
+        Color:
+            rgba: palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(20))
+            width: dp(1)
+
+<ChoiceSegment>:
+    size_hint_x: None
+    width: self.texture_size[0] + dp(26)
+    font_size: "15sp"
+    bold: self.selected
+    color: palette.surface if self.selected else palette.text
+    canvas.before:
+        Color:
+            rgba: palette.accent if self.selected else palette.surface_pressed if self.hovered or self.state == "down" else (0, 0, 0, 0)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.height / 2]
+
+# On or off: a switch with its knob on the right when on.
+<SettingSwitch>:
+    size_hint: None, None
+    size: self.minimum_width, dp(40)
+    spacing: dp(10)
+    Widget:
+        size_hint: None, None
+        size: dp(42), dp(24)
+        pos_hint: {"center_y": 0.5}
+        canvas:
+            Color:
+                rgba: palette.accent if root.active else (*palette.text_muted[:3], 0.45)
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [self.height / 2]
+            Color:
+                rgba: palette.surface
+            Ellipse:
+                pos: (self.right - dp(21) if root.active else self.x + dp(3)), self.y + dp(3)
+                size: dp(18), dp(18)
+            Color:
+                rgba: palette.accent_dark if root.hovered else (0, 0, 0, 0)
+            Line:
+                rounded_rectangle: (*self.pos, *self.size, self.height / 2)
+                width: dp(1.2)
+    Label:
+        text: root.text
+        font_size: "15sp"
+        color: palette.text
+        size_hint_x: None
+        width: self.texture_size[0]

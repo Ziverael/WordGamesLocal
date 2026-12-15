@@ -4,7 +4,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.assignment import controller as _controller
-from word_games.assignment.model import Assignment, Progress
+from word_games.assignment.model import SCHEMA_VERSION, Assignment, Progress
 from word_games.assignment.protection import seal_answer_key
 from word_games.assignment.storage import load_assignment, save_assignment
 from word_games.game.model import GameType
@@ -95,7 +95,7 @@ def test_version_1_file_is_upgraded_when_its_score_is_recorded(game_file):
     submit(game_file, ONE_RIGHT)
 
     # then
-    assert load_assignment(game_file).schema_version == 4
+    assert load_assignment(game_file).schema_version == SCHEMA_VERSION
 
 
 def test_test_play_leaves_the_game_file_untouched(game_file):

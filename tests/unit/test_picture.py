@@ -2,7 +2,8 @@ from io import BytesIO
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageCms
+from PIL.PngImagePlugin import PngInfo
 
 from word_games import picture as _picture
 from word_games.error import InvalidPictureError
@@ -10,11 +11,46 @@ from word_games.error import InvalidPictureError
 
 pytestmark = pytest.mark.atomic
 
+CAMERA_MAKER_TAG = 0x010F
+GPS_TAG = 0x8825
+JPG_HEADER_FIELDS = {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
+
 
 def encode(image: Image.Image, image_format: str, **options: object) -> bytes:
     buffer = BytesIO()
     image.save(buffer, format=image_format, **options)
     return buffer.getvalue()
+
+
+def build_camera_data() -> Image.Exif:
+    exif = Image.Exif()
+    exif[CAMERA_MAKER_TAG] = "Secret camera"
+    exif[GPS_TAG] = {
+        1: "N",
+        2: (52.0, 13.0, 47.0),
+        3: "E",
+        4: (21.0, 0.0, 42.0),
+    }
+    return exif
+
+
+def build_text_notes() -> PngInfo:
+    notes = PngInfo()
+    notes.add_text("Author", "Secret author")
+    notes.add_itxt("XML:com.adobe.xmp", "<x>Secret place</x>")
+    return notes
+
+
+def build_colour_profile() -> bytes:
+    return ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+
+
+def list_metadata(data: bytes) -> set[str]:
+    """What a reader of the file finds beside the picture itself."""
+    with Image.open(BytesIO(data)) as image:
+        image.load()
+        found = {str(key) for key in image.info} - JPG_HEADER_FIELDS
+        return found | ({"exif"} if image.getexif() else set())
 
 
 def read_size(data: bytes) -> tuple[int, int]:
@@ -79,6 +115,106 @@ def test_camera_data_is_applied_and_dropped(tmp_path):
     )
 
 
+METADATA_CASES = [
+    pytest.param(
+        "RGB", "JPEG", {"exif": build_camera_data()}, "exif", id="jpg-camera"
+    ),
+    pytest.param(
+        "RGB", "JPEG", {"comment": b"Secret"}, "comment", id="jpg-comment"
+    ),
+    pytest.param("RGB", "JPEG", {"xmp": b"<x>Secret</x>"}, "xmp", id="jpg-xmp"),
+    pytest.param(
+        "RGB",
+        "JPEG",
+        {"icc_profile": build_colour_profile()},
+        "icc_profile",
+        id="jpg-colour-profile",
+    ),
+    pytest.param(
+        "RGBA", "PNG", {"exif": build_camera_data()}, "exif", id="png-camera"
+    ),
+    pytest.param(
+        "RGBA", "PNG", {"pnginfo": build_text_notes()}, "Author", id="png-text"
+    ),
+    pytest.param(
+        "RGBA", "PNG", {"pnginfo": build_text_notes()}, "xmp", id="png-xmp"
+    ),
+    pytest.param(
+        "RGBA",
+        "PNG",
+        {"icc_profile": build_colour_profile()},
+        "icc_profile",
+        id="png-colour-profile",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("mode", "image_format", "options", "kind"), METADATA_CASES
+)
+def test_bare_picture_carries_no_metadata(mode, image_format, options, kind):
+    # given
+    data = encode(Image.new(mode, (40, 30)), image_format, **options)
+    source = Image.open(BytesIO(data))
+    source.load()
+
+    # when
+    bare = _picture._drop_metadata(source)
+
+    # then
+    assert (kind in list_metadata(data), bare.info, dict(bare.getexif())) == (
+        True,
+        {},
+        {},
+    )
+
+
+@pytest.mark.parametrize(
+    ("mode", "image_format", "options", "kind"), METADATA_CASES
+)
+def test_compressed_file_holds_no_metadata(
+    tmp_path, mode, image_format, options, kind
+):
+    # given
+    data = encode(Image.new(mode, (40, 30)), image_format, **options)
+    path = tmp_path / "photo.png"
+    path.write_bytes(data)
+
+    # when
+    picture = _picture.compress_picture(path)
+
+    # then
+    assert (kind in list_metadata(data), list_metadata(picture.data)) == (
+        True,
+        set(),
+    )
+
+
+@pytest.mark.parametrize(
+    ("mode", "colours"),
+    [
+        pytest.param("RGB", [(255, 0, 0), (0, 0, 255)], id="opaque"),
+        pytest.param(
+            "RGBA", [(255, 0, 0, 0), (0, 0, 255, 128)], id="see-through"
+        ),
+    ],
+)
+def test_bare_picture_keeps_every_pixel(mode, colours):
+    # given
+    source = Image.new(mode, (2, 1))
+    source.putdata(colours)
+
+    # when
+    bare = _picture._drop_metadata(source)
+
+    # then
+    assert (bare.mode, bare.size, bare.tobytes()) == (
+        mode,
+        (2, 1),
+        source.tobytes(),
+    )
+
+
 @pytest.mark.parametrize(
     "data",
     [
@@ -124,18 +260,6 @@ def test_imported_picture_is_checked_before_it_is_unpacked(data):
     # when / then
     with pytest.raises(InvalidPictureError):
         _picture.decode_picture(data, max_side=100)
-
-
-@pytest.mark.parametrize("size", range(5))
-def test_measured_size_is_what_the_game_file_holds(size):
-    # given
-    picture = _picture.Picture("a" * 64 + ".jpg", bytes(size))
-
-    # when
-    measured = _picture.measure_pictures([picture])
-
-    # then
-    assert measured == len(_picture.encode_picture(picture))
 
 
 @pytest.mark.parametrize(

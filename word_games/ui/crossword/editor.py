@@ -55,7 +55,10 @@ from word_games.game.crossword_draft import (
 )
 from word_games.game.model import GameType
 from word_games.i18n import gettext as _
-from word_games.ui import widgets  # noqa: F401  registers the kv widgets
+from word_games.ui import (  # noqa: F401  registers the kv widgets
+    game_settings,
+    widgets,
+)
 from word_games.ui.crossword.grid import CrosswordGrid  # noqa: F401  used in kv
 from word_games.ui.saving import SavesGame
 

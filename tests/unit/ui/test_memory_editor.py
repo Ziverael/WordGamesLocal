@@ -6,6 +6,7 @@ from pytest_mock import MockerFixture
 
 from word_games.assignment.controller import LARGE_GAME_BYTES
 from word_games.game.memory import CardOrder, MemoryVariant
+from word_games.media import Media
 from word_games.picture import Picture, PixelData
 from word_games.ui import saving as _saving
 from word_games.ui.memory import arranger as _arranger
@@ -146,9 +147,9 @@ def test_unfinished_game_is_not_saved(editor, run_in_background):
         pytest.param(
             (75 * MEGABYTE, 15 * MEGABYTE),
             [
-                "This game takes 120 MB because of its pictures, which makes"
-                " it hard to send. Smaller pictures are better. Save it"
-                " anyway?"
+                "This game takes 120 MB because of its pictures or sounds,"
+                " which makes it hard to send. Smaller ones are better. Save"
+                " it anyway?"
             ],
             id="above",
         ),
@@ -190,7 +191,7 @@ def test_existing_file_asks_before_replacing(
 ):
     # when
     editor._confirm_and_export(
-        "Pets", {}, [], Path("/g/Pets.json"), replaces_another=True
+        "Pets", {}, Media(), Path("/g/Pets.json"), replaces_another=True
     )
 
     # then

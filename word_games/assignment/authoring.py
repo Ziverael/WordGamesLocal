@@ -14,8 +14,9 @@ email can still be edited.
 """
 
 import hashlib
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 from typing import Final, NamedTuple
 
 from platformdirs import user_data_path
@@ -28,6 +29,7 @@ from word_games.assignment.controller import (
 )
 from word_games.assignment.model import Assignment
 from word_games.assignment.storage import load_assignment, save_assignment
+from word_games.clip import Clip, ClipName, restore_clip
 from word_games.config.app import APP_DIRECTORY_NAME
 from word_games.error import InvalidGameContentError, NotEditableError
 from word_games.game.factory import create_game
@@ -35,6 +37,7 @@ from word_games.game.model import GameType
 from word_games.game.protocol import Game
 from word_games.i18n import gettext as _
 from word_games.io_ import locate_export_file, write_text_atomically
+from word_games.media import NO_MEDIA, Media
 from word_games.picture import (
     Picture,
     PictureName,
@@ -65,6 +68,7 @@ class EditableGame(NamedTuple):
     game: Game
     pictures: dict[PictureName, Picture]
     previews: dict[PictureName, PixelData]
+    sounds: Mapping[ClipName, Clip] = MappingProxyType({})
 
 
 class ExportTarget(NamedTuple):
@@ -95,12 +99,12 @@ def export_assignment(
     game_type: GameType,
     authored_content: Mapping[str, object],
     path: Path,
-    pictures: Iterable[Picture] = (),
+    media: Media = NO_MEDIA,
 ) -> Path:
     """The authored content goes first: a game file without it could never
     be edited."""
     assignment = create_assignment(
-        require_title(title), game_type, authored_content, pictures
+        require_title(title), game_type, authored_content, media
     )
     authored = AuthoredGame.model_validate(
         {"game_type": game_type, "content": authored_content}
@@ -122,6 +126,10 @@ def open_for_editing(path: Path, preview_side: int) -> EditableGame:
             for name, encoded in assignment.pictures.items()
         },
         previews=unpack_pictures(assignment, assignment.pictures, preview_side),
+        sounds={
+            name: restore_clip(name, encoded)
+            for name, encoded in assignment.sounds.items()
+        },
     )
 
 

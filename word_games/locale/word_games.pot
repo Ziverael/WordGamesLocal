@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 20:25+0100\n"
+"POT-Creation-Date: 2026-12-13 23:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,6 +53,29 @@ msgstr ""
 #: word_games/assignment/storage.py
 #, python-brace-format
 msgid "{file} is not a saved game."
+msgstr ""
+
+#: word_games/clip.py
+msgid "The sound is silent: it has no samples."
+msgstr ""
+
+#: word_games/clip.py
+#, python-brace-format
+msgid "The sound is too long: {seconds} seconds at most."
+msgstr ""
+
+#: word_games/clip.py
+msgid "A sound in this game cannot be read."
+msgstr ""
+
+#: word_games/clip_import.py
+#, python-brace-format
+msgid "{file} cannot be used as a sound. Use a WAV file."
+msgstr ""
+
+#: word_games/clip_import.py
+#, python-brace-format
+msgid "{file} is too long: a sound can last {seconds} seconds."
 msgstr ""
 
 #: word_games/game/crossword_draft.py word_games/ui/crossword_play/player.py
@@ -244,6 +267,59 @@ msgstr ""
 msgid "This memory game cannot be played: its cards are not valid."
 msgstr ""
 
+#: word_games/game/quiz_draft.py
+#, python-brace-format
+msgid "A quiz can have at most {count} questions."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "A quiz has at least one question."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+#, python-brace-format
+msgid "A question has from {least} to {most} options."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+#, python-brace-format
+msgid "The time limit can be from {least} to {most} seconds."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "it needs a text, a picture or a sound."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "its text is too long."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+#, python-brace-format
+msgid "option {letters} is empty."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "two of its options are the same."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "an option is too long."
+msgstr ""
+
+#: word_games/game/quiz_draft.py
+msgid "mark which option is right."
+msgstr ""
+
+#: word_games/game/quiz_draft.py word_games/ui/quiz/editor.py
+#, python-brace-format
+msgid "Question {number}: {problem}"
+msgstr ""
+
+#: word_games/game/quiz_play.py
+msgid "This quiz cannot be played: its questions are not valid."
+msgstr ""
+
 #: word_games/picture.py
 #, python-brace-format
 msgid "{file} is not a PNG or JPG picture."
@@ -307,12 +383,12 @@ msgid "Select cells"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/memory/editor.kv
+#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
 msgid "Saving…"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/memory/editor.kv
+#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
 msgid "Save"
 msgstr ""
 
@@ -345,6 +421,7 @@ msgstr ""
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
 #: word_games/ui/fill_gaps/editor.kv word_games/ui/fill_gaps_play/player.kv
 #: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
+#: word_games/ui/quiz/editor.kv word_games/ui/quiz_play/player.kv
 msgid "Shortcuts"
 msgstr ""
 
@@ -375,6 +452,7 @@ msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
 #: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
+#: word_games/ui/quiz_play/player.kv
 msgid "Enter"
 msgstr ""
 
@@ -452,7 +530,8 @@ msgstr ""
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/fill_gaps/editor.kv
 #: word_games/ui/fill_gaps_play/player.kv word_games/ui/memory/editor.kv
-#: word_games/ui/memory_play/player.kv
+#: word_games/ui/memory_play/player.kv word_games/ui/quiz/editor.kv
+#: word_games/ui/quiz_play/player.kv
 msgid "Tab"
 msgstr ""
 
@@ -498,18 +577,22 @@ msgid "Drag to resize this panel; double-click to fold it"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
+#: word_games/ui/quiz_play/player.kv
 msgid "Esc"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
+#: word_games/ui/quiz_play/player.kv
 msgid "Leave the game"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
+#: word_games/ui/quiz_play/player.py
 msgid "Answers cannot be changed once they are checked."
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
+#: word_games/ui/quiz_play/player.py
 #, python-brace-format
 msgid "Grade your answers? {checked}"
 msgstr ""
@@ -522,6 +605,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
+#: word_games/ui/quiz_play/player.py
 msgid "Full score!"
 msgstr ""
 
@@ -533,7 +617,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/memory_play/player.py
+#: word_games/ui/memory_play/player.py word_games/ui/quiz_play/player.py
 #, python-brace-format
 msgid "Your answers could not be checked: {error}"
 msgstr ""
@@ -548,6 +632,14 @@ msgstr[1] ""
 #: word_games/ui/effort.py
 #, python-brace-format
 msgid "{tries}, {time}"
+msgstr ""
+
+#: word_games/ui/file_chooser.kv word_games/ui/widgets.kv
+msgid "Cancel"
+msgstr ""
+
+#: word_games/ui/file_chooser.kv
+msgid "Choose"
 msgstr ""
 
 #: word_games/ui/fill_gaps/editor.kv
@@ -623,6 +715,7 @@ msgid "Turn it back into text"
 msgstr ""
 
 #: word_games/ui/fill_gaps/editor.kv word_games/ui/memory/editor.kv
+#: word_games/ui/quiz/editor.kv
 msgid "Go to the next field"
 msgstr ""
 
@@ -785,7 +878,7 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: word_games/ui/memory/editor.kv
+#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
 msgid "Picture…"
 msgstr ""
 
@@ -881,28 +974,13 @@ msgid ""
 " click one and then the other."
 msgstr ""
 
-#: word_games/ui/memory/editor.py
-#, python-brace-format
-msgid "Adding {file}…"
-msgstr ""
-
-#: word_games/ui/memory/editor.py
-#, python-brace-format
-msgid ""
-"This game takes {size} MB because of its pictures, which makes it hard to "
-"send. Smaller pictures are better. Save it anyway?"
-msgstr ""
-
-#: word_games/ui/memory/editor.py
-msgid "Save anyway"
-msgstr ""
-
-#: word_games/ui/memory/picture_chooser.kv
+#: word_games/ui/memory/editor.py word_games/ui/quiz/editor.py
 msgid "Choose a picture (PNG or JPG)"
 msgstr ""
 
-#: word_games/ui/memory/picture_chooser.kv
-msgid "Choose"
+#: word_games/ui/memory/editor.py word_games/ui/quiz/editor.py
+#, python-brace-format
+msgid "Adding {file}…"
 msgstr ""
 
 #: word_games/ui/memory_play/player.kv
@@ -980,12 +1058,217 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
+#: word_games/ui/quiz/editor.kv
+msgid "Drag to move the option"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Option"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Right answer"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Mark as right"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Answers shown"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "After each question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "At the end"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Navigation"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Going back allowed"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Timer"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Off"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Per question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Whole quiz"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "seconds"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Change picture…"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Change sound…"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Sound…"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Remove picture"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+#, python-brace-format
+msgid "Sound, {time}"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv word_games/ui/screens/saved_games.kv
+#: word_games/ui/screens/saved_games.py word_games/ui/screens/student_home.kv
+msgid "Play"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Remove sound"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Options"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Click a box"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Open that question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Drag a box"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Move the question to another place"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Drag the dots of an option"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Move the option; the right answer moves with it"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "On the box under the pointer: remove the question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.kv
+msgid "Add a question"
+msgstr ""
+
+#: word_games/ui/quiz/editor.py
+#, python-brace-format
+msgid "Remove question {number}? It cannot be brought back."
+msgstr ""
+
+#: word_games/ui/quiz/editor.py word_games/ui/screens/saved_games.kv
+#: word_games/ui/screens/saved_games.py
+msgid "Remove"
+msgstr ""
+
+#: word_games/ui/quiz/editor.py
+msgid "The time limit must be a whole number of seconds."
+msgstr ""
+
+#: word_games/ui/quiz/editor.py
+msgid "Choose a sound (WAV)"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Play again"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Previous"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Next"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Up, Down"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Mark an option"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Choose the marked option; again, go to the next question"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Left, Right"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Go to the previous or next question"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.kv
+msgid "Start using the keyboard"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.py
+#, python-brace-format
+msgid "{count} question is not answered. Grade anyway? {checked}"
+msgid_plural "{count} questions are not answered. Grade anyway? {checked}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/quiz_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} question right"
+msgid_plural "{correct} of {total} questions right"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/quiz_play/player.py
+#, python-brace-format
+msgid "Question {number} of {total}"
+msgstr ""
+
+#: word_games/ui/quiz_play/player.py
+#, python-brace-format
+msgid "Time left: {time}"
+msgstr ""
+
 #: word_games/ui/result_bar.kv
 msgid "Checking your answers…"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/memory_play/player.py word_games/ui/result_bar.kv
+#: word_games/ui/memory_play/player.py word_games/ui/quiz_play/player.py
+#: word_games/ui/result_bar.kv
 msgid "Grade"
 msgstr ""
 
@@ -995,6 +1278,17 @@ msgstr ""
 
 #: word_games/ui/result_bar.kv
 msgid "Close"
+msgstr ""
+
+#: word_games/ui/saving.py
+#, python-brace-format
+msgid ""
+"This game takes {size} MB because of its pictures or sounds, which makes it "
+"hard to send. Smaller ones are better. Save it anyway?"
+msgstr ""
+
+#: word_games/ui/saving.py
+msgid "Save anyway"
 msgstr ""
 
 #: word_games/ui/saving.py
@@ -1059,17 +1353,8 @@ msgstr ""
 msgid "This game cannot be opened: {error}"
 msgstr ""
 
-#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
-#: word_games/ui/screens/student_home.kv
-msgid "Play"
-msgstr ""
-
 #: word_games/ui/screens/saved_games.kv
 msgid "Edit"
-msgstr ""
-
-#: word_games/ui/screens/saved_games.kv word_games/ui/screens/saved_games.py
-msgid "Remove"
 msgstr ""
 
 #: word_games/ui/screens/saved_games.kv
@@ -1167,8 +1452,4 @@ msgstr ""
 
 #: word_games/ui/screens/teacher_games.py word_games/ui/screens/teacher_home.kv
 msgid "Play & Edit"
-msgstr ""
-
-#: word_games/ui/memory/picture_chooser.kv word_games/ui/widgets.kv
-msgid "Cancel"
 msgstr ""
