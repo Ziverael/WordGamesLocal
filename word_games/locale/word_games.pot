@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Word Games 1.0.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 23:32+0100\n"
+"POT-Creation-Date: 2026-12-16 00:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -222,6 +222,65 @@ msgstr ""
 msgid "This game cannot be played: its sentences are not valid."
 msgstr ""
 
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "There can be at most {count} categories."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "There can be at most {count} pairs."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "There can be at most {count} cards."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Write at least {count} categories."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Write at least {count} pairs."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Pair {number} needs both its sides."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Category {number} needs a name."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Category {number} has no cards."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Category {number}: a text can have at most {count} characters."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "Pair {number}: a text can have at most {count} characters."
+msgstr ""
+
+#: word_games/game/matching_draft.py
+#, python-brace-format
+msgid "“{text}” is written twice. The student could not tell which is which."
+msgstr ""
+
+#: word_games/game/matching_play.py
+msgid "This game cannot be played: its cards are not valid."
+msgstr ""
+
 #: word_games/game/memory_draft.py
 #, python-brace-format
 msgid "A memory game can have at most {count} pairs."
@@ -383,12 +442,14 @@ msgid "Select cells"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
+#: word_games/ui/matching/editor.kv word_games/ui/memory/editor.kv
+#: word_games/ui/quiz/editor.kv
 msgid "Saving…"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
+#: word_games/ui/matching/editor.kv word_games/ui/memory/editor.kv
+#: word_games/ui/quiz/editor.kv
 msgid "Save"
 msgstr ""
 
@@ -420,6 +481,7 @@ msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
 #: word_games/ui/fill_gaps/editor.kv word_games/ui/fill_gaps_play/player.kv
+#: word_games/ui/matching/editor.kv word_games/ui/matching_play/player.kv
 #: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
 #: word_games/ui/quiz/editor.kv word_games/ui/quiz_play/player.kv
 msgid "Shortcuts"
@@ -434,7 +496,7 @@ msgid "Start writing there"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
-#: word_games/ui/memory_play/player.kv
+#: word_games/ui/matching_play/player.kv word_games/ui/memory_play/player.kv
 msgid "Space"
 msgstr ""
 
@@ -442,7 +504,7 @@ msgstr ""
 msgid "Switch writting direction"
 msgstr ""
 
-#: word_games/ui/crossword/editor.kv
+#: word_games/ui/crossword/editor.kv word_games/ui/matching_play/player.kv
 msgid "Backspace"
 msgstr ""
 
@@ -451,6 +513,7 @@ msgid "Delete the last letter of a word"
 msgstr ""
 
 #: word_games/ui/crossword/editor.kv word_games/ui/crossword_play/player.kv
+#: word_games/ui/matching/editor.kv word_games/ui/matching_play/player.kv
 #: word_games/ui/memory/editor.kv word_games/ui/memory_play/player.kv
 #: word_games/ui/quiz_play/player.kv
 msgid "Enter"
@@ -529,7 +592,8 @@ msgid "Arrow keys"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/fill_gaps_play/player.kv word_games/ui/memory/editor.kv
+#: word_games/ui/fill_gaps_play/player.kv word_games/ui/matching/editor.kv
+#: word_games/ui/matching_play/player.kv word_games/ui/memory/editor.kv
 #: word_games/ui/memory_play/player.kv word_games/ui/quiz/editor.kv
 #: word_games/ui/quiz_play/player.kv
 msgid "Tab"
@@ -540,7 +604,7 @@ msgid "Go to the next word"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.kv word_games/ui/fill_gaps/editor.kv
-#: word_games/ui/fill_gaps_play/player.kv
+#: word_games/ui/fill_gaps_play/player.kv word_games/ui/matching/editor.kv
 msgid "Shift + Tab"
 msgstr ""
 
@@ -548,7 +612,7 @@ msgstr ""
 msgid "Go to the previous word"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/matching_play/player.kv
 msgid "Grade your answers; after the result, close the game"
 msgstr ""
 
@@ -576,23 +640,23 @@ msgstr ""
 msgid "Drag to resize this panel; double-click to fold it"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
-#: word_games/ui/quiz_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/matching_play/player.kv
+#: word_games/ui/memory_play/player.kv word_games/ui/quiz_play/player.kv
 msgid "Esc"
 msgstr ""
 
-#: word_games/ui/crossword_play/player.kv word_games/ui/memory_play/player.kv
-#: word_games/ui/quiz_play/player.kv
+#: word_games/ui/crossword_play/player.kv word_games/ui/matching_play/player.kv
+#: word_games/ui/memory_play/player.kv word_games/ui/quiz_play/player.kv
 msgid "Leave the game"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/quiz_play/player.py
+#: word_games/ui/matching_play/player.py word_games/ui/quiz_play/player.py
 msgid "Answers cannot be changed once they are checked."
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/quiz_play/player.py
+#: word_games/ui/matching_play/player.py word_games/ui/quiz_play/player.py
 #, python-brace-format
 msgid "Grade your answers? {checked}"
 msgstr ""
@@ -605,7 +669,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/quiz_play/player.py
+#: word_games/ui/matching_play/player.py word_games/ui/quiz_play/player.py
 msgid "Full score!"
 msgstr ""
 
@@ -617,7 +681,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/memory_play/player.py word_games/ui/quiz_play/player.py
+#: word_games/ui/matching_play/player.py word_games/ui/memory_play/player.py
+#: word_games/ui/quiz_play/player.py
 #, python-brace-format
 msgid "Your answers could not be checked: {error}"
 msgstr ""
@@ -650,7 +715,7 @@ msgstr ""
 msgid "Make a gap"
 msgstr ""
 
-#: word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/fill_gaps/editor.kv word_games/ui/matching/editor.kv
 msgid "Checking"
 msgstr ""
 
@@ -714,12 +779,12 @@ msgstr ""
 msgid "Turn it back into text"
 msgstr ""
 
-#: word_games/ui/fill_gaps/editor.kv word_games/ui/memory/editor.kv
-#: word_games/ui/quiz/editor.kv
+#: word_games/ui/fill_gaps/editor.kv word_games/ui/matching/editor.kv
+#: word_games/ui/memory/editor.kv word_games/ui/quiz/editor.kv
 msgid "Go to the next field"
 msgstr ""
 
-#: word_games/ui/fill_gaps/editor.kv
+#: word_games/ui/fill_gaps/editor.kv word_games/ui/matching/editor.kv
 msgid "Go to the previous field"
 msgstr ""
 
@@ -773,6 +838,24 @@ msgid ""
 "start in the same cell share a number. Every word needs a clue."
 msgstr ""
 
+#: word_games/ui/game_catalog.py
+msgid ""
+"Two columns of puzzle pieces. The student drags a piece from one column onto"
+" its match in the other, and the two join in the middle."
+msgstr ""
+
+#: word_games/ui/game_catalog.py
+msgid ""
+"A grid of items and a pile of cards above it. The student puts each card "
+"under the item it belongs to."
+msgstr ""
+
+#: word_games/ui/game_catalog.py
+msgid ""
+"Up to 10 categories and a pile of cards. Every card belongs to one category,"
+" and a category can have many cards."
+msgstr ""
+
 #: word_games/ui/game_labels.py
 msgid "Crossword"
 msgstr ""
@@ -803,6 +886,18 @@ msgstr ""
 
 #: word_games/ui/game_labels.py
 msgid "Blocked Grid"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Side by Side"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Pile"
+msgstr ""
+
+#: word_games/ui/game_labels.py
+msgid "Categories"
 msgstr ""
 
 #: word_games/ui/game_rules.py
@@ -866,6 +961,161 @@ msgid ""
 "are done: every word is checked, and a word left unfinished counts as wrong."
 msgstr ""
 
+#: word_games/ui/game_rules.py
+msgid ""
+"Every piece on the left belongs with one on the right. Drag one onto the "
+"other to join them. To change your mind, drag a joined piece somewhere else."
+" Press Grade when you are done: every pair is checked, and one left out "
+"counts as wrong."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Take cards from the pile and put each one under the item it belongs to. "
+"Every item has exactly one card. Use the arrows beside the pile to see "
+"another card. Press Grade when you are done."
+msgstr ""
+
+#: word_games/ui/game_rules.py
+msgid ""
+"Take cards from the pile and put each one in the category it belongs to. A "
+"category can have many cards. Use the arrows beside the pile to see another "
+"card. Press Grade when you are done."
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Item"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Its match"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Card"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Category"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Remove category"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Add card"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv word_games/ui/quiz/editor.kv
+msgid "At the end"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "When a card is placed"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "The student matches everything first, and can change it until the end."
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid ""
+"A card placed wrong goes back to the pile. The score counts the cards placed"
+" right at the first try."
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Add category"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv word_games/ui/memory/editor.kv
+msgid "Add pair"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Go to the next card, adding one after the last"
+msgstr ""
+
+#: word_games/ui/matching/editor.kv
+msgid "Go to the next field, adding a pair after the last"
+msgstr ""
+
+#: word_games/ui/matching_play/board.kv
+msgid "All cards are placed."
+msgstr ""
+
+#: word_games/ui/matching_play/board.kv
+#, python-brace-format
+msgid "Cards in the pile: {count}"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Click a card, then its place"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Put it there without dragging"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv word_games/ui/quiz_play/player.kv
+msgid "Start using the keyboard"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv word_games/ui/quiz_play/player.kv
+msgid "Left, Right"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Go to another card, or with a card picked up to another place"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv word_games/ui/quiz_play/player.kv
+msgid "Up, Down"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Go to another card or place"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Bring another card to the top of the pile"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Pick the card up; again, put it in the marked place"
+msgstr ""
+
+#: word_games/ui/matching_play/player.kv
+msgid "Take the marked card back"
+msgstr ""
+
+#: word_games/ui/matching_play/player.py
+#, python-brace-format
+msgid "{count} card is not placed. Grade anyway? {checked}"
+msgid_plural "{count} cards are not placed. Grade anyway? {checked}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/matching_play/player.py
+#, python-brace-format
+msgid "“{text}” does not belong there."
+msgstr ""
+
+#: word_games/ui/matching_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} card right at the first try"
+msgid_plural "{correct} of {total} cards right at the first try"
+msgstr[0] ""
+msgstr[1] ""
+
+#: word_games/ui/matching_play/player.py
+#, python-brace-format
+msgid "{correct} of {total} card right"
+msgid_plural "{correct} of {total} cards right"
+msgstr[0] ""
+msgstr[1] ""
+
 #: word_games/ui/memory/editor.kv
 msgid "Word"
 msgstr ""
@@ -916,10 +1166,6 @@ msgstr ""
 
 #: word_games/ui/memory/editor.kv
 msgid "Shuffle"
-msgstr ""
-
-#: word_games/ui/memory/editor.kv
-msgid "Add pair"
 msgstr ""
 
 #: word_games/ui/memory/editor.kv
@@ -1083,10 +1329,6 @@ msgid "After each question"
 msgstr ""
 
 #: word_games/ui/quiz/editor.kv
-msgid "At the end"
-msgstr ""
-
-#: word_games/ui/quiz/editor.kv
 msgid "Navigation"
 msgstr ""
 
@@ -1215,10 +1457,6 @@ msgid "Next"
 msgstr ""
 
 #: word_games/ui/quiz_play/player.kv
-msgid "Up, Down"
-msgstr ""
-
-#: word_games/ui/quiz_play/player.kv
 msgid "Mark an option"
 msgstr ""
 
@@ -1227,15 +1465,7 @@ msgid "Choose the marked option; again, go to the next question"
 msgstr ""
 
 #: word_games/ui/quiz_play/player.kv
-msgid "Left, Right"
-msgstr ""
-
-#: word_games/ui/quiz_play/player.kv
 msgid "Go to the previous or next question"
-msgstr ""
-
-#: word_games/ui/quiz_play/player.kv
-msgid "Start using the keyboard"
 msgstr ""
 
 #: word_games/ui/quiz_play/player.py
@@ -1267,8 +1497,8 @@ msgid "Checking your answers…"
 msgstr ""
 
 #: word_games/ui/crossword_play/player.py word_games/ui/fill_gaps_play/player.py
-#: word_games/ui/memory_play/player.py word_games/ui/quiz_play/player.py
-#: word_games/ui/result_bar.kv
+#: word_games/ui/matching_play/player.py word_games/ui/memory_play/player.py
+#: word_games/ui/quiz_play/player.py word_games/ui/result_bar.kv
 msgid "Grade"
 msgstr ""
 
@@ -1332,20 +1562,12 @@ msgstr ""
 msgid "Edit game: {game}"
 msgstr ""
 
-#: word_games/ui/screens/editor.py
-msgid "The content editor for this game is not available yet."
-msgstr ""
-
 #: word_games/ui/screens/player.py
 msgid "Your answers are not graded and will be lost."
 msgstr ""
 
 #: word_games/ui/screens/player.py
 msgid "Loading…"
-msgstr ""
-
-#: word_games/ui/screens/player.py
-msgid "Playing this game is not available yet."
 msgstr ""
 
 #: word_games/ui/screens/player.py

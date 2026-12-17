@@ -6,6 +6,7 @@ from kivy.uix.behaviors import FocusBehavior
 from word_games.game.memory_play import MemoryAttempt
 from word_games.ui.card_grid import CardGrid
 from word_games.ui.keyboard import ARROW_STEPS, ENTER_KEYS
+from word_games.ui.pointer import is_main_press
 
 
 class MemoryCards(FocusBehavior, CardGrid):
@@ -50,7 +51,7 @@ class MemoryCards(FocusBehavior, CardGrid):
     def on_touch_down(self, touch: object) -> bool:
         if not self.collide_point(*touch.pos):  # type: ignore[attr-defined]
             return bool(super().on_touch_down(touch))
-        if getattr(touch, "button", "left") != "left":
+        if not is_main_press(touch):
             return False
         super().on_touch_down(touch)
         place = self.find_place(*touch.pos)  # type: ignore[attr-defined]

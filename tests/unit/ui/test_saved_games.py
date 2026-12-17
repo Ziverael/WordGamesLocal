@@ -14,6 +14,7 @@ from word_games.assignment.model import (
     SavedGames,
 )
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.ui import game_labels as _game_labels
 from word_games.ui.navigation import Navigator
@@ -146,12 +147,12 @@ def test_confirming_removal_deletes_in_the_background(
     )
 
 
-def test_every_game_and_crossword_layout_has_a_label():
+def test_every_game_and_layout_has_a_label():
     # then
     assert (
         set(_game_labels.GAME_LABELS),
         set(_game_labels.SUBTYPE_LABELS),
-    ) == (set(GameType), set(CrosswordLayout))
+    ) == (set(GameType), {*CrosswordLayout, *MatchingLayout})
 
 
 @pytest.fixture

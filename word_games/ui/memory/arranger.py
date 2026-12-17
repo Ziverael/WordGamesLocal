@@ -7,6 +7,7 @@ then the other does the same, which is easier on a touchpad.
 from kivy.properties import BooleanProperty
 
 from word_games.ui.card_grid import CardGrid, CardView
+from word_games.ui.pointer import is_main_press
 
 
 class CardArranger(CardGrid):
@@ -23,11 +24,7 @@ class CardArranger(CardGrid):
 
     def on_touch_down(self, touch: object) -> bool:
         place = self.find_place(*touch.pos)  # type: ignore[attr-defined]
-        if (
-            not self.movable
-            or place is None
-            or getattr(touch, "button", "left") != "left"
-        ):
+        if not self.movable or place is None or not is_main_press(touch):
             return bool(super().on_touch_down(touch))
         touch.grab(self)  # type: ignore[attr-defined]
         touch.ud["card"] = place  # type: ignore[attr-defined]

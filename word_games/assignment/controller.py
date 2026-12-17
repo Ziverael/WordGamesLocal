@@ -199,6 +199,13 @@ def check_pair(assignment: Assignment, first: ItemId, second: ItemId) -> bool:
     ) or is_answer_correct(assignment.answer_key, second, first)
 
 
+def check_placement(
+    assignment: Assignment, card: ItemId, target: ItemId
+) -> bool:
+    """Whether a matching game's card belongs where it was placed."""
+    return is_answer_correct(assignment.answer_key, card, target)
+
+
 def check_choice(
     assignment: Assignment,
     item_id: ItemId,

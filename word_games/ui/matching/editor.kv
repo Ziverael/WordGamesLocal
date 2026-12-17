@@ -1,0 +1,202 @@
+#:import dp kivy.metrics.dp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+#:import icons word_games.ui.icons
+#:import CheckMode word_games.game.matching.CheckMode
+#:import MatchingLayout word_games.game.matching.MatchingLayout
+
+<MatchingPairRow>:
+    size_hint_y: None
+    height: dp(44)
+    spacing: dp(8)
+    TextField:
+        id: target
+        text: root.target
+        marker: root.number
+        hint_text: tr._("Item")
+        multiline: False
+        write_tab: False
+        font_size: "15sp"
+        on_text: root.dispatch("on_target_edited", self.text)
+        on_text_validate: root.dispatch("on_next", None)
+    TextField:
+        id: card
+        text: root.card
+        hint_text: tr._("Its match")
+        multiline: False
+        write_tab: False
+        font_size: "15sp"
+        on_text: root.dispatch("on_card_edited", root.card_key, self.text)
+        on_text_validate: root.dispatch("on_next", root.card_key)
+    PillButton:
+        text: "×"
+        pos_hint: {"center_y": 0.5}
+        on_release: root.dispatch("on_remove")
+
+<CategoryCard>:
+    size_hint_y: None
+    height: dp(40)
+    spacing: dp(4)
+    TextField:
+        id: field
+        text: root.text
+        hint_text: tr._("Card")
+        multiline: False
+        write_tab: False
+        font_size: "15sp"
+        on_text: root.dispatch("on_text_edited", self.text)
+        on_text_validate: root.dispatch("on_next")
+    PillButton:
+        text: "×"
+        pos_hint: {"center_y": 0.5}
+        on_release: root.dispatch("on_remove")
+
+<CategoryRow>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(12)
+    spacing: dp(10)
+    canvas.before:
+        Color:
+            rgba: palette.border
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, dp(12))
+            width: dp(1)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(44)
+        spacing: dp(8)
+        TextField:
+            id: target
+            text: root.target
+            marker: root.number
+            hint_text: tr._("Category")
+            multiline: False
+            write_tab: False
+            font_size: "17sp"
+            on_text: root.dispatch("on_target_edited", self.text)
+            on_text_validate: root.dispatch("on_next", None)
+        PillButton:
+            text: tr._("Remove category")
+            pos_hint: {"center_y": 0.5}
+            on_release: root.dispatch("on_remove")
+    GridLayout:
+        id: cards
+        # As many in a row as fit with room to write in.
+        cols: max(1, int(self.width // dp(230)))
+        size_hint_y: None
+        height: self.minimum_height
+        spacing: dp(12), dp(8)
+    PillButton:
+        text: tr._("Add card")
+        on_release: root.dispatch("on_card_added")
+
+<MatchingEditor>:
+    orientation: "vertical"
+    spacing: dp(10)
+    BoxLayout:
+        size_hint_y: None
+        height: max(dp(44), game_settings.height)
+        spacing: dp(12)
+        HideableBox:
+            # Without a pile nothing is checked at once: no choice to make.
+            shown: root.has_pile
+            GameSettings:
+                id: game_settings
+                height: self.minimum_height if root.has_pile else 0
+                SettingsColumn:
+                    title: tr._("Checking")
+                    ChoiceGroup:
+                        ChoiceSegment:
+                            text: tr._("At the end")
+                            selected: root.checking == CheckMode.at_end
+                            on_release: root.choose_checking(CheckMode.at_end)
+                        ChoiceSegment:
+                            text: tr._("When a card is placed")
+                            selected: root.checking == CheckMode.at_once
+                            on_release: root.choose_checking(CheckMode.at_once)
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: self.minimum_width
+            BoxLayout:
+                size_hint: None, None
+                size: self.minimum_width, dp(44)
+                spacing: dp(8)
+                IconButton:
+                    icon: icons.INFO
+                    selected: root.show_legend
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.show_legend = not root.show_legend
+                PillButton:
+                    text: tr._("Saving…") if root.saving else tr._("Save")
+                    primary: True
+                    disabled: root.saving
+                    pos_hint: {"center_y": 0.5}
+                    on_release: root.save()
+            Widget:
+    HelpLabel:
+        text: tr._("The student matches everything first, and can change it until the end.") if not root.has_pile or root.checking == CheckMode.at_end else tr._("A card placed wrong goes back to the pile. The score counts the cards placed right at the first try.")
+    BoxLayout:
+        spacing: dp(16)
+        ScrollView:
+            id: scroll
+            do_scroll_x: False
+            # By wheel and bar only: otherwise selecting text would scroll.
+            scroll_type: ["bars"]
+            bar_width: dp(10)
+            bar_color: palette.accent
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+                padding: dp(1), dp(1), dp(16), dp(1)
+                BoxLayout:
+                    id: groups
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(12) if root.layout == MatchingLayout.categories else dp(8)
+                PillButton:
+                    text: tr._("Add category") if root.layout == MatchingLayout.categories else tr._("Add pair")
+                    on_release: root.add_group()
+        ScrollView:
+            size_hint_x: None
+            width: dp(260) if root.show_legend else 0
+            opacity: 1 if root.show_legend else 0
+            do_scroll_x: False
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+                HelpLabel:
+                    text: root.description
+                SectionLabel:
+                    text: tr._("Shortcuts")
+                LegendLine:
+                    keys: tr._("Enter")
+                    action: tr._("Go to the next card, adding one after the last") if root.layout == MatchingLayout.categories else tr._("Go to the next field, adding a pair after the last")
+                LegendLine:
+                    keys: tr._("Tab")
+                    action: tr._("Go to the next field")
+                LegendLine:
+                    keys: tr._("Shift + Tab")
+                    action: tr._("Go to the previous field")
+    Label:
+        text: root.hint
+        color: palette.text
+        size_hint_y: None
+        height: self.texture_size[1] + dp(16) if root.hint else 0
+        padding: dp(12), dp(8)
+        text_size: self.width, None
+        halign: "left"
+        canvas.before:
+            Color:
+                rgba: palette.surface_pressed if root.hint else (0, 0, 0, 0)
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(8)]

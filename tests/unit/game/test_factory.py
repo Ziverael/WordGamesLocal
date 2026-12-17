@@ -53,6 +53,15 @@ def test_create_game_rejects_invalid_content(content):
         ),
         pytest.param(GameType.crossword, {}, None, id="no-layout"),
         pytest.param(
+            GameType.matching, {"layout": "pile"}, "pile", id="matching"
+        ),
+        pytest.param(
+            GameType.matching,
+            {"layout": "codeword"},
+            None,
+            id="layout-of-another-game",
+        ),
+        pytest.param(
             GameType.quiz, {"layout": "codeword"}, None, id="no-subtypes"
         ),
     ],

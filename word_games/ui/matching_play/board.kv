@@ -1,0 +1,67 @@
+#:import dp kivy.metrics.dp
+#:import sp kivy.metrics.sp
+#:import palette word_games.ui.palette.palette
+#:import tr word_games.ui.translator.translator
+
+<PieceView>:
+    size_hint: None, None
+    fill: palette.correct if self.mark == "right" else palette.wrong if self.mark == "wrong" else palette.surface_pressed if self.is_card else palette.surface
+    border: palette.highlight if self.picked or self.active else palette.accent if self.is_card else palette.border
+    border_width: dp(2.2) if self.picked or self.active else dp(1.1)
+    canvas.after:
+        # A tick or a cross, so that colour alone does not tell.
+        Color:
+            rgba: palette.text if self.mark else (0, 0, 0, 0)
+        Line:
+            points: [self.right - dp(20), self.top - dp(11), self.right - dp(16), self.top - dp(15), self.right - dp(9), self.top - dp(7)] if self.mark == "right" else [self.right - dp(18), self.top - dp(7), self.right - dp(10), self.top - dp(15)]
+            width: dp(1.5)
+            cap: "round"
+        Line:
+            points: [self.right - dp(18), self.top - dp(15), self.right - dp(10), self.top - dp(7)] if self.mark == "wrong" else []
+            width: dp(1.5)
+            cap: "round"
+    Label:
+        pos: root.x + root.socket, root.y
+        size: root.width - root.socket, root.height
+        text: root.text
+        color: palette.text
+        bold: not root.is_card
+        font_size: sp(15)
+        halign: "center"
+        valign: "middle"
+        text_size: self.width - dp(24), self.height
+
+<PilePanel>:
+    size_hint: None, None
+    padding: dp(14), dp(6)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: palette.background
+        Rectangle:
+            pos: self.pos
+            size: self.size
+        Color:
+            rgba: palette.border
+        Line:
+            points: [self.x, self.y, self.right, self.y]
+            width: dp(1)
+    Label:
+        text: tr._("All cards are placed.") if root.count == 0 else tr._("Cards in the pile: {count}").format(count=root.count)
+        color: palette.text_muted
+        font_size: "14sp"
+        halign: "left"
+        valign: "middle"
+        text_size: self.size
+    PillButton:
+        text: "‹"
+        opacity: 1 if root.count > 1 else 0
+        disabled: root.count < 2
+        pos_hint: {"center_y": 0.5}
+        on_release: root.dispatch("on_turn", -1)
+    PillButton:
+        text: "›"
+        opacity: 1 if root.count > 1 else 0
+        disabled: root.count < 2
+        pos_hint: {"center_y": 0.5}
+        on_release: root.dispatch("on_turn", 1)
