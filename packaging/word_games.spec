@@ -10,11 +10,22 @@ point imports and only the UI files (.kv, icons) listed for it. The student bund
 therefore carries no authoring screens.
 """
 
+import os
 import sys
 from pathlib import Path
 from typing import NamedTuple
 
-from kivy.tools.packaging.pyinstaller_hooks import (
+
+# No window while building. On Windows PyInstaller imports every collected
+# package to see which DLL folders it adds, `kivy.core.window` among them,
+# and importing it opens a window. A build machine without a graphics card
+# has only OpenGL 1.1, so Kivy stops with an error box that waits for a
+# click that never comes, until the CI job is cancelled. Set before Kivy is
+# imported, and inherited by PyInstaller's helper processes; the clients
+# themselves still choose their window when they start.
+os.environ["KIVY_WINDOW"] = ""
+
+from kivy.tools.packaging.pyinstaller_hooks import (  # noqa: E402
     get_deps_minimal,
     hookspath,
     runtime_hooks,
