@@ -12,7 +12,7 @@ still react to hovering in its own `on_hovered`, as `Tile` does.
 """
 
 from pathlib import Path
-from typing import Final, NamedTuple
+from typing import Final
 
 from kivy.clock import Clock
 from kivy.lang import Builder
@@ -21,19 +21,12 @@ from kivy.properties import StringProperty
 from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 
-from word_games.ui.geometry import Point, Size
+from word_games.ui.geometry import Point, Rect, Size
 
 
 TOOLTIP_DELAY_SECONDS: Final = 1.0
 _GAP: Final = dp(8)
 _MARGIN: Final = dp(8)
-
-
-class Rect(NamedTuple):
-    x: float
-    y: float
-    width: float
-    height: float
 
 
 class Tooltip(Label): ...
