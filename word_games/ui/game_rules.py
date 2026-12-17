@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Final
 
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.i18n import gettext_noop as N_
 
@@ -71,6 +72,22 @@ SUBTYPE_RULES: Final[Mapping[str, str]] = MappingProxyType(
             "starting in the same cell share it. The clues are listed under "
             "Across and Down. Press Grade when you are done: every word is "
             "checked, and a word left unfinished counts as wrong."
+        ),
+        MatchingLayout.side_by_side: N_(
+            "Every piece on the left belongs with one on the right. Drag one "
+            "onto the other to join them. To change your mind, drag a joined "
+            "piece somewhere else. Press Grade when you are done: every pair is "
+            "checked, and one left out counts as wrong."
+        ),
+        MatchingLayout.pile: N_(
+            "Take cards from the pile and put each one under the item it "
+            "belongs to. Every item has exactly one card. Use the arrows beside "
+            "the pile to see another card. Press Grade when you are done."
+        ),
+        MatchingLayout.categories: N_(
+            "Take cards from the pile and put each one in the category it "
+            "belongs to. A category can have many cards. Use the arrows beside "
+            "the pile to see another card. Press Grade when you are done."
         ),
     }
 )

@@ -13,9 +13,11 @@ from word_games.assignment.model import (
     SealedAnswerKey,
 )
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.ui.crossword_play.player import CrosswordPlayer
 from word_games.ui.game_rules import GAME_RULES, SUBTYPE_RULES
+from word_games.ui.matching_play.player import MatchingPlayer
 from word_games.ui.memory_play.player import MemoryPlayer
 from word_games.ui.screens import player as _player_screen
 
@@ -69,8 +71,9 @@ def test_crossword_opens_in_the_crossword_player(
         pytest.param(
             GameType.matching,
             {},
-            "Playing this game is not available yet.",
-            id="not-built-yet",
+            "This game cannot be opened: This game cannot be played: its"
+            " cards are not valid.",
+            id="broken-matching",
         ),
         pytest.param(
             GameType.crossword,
@@ -187,7 +190,7 @@ def test_leaving_a_game_in_progress_is_unsaved_work(
             GameType.matching,
             {},
             GAME_RULES[GameType.matching],
-            id="not-built-yet",
+            id="layout-missing",
         ),
     ],
 )
@@ -211,7 +214,7 @@ def test_rules_of_every_game_are_shown_under_its_title(
     ("game_type", "expected"),
     [
         pytest.param(GameType.crossword, True, id="played-game"),
-        pytest.param(GameType.matching, False, id="not-built-yet"),
+        pytest.param(GameType.matching, False, id="game-that-is-broken"),
     ],
 )
 def test_only_a_played_game_offers_its_shortcuts(
@@ -341,3 +344,52 @@ def test_memory_is_played_against_the_saved_record(
 
     # then
     assert screen.player.record == 33
+
+
+@pytest.fixture
+def matching_game() -> Assignment:
+    return assignment(
+        GameType.matching,
+        {
+            "layout": "pile",
+            "checking": "at_once",
+            "targets": [
+                {"item_id": "t1", "text": "dog"},
+                {"item_id": "t2", "text": "cat"},
+            ],
+            "cards": [
+                {"item_id": "c1", "text": "kot"},
+                {"item_id": "c2", "text": "pies"},
+            ],
+        },
+    )
+
+
+def test_matching_opens_with_the_rules_of_its_layout(
+    run_in_background, matching_game
+):
+    # when
+    screen = open_game(matching_game)
+
+    # then
+    assert (type(screen.player), screen.rules) == (
+        MatchingPlayer,
+        SUBTYPE_RULES[MatchingLayout.pile],
+    )
+
+
+def test_placed_card_is_checked_in_the_background(
+    run_in_background, matching_game
+):
+    # given
+    screen = open_game(matching_game)
+
+    # when
+    screen.player.match("c1", "t2")
+    call = run_in_background.call_args
+
+    # then
+    assert (call.args[0].func, call.args[0].args[1:]) == (
+        _player_screen.check_placement,
+        ("c1", "t2"),
+    )

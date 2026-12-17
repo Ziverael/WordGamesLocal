@@ -1,6 +1,7 @@
 import pytest
 
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.ui.game_catalog import GameSelection, find_description
 from word_games.ui.screens import editor as _editor
@@ -20,4 +21,21 @@ def test_crossword_editor_shows_its_subtype_description():
     # then
     assert screen.ids.content.children[0].description == find_description(
         selection
+    )
+
+
+def test_matching_editor_opens_in_the_chosen_layout():
+    # given
+    screen = _editor.EditorScreen(name="editor")
+
+    # when
+    screen.edit_new_game(
+        GameSelection(GameType.matching, MatchingLayout.categories)
+    )
+
+    # then
+    editor = screen.ids.content.children[0]
+    assert (editor.layout, screen.heading) == (
+        MatchingLayout.categories,
+        "New game: Matching: Categories",
     )

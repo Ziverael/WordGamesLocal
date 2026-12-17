@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.ui import game_catalog as _game_catalog
 from word_games.ui.game_catalog import GameSelection
@@ -21,19 +22,26 @@ def test_every_game_type_has_exactly_one_tile():
     assert sorted(game_types) == sorted(GameType)
 
 
-def test_every_crossword_layout_is_a_subtype_tile():
+@pytest.mark.parametrize(
+    ("game_type", "expected"),
+    [
+        pytest.param(GameType.crossword, list(CrosswordLayout), id="crossword"),
+        pytest.param(GameType.matching, list(MatchingLayout), id="matching"),
+    ],
+)
+def test_every_layout_is_a_subtype_tile(game_type, expected):
     # given
-    crossword = next(
+    game = next(
         tile
         for tile in _game_catalog.GAME_TILES
-        if tile.selection.game_type == GameType.crossword
+        if tile.selection.game_type == game_type
     )
 
     # when
-    layouts = [tile.selection.subtype for tile in crossword.subtypes]
+    layouts = [tile.selection.subtype for tile in game.subtypes]
 
     # then
-    assert layouts == list(CrosswordLayout)
+    assert layouts == expected
 
 
 @pytest.mark.parametrize("theme_name", list(ThemeName))
@@ -74,11 +82,17 @@ def test_describe_selection(selection, expected):
     assert description == expected
 
 
-@pytest.mark.parametrize("layout", list(CrosswordLayout))
-def test_every_crossword_subtype_has_a_description(layout):
+@pytest.mark.parametrize(
+    ("game_type", "layout"),
+    [
+        *((GameType.crossword, layout) for layout in CrosswordLayout),
+        *((GameType.matching, layout) for layout in MatchingLayout),
+    ],
+)
+def test_every_subtype_has_a_description(game_type, layout):
     # when
     description = _game_catalog.find_description(
-        GameSelection(GameType.crossword, layout)
+        GameSelection(game_type, layout)
     )
 
     # then
@@ -87,9 +101,7 @@ def test_every_crossword_subtype_has_a_description(layout):
 
 def test_game_without_a_description_has_an_empty_one():
     # when
-    description = _game_catalog.find_description(
-        GameSelection(GameType.matching)
-    )
+    description = _game_catalog.find_description(GameSelection(GameType.quiz))
 
     # then
     assert description == ""

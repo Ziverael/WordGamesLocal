@@ -5,6 +5,7 @@ its `model_validate` below. A test guards that every `GameType` is registered.
 """
 
 from collections.abc import Callable, Mapping
+from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
@@ -13,7 +14,7 @@ from pydantic import ValidationError
 from word_games.error import InvalidGameContentError
 from word_games.game.crossword import Crossword, CrosswordLayout
 from word_games.game.fill_gaps import FillGaps
-from word_games.game.matching import Matching
+from word_games.game.matching import Matching, MatchingLayout
 from word_games.game.memory import Memory
 from word_games.game.model import GameType, PublicContent
 from word_games.game.protocol import Game
@@ -22,6 +23,14 @@ from word_games.i18n import gettext as _
 
 
 type GameBuilder = Callable[[object], Game]
+
+# The games that name their layout in their public content.
+_LAYOUTS: Final[Mapping[GameType, type[StrEnum]]] = MappingProxyType(
+    {
+        GameType.crossword: CrosswordLayout,
+        GameType.matching: MatchingLayout,
+    }
+)
 
 GAME_BUILDERS: Final[Mapping[GameType, GameBuilder]] = MappingProxyType(
     {
@@ -46,11 +55,10 @@ def create_game(game_type: GameType, authored_content: object) -> Game:
 
 
 def find_subtype(game_type: GameType, content: PublicContent) -> str | None:
-    """A crossword names its layout in its public content. The content of
-    an imported file is untrusted, so an unknown layout counts as none."""
-    if game_type is not GameType.crossword:
-        return None
+    """The content of an imported file is untrusted, so an unknown layout
+    counts as none."""
+    layouts = _LAYOUTS.get(game_type)
     layout = content.get("layout")
-    if isinstance(layout, str) and layout in set(CrosswordLayout):
+    if layouts and isinstance(layout, str) and layout in set(layouts):
         return layout
     return None

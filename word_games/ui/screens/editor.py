@@ -1,14 +1,15 @@
 from pathlib import Path
+from typing import assert_never
 
 from kivy.lang import Builder
 from kivy.properties import ObjectProperty, StringProperty
-from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 from kivy.uix.widget import Widget
 
 from word_games.assignment.authoring import EditableGame
 from word_games.game.crossword import Crossword, CrosswordLayout
 from word_games.game.fill_gaps import FillGaps
+from word_games.game.matching import Matching, MatchingLayout
 from word_games.game.memory import Memory
 from word_games.game.model import GameType
 from word_games.game.quiz import Quiz
@@ -21,8 +22,8 @@ from word_games.ui.game_catalog import (
     describe_selection,
     find_description,
 )
+from word_games.ui.matching.editor import MatchingEditor
 from word_games.ui.memory.editor import MemoryEditor
-from word_games.ui.palette import palette
 from word_games.ui.quiz.editor import QuizEditor
 from word_games.ui.saving import SavesGame
 
@@ -46,7 +47,7 @@ class EditorScreen(Screen):
         )
 
     def edit_saved_game(self, saved: EditableGame) -> None:
-        editor: CrosswordEditor | MemoryEditor | FillGapsEditor | QuizEditor
+        editor: SavesGame
         match saved.game:
             case Crossword() as crossword:
                 selection = GameSelection(GameType.crossword, crossword.layout)
@@ -56,6 +57,10 @@ class EditorScreen(Screen):
                 selection = GameSelection(GameType.memory)
                 editor = MemoryEditor()
                 editor.open_game(saved, memory)
+            case Matching() as matching:
+                selection = GameSelection(GameType.matching, matching.layout)
+                editor = _build_matching_editor(selection)
+                editor.open_game(saved, matching)
             case Quiz() as quiz:
                 selection = GameSelection(GameType.quiz)
                 editor = QuizEditor()
@@ -99,6 +104,8 @@ class EditorScreen(Screen):
         match selection.game_type:
             case GameType.crossword:
                 return _build_crossword_editor(selection)
+            case GameType.matching:
+                return _build_matching_editor(selection)
             case GameType.memory:
                 return MemoryEditor()
             case GameType.fill_gaps:
@@ -106,17 +113,19 @@ class EditorScreen(Screen):
             case GameType.quiz:
                 return QuizEditor()
             case _:
-                return Label(
-                    text=_(
-                        "The content editor for this game is not available yet."
-                    ),
-                    color=palette.text_muted,
-                )
+                assert_never(selection.game_type)
 
 
 def _build_crossword_editor(selection: GameSelection) -> CrosswordEditor:
     return CrosswordEditor(
         layout=selection.subtype or CrosswordLayout.freeform,
+        description=_(find_description(selection)),
+    )
+
+
+def _build_matching_editor(selection: GameSelection) -> MatchingEditor:
+    return MatchingEditor(
+        layout=selection.subtype or MatchingLayout.side_by_side,
         description=_(find_description(selection)),
     )
 

@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Final, NamedTuple
 
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.i18n import gettext_noop as N_
 from word_games.ui import icons
@@ -40,6 +41,13 @@ SUBTYPE_LABELS: Final[Mapping[str, GameLabel]] = MappingProxyType(
         ),
         CrosswordLayout.blocked_grid: GameLabel(
             N_("Blocked Grid"), icons.CROSSWORD_BLOCKED_GRID
+        ),
+        MatchingLayout.side_by_side: GameLabel(
+            N_("Side by Side"), icons.MATCHING_SIDE_BY_SIDE
+        ),
+        MatchingLayout.pile: GameLabel(N_("Pile"), icons.MATCHING_PILE),
+        MatchingLayout.categories: GameLabel(
+            N_("Categories"), icons.MATCHING_CATEGORIES
         ),
     }
 )

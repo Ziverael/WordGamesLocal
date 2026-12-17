@@ -24,6 +24,7 @@ from word_games.ui.geometry import Point
 from word_games.ui.hover import HoverBehavior
 from word_games.ui.keyboard import ARROW_STEPS, ENTER_KEYS, is_ctrl_held
 from word_games.ui.palette import palette
+from word_games.ui.pointer import is_main_press
 
 
 CELL_SIZE: Final = dp(34)
@@ -37,10 +38,6 @@ _ZOOM_KEYS: Final[dict[str, int]] = {
     "-": -1,
     "numpadsubstract": -1,
 }
-# Touchscreens and pens report no button, so only these are ignored.
-_IGNORED_BUTTONS: Final = frozenset(
-    {"right", "middle", "scrollup", "scrolldown", "scrollleft", "scrollright"}
-)
 
 
 class CellGrid(HoverBehavior, FocusBehavior, Widget):
@@ -73,7 +70,7 @@ class CellGrid(HoverBehavior, FocusBehavior, Widget):
     def on_touch_down(self, touch: object) -> bool:
         if not self.collide_point(*touch.pos):  # type: ignore[attr-defined]
             return super().on_touch_down(touch)
-        if getattr(touch, "button", None) in _IGNORED_BUTTONS:
+        if not is_main_press(touch):
             return False
         # FocusBehavior focuses the grid and marks the touch, so Kivy does
         # not unfocus it again when the button is released.

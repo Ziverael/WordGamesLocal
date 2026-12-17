@@ -15,6 +15,7 @@ beside them shows the shortcuts of a game that can be played.
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
+from typing import assert_never
 
 from kivy.lang import Builder
 from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
@@ -24,6 +25,7 @@ from word_games.assignment.controller import (
     UnpackedMedia,
     check_choice,
     check_pair,
+    check_placement,
     find_record,
     grade_and_record_attempt,
     grade_and_record_quiz,
@@ -43,6 +45,7 @@ from word_games.error import InvalidGameContentError
 from word_games.game.crossword_play import load_puzzle
 from word_games.game.factory import find_subtype
 from word_games.game.fill_gaps_play import load_exercise
+from word_games.game.matching_play import MatchingSheet, load_matching
 from word_games.game.memory_play import (
     MemoryBoard,
     list_board_pictures,
@@ -65,11 +68,18 @@ from word_games.ui.clip_player import stop_clip
 from word_games.ui.crossword_play.player import CrosswordPlayer
 from word_games.ui.fill_gaps_play.player import FillGapsPlayer
 from word_games.ui.game_rules import find_game_rules
+from word_games.ui.matching_play.player import MatchingPlayer
 from word_games.ui.memory_play.player import MemoryPlayer
 from word_games.ui.quiz_play.player import QuizPlayer
 
 
-type GamePlayer = CrosswordPlayer | MemoryPlayer | FillGapsPlayer | QuizPlayer
+type GamePlayer = (
+    CrosswordPlayer
+    | MatchingPlayer
+    | MemoryPlayer
+    | FillGapsPlayer
+    | QuizPlayer
+)
 
 
 class PlayerScreen(Screen):
@@ -134,6 +144,8 @@ class PlayerScreen(Screen):
                 case GameType.crossword:
                     puzzle = load_puzzle(assignment.content)
                     self._show_player(CrosswordPlayer(puzzle=puzzle))
+                case GameType.matching:
+                    self._show_matching(load_matching(assignment.content))
                 case GameType.memory:
                     self._open_memory(load_board(assignment.content))
                 case GameType.quiz:
@@ -142,9 +154,23 @@ class PlayerScreen(Screen):
                     exercise = load_exercise(assignment.content)
                     self._show_player(FillGapsPlayer(exercise=exercise))
                 case _:
-                    self.message = _("Playing this game is not available yet.")
+                    assert_never(assignment.game_type)
         except InvalidGameContentError as error:
             self._report_failure(error)
+
+    def _show_matching(self, sheet: MatchingSheet) -> None:
+        player = MatchingPlayer(sheet=sheet)
+        player.bind(on_check=self._check_placement)
+        self._show_player(player)
+
+    def _check_placement(
+        self, player: MatchingPlayer, card: ItemId, target: ItemId
+    ) -> None:
+        run_in_background(
+            partial(check_placement, self.assignment, card, target),
+            on_done=partial(player.show_check, card),
+            on_error=partial(player.show_check_failure, card),
+        )
 
     def _open_memory(self, board: MemoryBoard) -> None:
         names = list_board_pictures(board)

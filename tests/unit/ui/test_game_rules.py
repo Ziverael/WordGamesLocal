@@ -1,6 +1,7 @@
 import pytest
 
 from word_games.game.crossword import CrosswordLayout
+from word_games.game.matching import MatchingLayout
 from word_games.game.model import GameType
 from word_games.ui import game_rules as _game_rules
 
@@ -8,12 +9,12 @@ from word_games.ui import game_rules as _game_rules
 pytestmark = pytest.mark.atomic
 
 
-def test_every_game_and_crossword_layout_has_rules():
+def test_every_game_and_layout_has_rules():
     # then
     assert (
         _game_rules.GAME_RULES.keys(),
         _game_rules.SUBTYPE_RULES.keys(),
-    ) == (set(GameType), set(CrosswordLayout))
+    ) == (set(GameType), {*CrosswordLayout, *MatchingLayout})
 
 
 @pytest.mark.parametrize(
