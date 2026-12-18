@@ -4,7 +4,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from word_games.assignment import controller as _controller
-from word_games.assignment.model import SCHEMA_VERSION, Assignment, Progress
+from word_games.assignment.model import Assignment, Progress
 from word_games.assignment.protection import seal_answer_key
 from word_games.assignment.storage import load_assignment, save_assignment
 from word_games.game.model import GameType
@@ -82,20 +82,6 @@ def test_best_score_is_kept_in_the_game_file(game_file, attempts, expected):
         Progress(best=expected),
         Progress(best=expected),
     )
-
-
-def test_version_1_file_is_upgraded_when_its_score_is_recorded(game_file):
-    # given
-    version_1 = load_assignment(game_file).model_copy(
-        update={"schema_version": 1}
-    )
-    save_assignment(version_1, game_file)
-
-    # when
-    submit(game_file, ONE_RIGHT)
-
-    # then
-    assert load_assignment(game_file).schema_version == SCHEMA_VERSION
 
 
 def test_test_play_leaves_the_game_file_untouched(game_file):

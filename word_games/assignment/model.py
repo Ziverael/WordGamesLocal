@@ -4,22 +4,22 @@ Students import files they did not create, so every field is validated,
 including the scrypt cost: unbounded parameters would let a crafted file
 exhaust the student's memory.
 
-Schema version 2 adds `progress`: the player's best score so far, written
-into the file itself when a game is played to the end. Version 1 files have
-none and load as not played yet. A game is completed once it has progress,
-and perfect when the best score is every point the game gives.
+`progress` is the player's best score so far, written into the file itself
+when a game is played to the end, with the `effort` it took in a game that
+measures it. A game is completed once it has progress, and perfect when the
+best score is every point the game gives.
 
-Schema version 3 adds `effort` to the progress: how many tries and seconds
-the best attempt took, for a game that measures them. It also adds
-`pictures`, written into the file as Base64 text. One plain text file holds
-the whole game: nothing to unpack, no path to follow and nothing a student
-could start by mistake.
+`pictures` and `sounds` are written into the file as Base64 text (see
+`word_games.picture` and `word_games.clip`). One plain text file holds the
+whole game: nothing to unpack, no path to follow and nothing a student could
+start by mistake.
 
-The rules answers are compared by, such as telling capital letters apart, and
-`scrambled_answers`, only in a game whose teacher chose to show the right
-answer after a wrong one (see `word_games.assignment.protection`).
+The answer key keeps the rules answers are compared by, such as telling
+capital letters apart. `scrambled_answers` are only in a game whose teacher
+chose to show the right answer after a wrong one (see
+`word_games.assignment.protection`).
 
-Schema version 5 adds `sounds`, kept like pictures (see `word_games.clip`).
+`schema_version` counts from the first released version of the program.
 """
 
 from collections.abc import Mapping
@@ -46,7 +46,7 @@ _MIN_SCRYPT_COST: Final = 2**10
 _MAX_SCRYPT_COST: Final = 2**15
 _MAX_PICTURES: Final = 100
 _MAX_SOUNDS: Final = 30
-SCHEMA_VERSION: Final = 5
+SCHEMA_VERSION: Final = 1
 
 type HexBytes = Annotated[str, Field(pattern=r"^([0-9a-f]{2})+$")]
 type ScryptCost = Annotated[
@@ -99,7 +99,7 @@ class Progress(BaseModel):
 class Assignment(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1, 2, 3, 4, 5] = SCHEMA_VERSION
+    schema_version: Literal[1] = SCHEMA_VERSION
     title: str = Field(min_length=1, max_length=200)
     game_type: GameType
     content: PublicContent
