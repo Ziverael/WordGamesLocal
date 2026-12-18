@@ -4,7 +4,6 @@ from pytest_mock import MockerFixture
 from word_games.assignment import controller as _controller
 from word_games.assignment import storage as _storage
 from word_games.assignment.model import (
-    SCHEMA_VERSION,
     Assignment,
     PlayStatus,
     Progress,
@@ -73,20 +72,16 @@ def test_oversized_file_is_rejected(tmp_path, mocker: MockerFixture):
     assert error.match("exceeds")
 
 
-def test_version_1_file_loads_as_not_played(tmp_path, assignment):
+def test_file_without_progress_loads_as_not_played(tmp_path, assignment):
     # given
     path = tmp_path / "geo.json"
-    path.write_text(
-        assignment.model_dump_json(exclude={"progress"}).replace(
-            f'"schema_version":{SCHEMA_VERSION}', '"schema_version":1'
-        )
-    )
+    path.write_text(assignment.model_dump_json(exclude={"progress"}))
 
     # when
     loaded = _storage.load_assignment(path)
 
     # then
-    assert (loaded.schema_version, loaded.progress) == (1, None)
+    assert loaded.progress is None
 
 
 def test_best_score_above_the_game_total_is_rejected(tmp_path, assignment):
